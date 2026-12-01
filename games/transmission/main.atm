@@ -12,7 +12,7 @@
 
 include "../screens.atm"
 
-```:prelude
+```:prelude.c
 #define MAX_CODING_WORDS    12
 #define MAX_MISSION_WORDS    8
 typedef struct Word { int id; Rectangle rec; Rectangle iniRec; bool hover; bool picked; char text[32]; } Word;

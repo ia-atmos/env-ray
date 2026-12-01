@@ -59,8 +59,7 @@ memory, with a test mode added by [tools/raylib.patch](tools/raylib.patch)
 [doc/fidelity.md](doc/fidelity.md).
 
 ```
-tools/setup.sh          # raylib 6.2, the original games, and the Atmos compiler, in ext/;
-                        # build/atmos-ray, the compiler of this environment
+tools/setup.sh          # raylib 6.2, the original games, and the Atmos compiler, in ext/
 tools/originals.sh      # the originals, with a trace, in build/orig/
 tools/ports.sh          # the ports, in build/port/
 tst/run.sh              # every scripted run of every port, against its stored results
@@ -90,7 +89,9 @@ agent added a trace to the original, wrote the port from the C, and
 changed the port until both gave the same trace and screens on scripted
 runs; the author decided the scope, the names, and what to relax.
 
-- `ray.atm`: the environment.
+- `env.atm`, `env.cfg`: the environment, for `atmos --env=<this directory>/ game.atm`
+  (`tools/atmos.sh` does it); `ray.atm` only includes `env.atm`, for the
+  programs that still include it.
 - `classics/`: the 12 classics. `classics/classic.atm` is the pause and
   game over that they share.
 - `games/`: the 11 other games, with their assets. `games/screens.atm` is

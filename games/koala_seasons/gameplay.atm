@@ -9,7 +9,7 @@
 ;; `Gameplay`; the state of the koala (`state`), read and changed all over
 ;; the frame, stays.
 
-```:prelude
+```:prelude.c
 #include <time.h>
 // The year and the month of now (the test mode fixes the date, as in the
 // original patched for the trace)

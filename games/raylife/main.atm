@@ -9,7 +9,7 @@
 ;;
 ;;      raylife [max generations]       (500 by default)
 
-```:prelude
+```:prelude.c
 #define LIFE_ROWS 500
 #define LIFE_COLS 500
 #define LIFE_SPACING 50

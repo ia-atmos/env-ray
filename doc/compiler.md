@@ -45,4 +45,4 @@ Seen and expected, as the manual says, listed for whoever writes a port:
 
 To watch, as the plan asks: the cost of a native call per shape drawn, the
 cost of small records passed to C, an environment that ticks in frames as
-well as in time, and what `lib/sdl.atm` and `ray.atm` have in common.
+well as in time, and what `lib/sdl.atm` and `env.atm` have in common.

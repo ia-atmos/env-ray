@@ -10,7 +10,7 @@ include "../screens.atm"
 
 ;; The samples of the level come from the audio of the wave, read as the C
 ;; does (InitGameplayScreen): [x=, y=, v=] for each one.
-```:prelude
+```:prelude.c
 static AVal wc_samples (float px, int height) {
     Wave wave = LoadWave("resources/audio/wave.ogg");
     float *data = LoadWaveSamples(wave);

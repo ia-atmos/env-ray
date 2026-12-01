@@ -12,7 +12,7 @@ include "../screens.atm"
 
 ;; The lights of the three levels, from the colors of a map (red, green,
 ;; blue), as InitGameplayScreen: [[x,y], ...] for each level.
-```:prelude
+```:prelude.c
 static AVal lmr_lights (void) {
     Image image = LoadImage("resources/lights_map.png");
     Color *map = LoadImageColors(image);
