@@ -44,9 +44,9 @@ def port(g):
         files = ['%s/classics/%s.atm' % (ROOT, g)]
     else:
         files = sorted(glob.glob('%s/games/%s/*.atm' % (ROOT, g)))
-    # a shared file counts in every game that includes it, as if inlined
+    # a shared file counts in every game that imports it, as if inlined
     for f in list(files):
-        for inc in re.findall(r'^include "([^"]+)"', open(f).read(), re.M):
+        for inc in re.findall(r'^(?:include |val \w+\s*= import )"([^"]+)"', open(f).read(), re.M):
             path = os.path.normpath(os.path.join(os.path.dirname(f), inc))
             if not path.endswith(('ray.atm', 'env.atm')) and path not in files:
                 files.append(path)

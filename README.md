@@ -64,7 +64,8 @@ tools/originals.sh      # the originals, with a trace, in build/orig/
 tools/ports.sh          # the ports, in build/port/
 tst/run.sh              # every scripted run of every port, against its stored results
 tools/compare.sh snake tst/snake/play.run     # one run, original against port
-tools/atmos.sh launcher.atm build/launcher    # the launcher: lists the games, runs one
+ext/ceu-atmos/atmos --env=. launcher.atm      # the launcher: lists the games, runs one
+ext/ceu-atmos/atmos --env=. classics/snake.atm # one game (tools/atmos.sh only builds)
 tools/bench.py; tools/stress.py; tools/bench_md.py   # the benchmark, into doc/bench.md
 ```
 
@@ -89,9 +90,14 @@ agent added a trace to the original, wrote the port from the C, and
 changed the port until both gave the same trace and screens on scripted
 runs; the author decided the scope, the names, and what to relax.
 
-- `env.atm`, `env.cfg`: the environment, for `atmos --env=<this directory>/ game.atm`
-  (`tools/atmos.sh` does it); `ray.atm` only includes `env.atm`, for the
-  programs that still include it.
+- `env.atm`, `env.cfg`: the environment, for `atmos --env=<this directory>/ game.atm`;
+  a program is only its code, with no `include` and no flags. Under
+  `atmos --test` the environment runs no loop and plays no sound, and
+  `ray.test.key`, `.mouse`, `.shot` give a `test` block what it cannot emit
+  (`tst/test`). `ray.atm` only includes `env.atm`, for the programs that
+  still include it (until `include` goes).
+- The shared files are modules (`import`): `classics/classic.atm`,
+  `games/screens.atm`, and the files of `games/koala_seasons/`.
 - `classics/`: the 12 classics. `classics/classic.atm` is the pause and
   game over that they share.
 - `games/`: the 11 other games, with their assets. `games/screens.atm` is
