@@ -65,7 +65,7 @@ index 68639f3..fdf4612 100644
  
      if ((bitmask & (SW_COLOR_BUFFER_BIT)) && (RLSW.colorBuffer != NULL) && (RLSW.colorBuffer->pixels != NULL))
 diff --git a/src/platforms/rcore_memory.c b/src/platforms/rcore_memory.c
-index 5d9461c..5436b33 100644
+index 5d9461c..e8c6948 100644
 --- a/src/platforms/rcore_memory.c
 +++ b/src/platforms/rcore_memory.c
 @@ -73,6 +73,7 @@ typedef struct {
@@ -76,7 +76,7 @@ index 5d9461c..5436b33 100644
  
  static PlatformData platform = { 0 };   // Platform specific data
  
-@@ -95,6 +96,188 @@ static int kbhit(void);                         // Check if key has been pressed
+@@ -95,6 +96,223 @@ static int kbhit(void);                         // Check if key has been pressed
  static char getch(void) { return getchar(); }   // Get pressed character
  #endif
  
@@ -124,57 +124,92 @@ index 5d9461c..5436b33 100644
 +    return atoi(s);
 +}
 +
-+// Applies the entries of RL_INPUT due at `frame`.
-+static void rlt_input (int frame)
++// An entry of RL_INPUT, parsed once: its frame, and where it was (so that
++// the entries of a frame keep their order).
++typedef struct { int frame; int pos; char item[128]; } RltEntry;
++static RltEntry *rlt_entries = NULL;
++static int rlt_count = -1;              // -1: not parsed yet
++static int rlt_next = 0;                // the first entry not applied
++
++static int rlt_cmp (const void *a, const void *b)
++{
++    const RltEntry *x = (const RltEntry *)a, *y = (const RltEntry *)b;
++    return (x->frame != y->frame) ? ((x->frame < y->frame) ? -1 : 1) : (x->pos - y->pos);
++}
++
++// Parses RL_INPUT once, in the order of the frames.
++static void rlt_parse (void)
 +{
 +    const char *s = getenv("RL_INPUT");
++    int n = 0;
++    for (const char *t = s; (t != NULL) && (*t != '\0'); t += strcspn(t, ",") + (t[strcspn(t, ",")] == ',')) n++;
++    rlt_entries = (RltEntry *)RL_CALLOC((n > 0) ? n : 1, sizeof(RltEntry));
++    rlt_count = 0;
 +    while ((s != NULL) && (*s != '\0'))
 +    {
-+        char item[128] = { 0 };
-+        size_t n = strcspn(s, ",");
-+        snprintf(item, sizeof(item), "%.*s", (int)n, s);
-+        s += n + (s[n] == ',');
++        size_t k = strcspn(s, ",");
++        RltEntry *e = &rlt_entries[rlt_count];
++        snprintf(e->item, sizeof(e->item), "%.*s", (int)k, s);
++        s += k + (s[k] == ',');
++        if (strchr(e->item, ':') == NULL) continue;
++        e->frame = atoi(e->item);
++        e->pos = rlt_count++;
++    }
++    qsort(rlt_entries, rlt_count, sizeof(RltEntry), rlt_cmp);
++}
 +
-+        char *op = strchr(item, ':');
-+        if ((op == NULL) || (atoi(item) != frame)) continue;
-+        op++;
-+        char *arg = strchr(op, ':');
-+        if (arg == NULL) continue;
-+        *arg++ = '\0';
++// Applies one entry, "frame:op:arg".
++static void rlt_apply (char *item)
++{
++    char *op = strchr(item, ':') + 1;
++    char *arg = strchr(op, ':');
++    if (arg == NULL) return;
++    *arg++ = '\0';
 +
-+        if (strcmp(op, "dn") == 0)
-+        {
-+            int key = rlt_key(arg);
-+            if ((key <= 0) || (key >= MAX_KEYBOARD_KEYS)) continue;
-+            CORE.Input.Keyboard.currentKeyState[key] = 1;
-+            if (CORE.Input.Keyboard.keyPressedQueueCount < MAX_KEY_PRESSED_QUEUE)
-+                CORE.Input.Keyboard.keyPressedQueue[CORE.Input.Keyboard.keyPressedQueueCount++] = key;
-+            if ((key >= 32) && (key <= 126) && (CORE.Input.Keyboard.charPressedQueueCount < MAX_CHAR_PRESSED_QUEUE))
-+                CORE.Input.Keyboard.charPressedQueue[CORE.Input.Keyboard.charPressedQueueCount++] = key;
-+            if (key == CORE.Input.Keyboard.exitKey) CORE.Window.shouldClose = true;
-+        }
-+        else if (strcmp(op, "up") == 0)
-+        {
-+            int key = rlt_key(arg);
-+            if ((key > 0) && (key < MAX_KEYBOARD_KEYS)) CORE.Input.Keyboard.currentKeyState[key] = 0;
-+        }
-+        else if (strcmp(op, "mv") == 0)
-+        {
-+            int x = 0, y = 0;
-+            sscanf(arg, "%d:%d", &x, &y);
-+            CORE.Input.Mouse.currentPosition = (Vector2){ (float)x, (float)y };
-+            CORE.Input.Touch.position[0] = CORE.Input.Mouse.currentPosition;
-+        }
-+        else if ((strcmp(op, "md") == 0) || (strcmp(op, "mu") == 0))
-+        {
-+            int b = atoi(arg);
-+            if ((b >= 0) && (b < MAX_MOUSE_BUTTONS)) CORE.Input.Mouse.currentButtonState[b] = (op[1] == 'd');
-+            if (b == 0) CORE.Input.Touch.currentTouchState[0] = (op[1] == 'd');
-+        }
-+        else if (strcmp(op, "wh") == 0)
-+        {
-+            CORE.Input.Mouse.currentWheelMove.y = (float)atof(arg);
-+        }
++    if (strcmp(op, "dn") == 0)
++    {
++        int key = rlt_key(arg);
++        if ((key <= 0) || (key >= MAX_KEYBOARD_KEYS)) return;
++        CORE.Input.Keyboard.currentKeyState[key] = 1;
++        if (CORE.Input.Keyboard.keyPressedQueueCount < MAX_KEY_PRESSED_QUEUE)
++            CORE.Input.Keyboard.keyPressedQueue[CORE.Input.Keyboard.keyPressedQueueCount++] = key;
++        if ((key >= 32) && (key <= 126) && (CORE.Input.Keyboard.charPressedQueueCount < MAX_CHAR_PRESSED_QUEUE))
++            CORE.Input.Keyboard.charPressedQueue[CORE.Input.Keyboard.charPressedQueueCount++] = key;
++        if (key == CORE.Input.Keyboard.exitKey) CORE.Window.shouldClose = true;
++    }
++    else if (strcmp(op, "up") == 0)
++    {
++        int key = rlt_key(arg);
++        if ((key > 0) && (key < MAX_KEYBOARD_KEYS)) CORE.Input.Keyboard.currentKeyState[key] = 0;
++    }
++    else if (strcmp(op, "mv") == 0)
++    {
++        int x = 0, y = 0;
++        sscanf(arg, "%d:%d", &x, &y);
++        CORE.Input.Mouse.currentPosition = (Vector2){ (float)x, (float)y };
++        CORE.Input.Touch.position[0] = CORE.Input.Mouse.currentPosition;
++    }
++    else if ((strcmp(op, "md") == 0) || (strcmp(op, "mu") == 0))
++    {
++        int b = atoi(arg);
++        if ((b >= 0) && (b < MAX_MOUSE_BUTTONS)) CORE.Input.Mouse.currentButtonState[b] = (op[1] == 'd');
++        if (b == 0) CORE.Input.Touch.currentTouchState[0] = (op[1] == 'd');
++    }
++    else if (strcmp(op, "wh") == 0)
++    {
++        CORE.Input.Mouse.currentWheelMove.y = (float)atof(arg);
++    }
++}
++
++// Applies the entries of RL_INPUT due at `frame` (the frames go up by one).
++static void rlt_input (int frame)
++{
++    if (rlt_count < 0) rlt_parse();
++    while ((rlt_next < rlt_count) && (rlt_entries[rlt_next].frame < frame)) rlt_next++;
++    while ((rlt_next < rlt_count) && (rlt_entries[rlt_next].frame == frame))
++    {
++        rlt_apply(rlt_entries[rlt_next].item);
++        rlt_next++;
 +    }
 +}
 +
@@ -265,7 +300,7 @@ index 5d9461c..5436b33 100644
  //----------------------------------------------------------------------------------
  // Module Functions Definition: Window and Graphics Device
  //----------------------------------------------------------------------------------
-@@ -102,6 +285,7 @@ static char getch(void) { return getchar(); }   // Get pressed character
+@@ -102,6 +320,7 @@ static char getch(void) { return getchar(); }   // Get pressed character
  // Check if application should close
  bool WindowShouldClose(void)
  {
@@ -273,7 +308,7 @@ index 5d9461c..5436b33 100644
      if (CORE.Window.ready) return CORE.Window.shouldClose;
      else return true;
  }
-@@ -351,8 +535,14 @@ void DisableCursor(void)
+@@ -351,8 +570,14 @@ void DisableCursor(void)
  // Swap back buffer with front buffer (screen drawing)
  void SwapScreenBuffer(void)
  {
@@ -290,7 +325,7 @@ index 5d9461c..5436b33 100644
  }
  
  //----------------------------------------------------------------------------------
-@@ -363,6 +553,7 @@ void SwapScreenBuffer(void)
+@@ -363,6 +588,7 @@ void SwapScreenBuffer(void)
  double GetTime(void)
  {
      double time = 0.0;
@@ -298,7 +333,7 @@ index 5d9461c..5436b33 100644
  #if defined(_WIN32)
      LARGE_INTEGER currentTicks = { 0 };
      QueryPerformanceCounter(&currentTicks);
-@@ -465,12 +656,25 @@ void PollInputEvents(void)
+@@ -465,12 +691,25 @@ void PollInputEvents(void)
  
      // Register previous keys states
      // NOTE: Android supports up to 260 keys
@@ -325,7 +360,7 @@ index 5d9461c..5436b33 100644
      // TODO: Poll input events for current platform
  
      // Check for key pressed to exit
-@@ -538,7 +742,9 @@ int InitPlatform(void)
+@@ -538,7 +777,9 @@ int InitPlatform(void)
      QueryPerformanceFrequency(&platform.timerFrequency);
      CORE.Time.base = time.QuadPart;
  #endif
