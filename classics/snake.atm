@@ -8,7 +8,7 @@
 ;; sequences: the counter of frames, `gameOver`, `pause`, `allowMove`, and
 ;; `fruit.active` of the C became awaits and tasks.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H   = 800, 450
 val SQUARE = 31
@@ -114,7 +114,7 @@ task Play () {
             loop on :draw {
                 val h = g.snake@0
                 print(string.format("%d %s %d %.1f %.1f %.1f %.1f",
-                    ray.frame(), phase, #g.snake, h.x, h.y, g.fruit.x, g.fruit.y))
+                    ray.frame(), classic.phase(), #g.snake, h.x, h.y, g.fruit.x, g.fruit.y))
             }
         }
     }
@@ -126,12 +126,12 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if phase == :over {
-                print(string.format("%d %s", ray.frame(), phase))
+            if classic.phase() == :over {
+                print(string.format("%d %s", ray.frame(), classic.phase()))
             }
         }
     }
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)

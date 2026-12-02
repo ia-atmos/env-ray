@@ -8,7 +8,7 @@
 ;; the `active` flags of the missiles, the interceptors and the explosions
 ;; became tasks. Relaxed (doc/fidelity.md): the slots of the C are gone.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H   = 800, 450
 val GAP    = W // 10            ;; between launchers and buildings
@@ -153,7 +153,7 @@ task Play () {
     spawn {
         if ray.frame() > 0 {
             loop on :draw {
-                print(string.format("%d %s %d %d %d", ray.frame(), phase, g.score, g.frames, #missiles))
+                print(string.format("%d %s %d %d %d", ray.frame(), classic.phase(), g.score, g.frames, #missiles))
             }
         }
     }
@@ -169,12 +169,12 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if phase == :over {
-                print(string.format("%d %s", ray.frame(), phase))
+            if classic.phase() == :over {
+                print(string.format("%d %s", ray.frame(), classic.phase()))
             }
         }
     }
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)

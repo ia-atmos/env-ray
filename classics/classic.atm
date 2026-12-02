@@ -3,15 +3,17 @@
 ;; "PRESS [ENTER] TO PLAY AGAIN" until ENTER, whose frame only starts the
 ;; next game, as `InitGame` does in the C.
 ;;
-;;      include "classic.atm"
+;;      val classic = import "classic.atm"
 ;;      task Play () { ... }        ;; one game, which ends when it is over
-;;      await Classic(Play)
+;;      await classic.Classic(Play)
+;;
+;; classic.phase() is :play, :pause, or :over (for the traces).
 ;;
 ;; The pause stops the game but keeps it drawn (`mute <!:draw> ...`).
 ;;
 ;; From raylib-games (zlib license): the shared part of the classics.
 
-var phase = :play               ;; :play, :pause, or :over (for the traces)
+var state = :play               ;; :play, :pause, or :over
 
 task Classic (Play) {
     spawn {
@@ -21,13 +23,13 @@ task Classic (Play) {
     }
     loop {
         do {
-            set phase = :play
+            set state = :play
             pin play = spawn Play()
             spawn {
                 loop {
                     await :key.dn [key='P']
                     mute <!:draw> play(true)
-                    set phase = :pause
+                    set state = :pause
                     watching :key.dn [key='P'] {
                         val s = "GAME PAUSED"
                         loop on :draw {
@@ -35,12 +37,12 @@ task Classic (Play) {
                         }
                     }
                     mute play(false)
-                    set phase = :play
+                    set state = :play
                 }
             }
             await play
         }
-        set phase = :over
+        set state = :over
         watching :key.dn [key='ENTER'] {
             val s = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
@@ -50,3 +52,9 @@ task Classic (Play) {
         await :frame         ;; the frame of ENTER only starts the next game
     }
 }
+
+func phase () {
+    state
+}
+
+[Classic=Classic, phase=phase]

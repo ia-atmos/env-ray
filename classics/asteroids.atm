@@ -8,7 +8,7 @@
 ;; sequences: `gameOver`, `pause`, `victory`, the `active` flags, and
 ;; `lifeSpawn` of the C became tasks, awaits, and a mute.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H    = 800, 450
 val DEG2RAD = 3.14159265358979323846 / 180
@@ -260,14 +260,14 @@ task Play () {
 }
 
 ;; [trace] of the test mode: one line per frame, after its logic (in the
-;; frame of a game over, the phase only: see doc/fidelity.md)
+;; frame of a game over, the classic.phase() only: see doc/fidelity.md)
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if phase == :over {
-                print(string.format("%d %s", ray.frame(), phase))
+            if classic.phase() == :over {
+                print(string.format("%d %s", ray.frame(), classic.phase()))
             } else {
-                print(string.format("%d %s %.6f %.6f %.0f %.6f %d", ray.frame(), phase,
+                print(string.format("%d %s %.6f %.6f %.0f %.6f %d", ray.frame(), classic.phase(),
                     ship.x, ship.y, ship.rot, ship.acc, kills))
             }
         }
@@ -275,4 +275,4 @@ spawn {
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)

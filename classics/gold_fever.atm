@@ -8,7 +8,7 @@
 ;; sequences: `gameOver`, `pause`, `follow`, `points.active`, and
 ;; `home.active` of the C became tasks, awaits, and a mute.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H = 800, 450
 
@@ -162,11 +162,11 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(string.format("%d %s %.1f %.1f %.1f %.1f %d %d", ray.frame(), phase,
+            print(string.format("%d %s %.1f %.1f %.1f %.1f %d %d", ray.frame(), classic.phase(),
                 player.x, player.y, enemy.x, enemy.y, score, hiscore))
         }
     }
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)

@@ -8,7 +8,7 @@
 ;; sequences: `gameOver`, `pause`, `superfx`, and `tubes[].active` of the C
 ;; became tasks, awaits, and a mute.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H   = 800, 450
 val RADIUS = 24
@@ -104,10 +104,10 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(string.format("%d %s %.1f %d %d", ray.frame(), phase, floppy.y, score, hiscore))
+            print(string.format("%d %s %.1f %d %d", ray.frame(), classic.phase(), floppy.y, score, hiscore))
         }
     }
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)

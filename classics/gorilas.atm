@@ -9,7 +9,7 @@
 ;; `active` flags of the explosions of the C became tasks, awaits, and a
 ;; mute.
 
-include "classic.atm"
+val classic = import "classic.atm"
 
 val W, H    = 800, 450
 val PI      = 3.14159265358979323846
@@ -128,7 +128,7 @@ task Play () {
         if ray.frame() > 0 {
             loop on :draw {
                 val p0, p1 = g.players@0, g.players@1
-                print(string.format("%d %s %d %.4f %.4f %d %d %d %d", ray.frame(), phase, turn,
+                print(string.format("%d %s %d %.4f %.4f %d %d %d %d", ray.frame(), classic.phase(), turn,
                     g.ball.x, g.ball.y, p0.power, p0.angle, p1.power, p1.angle))
             }
         }
@@ -180,12 +180,12 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if phase == :over {
-                print(string.format("%d %s %d", ray.frame(), phase, turn))
+            if classic.phase() == :over {
+                print(string.format("%d %s %d", ray.frame(), classic.phase(), turn))
             }
         }
     }
 }
 ;; [/trace]
 
-await Classic(Play)
+await classic.Classic(Play)
