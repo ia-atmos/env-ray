@@ -139,7 +139,7 @@ task Ending () {
     await false
 }
 
-var game = nil                  ;; the gameplay shown, for the trace (set :out)
+var game = nil                  ;; the gameplay shown, for the trace (a task, set :out)
 
 task Gameplay () {
     pin back   = ray.texture("resources/textures/background_gameplay.png")
@@ -160,7 +160,11 @@ task Gameplay () {
         warp = 395, synchro = 0.2, combo = 0, max = 0,
         collected = 0, current = 0, speed = 7, paused = false,
     ]
-    set :out game = g                   ;; [trace]: nil again when the gameplay ends
+    pin shown = spawn {                 ;; [trace]: the gameplay, while it is shown
+        set pub = g
+        await false
+    }
+    set :out game = shown
     val gx = g.x
     pin samples = `:value wc_samples(RL_F($gx), GetScreenHeight())`
     val total = #samples
@@ -324,9 +328,9 @@ pin screens = spawn Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, en
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if game {
-                print(string.format("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.y, game.collected,
-                    game.combo, game.current, game.synchro, game.speed, game.warp))
+            if game && !(game ?? :xtask.dead) {
+                print(string.format("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.pub.y, game.pub.collected,
+                    game.pub.combo, game.pub.current, game.pub.synchro, game.pub.speed, game.pub.warp))
             } else {
                 print(string.format("%d %d", ray.frame(), ending))
             }

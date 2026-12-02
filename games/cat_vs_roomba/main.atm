@@ -179,7 +179,7 @@ func dirt () {
     }
 }
 
-var game = nil                          ;; the game shown, for the trace (set :out)
+var game = nil                          ;; the game shown, for the trace (a task, set :out)
 
 task Gameplay () {
     pin troomba = ray.texture("resources/roomba.png")
@@ -219,7 +219,11 @@ task Gameplay () {
     }
     set result = 0
     pin g = [time=180, rx=100, ry=100, cx=(30*TILE) + OX, cy=TILE + OY, mx=-1, my=-1]
-    set :out game = g                   ;; [trace]: nil again when the game ends
+    pin shown = spawn {                 ;; [trace]: the game, while it is shown
+        set pub = g
+        await false
+    }
+    set :out game = shown
 
     pin percent = func () {
         var total, left = 0, 0
@@ -411,8 +415,8 @@ pin screens = spawn Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, en
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if game {
-                print(string.format("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.time, game.rx, game.ry, game.cx, game.cy))
+            if game && !(game ?? :xtask.dead) {
+                print(string.format("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.pub.time, game.pub.rx, game.pub.ry, game.pub.cx, game.pub.cy))
             } else {
                 print(string.format("%d %d %d", ray.frame(), score, result))
             }
