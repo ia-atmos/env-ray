@@ -68,10 +68,10 @@ task Blink (s, x, y, spacing, c) {
 
 ;; An enemy that leaves its slot: back to the right, inactive, of a new
 ;; type and on a new rail, never that of the slot before it.
-func reset (i, type) {
+func reset (i, kind) {
     val e = game.enemies@i
     set e.active = false
-    set e.type = type
+    set e.type = kind
     set e.rail = ray.random(0, 4)
     if i > 0 {
         loop {

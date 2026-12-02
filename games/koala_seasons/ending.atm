@@ -16,10 +16,7 @@ loop i in 20 { set E.leafs@i = [] }
 pin SEASON_TEXT = ["SUMMER", "AUTUMN", "WINTER", "SPRING"]
 pin SEASON_ROT  = [225, 135, 45, 315]
 
-;; LinearEaseIn of the C, in floats
-func ease (t, b, c, d) {
-    ((c * t) / d) + b
-}
+;; ease: LinearEaseIn, of gameplay.atm
 
 func ending_init () {
     set E.frames = -10
@@ -292,6 +289,6 @@ func ending_trace () {
     val pc = E.play_color                 ;; as the bytes of the Color in memory
     val le = ((pc >> 24) & 0xFF) | (((pc >> 16) & 0xFF) << 8) | (((pc >> 8) & 0xFF) << 16) | ((pc & 0xFF) << 24)
     string.format(" %d %d %d %d %d %.4f %d %d %d %d %08x %d:%.3f:%.3f:%.3f:%.3f:%.3f", E.counter, E.frames, E.seasons, E.leaves, E.score, E.clock,
-        b(E.replaying), E.replay, E.kills_frames, k, le, c, sx, sy, sr, sa, ss)
+        bit(E.replaying), E.replay, E.kills_frames, k, le, c, sx, sy, sr, sa, ss)
 }
 ;; [/trace]

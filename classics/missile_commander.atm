@@ -67,14 +67,14 @@ task Missile (g, booms) {
         loop on :frame {
             set x, y = x + sx, y + sy
             until y > H
-            val l = loop _,l in g.launchers {
-                if l.on && ray.check_collision_point_rec(x, y, l.x - 40, l.y - 40, 80, 80) { break l }
+            val l = loop _,c in g.launchers {
+                if c.on && ray.check_collision_point_rec(x, y, c.x - 40, c.y - 40, 80, 80) { break c }
             }
-            val b = loop _,b in g.buildings {
-                if b.on && ray.check_collision_point_rec(x, y, b.x - 30, b.y - 30, 60, 60) { break b }
+            val b = loop _,c in g.buildings {
+                if c.on && ray.check_collision_point_rec(x, y, c.x - 30, c.y - 30, 60, 60) { break c }
             }
-            val e = loop _,e in booms {
-                if ray.check_collision_point_circle(x, y, e.pub.x, e.pub.y, 40*e.pub.mult) { break e }
+            val e = loop _,c in booms {
+                if ray.check_collision_point_circle(x, y, c.pub.x, c.pub.y, 40*c.pub.mult) { break c }
             }
             if l { set l.on, hit = false, true }
             if b { set b.on, hit = false, true }

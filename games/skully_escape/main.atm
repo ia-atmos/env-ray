@@ -29,7 +29,7 @@ pin door   = ray.sound("resources/audio/door.ogg")
 pin scream = ray.sound("resources/audio/scream.ogg")
 val SIZE   = ray.font_size(font)
 
-func b (x) { if x => 1 => 0 }      ;; a flag, as 0 or 1 (for the trace)
+func bit (x) { if x => 1 => 0 }      ;; a flag, as 0 or 1 (for the trace)
 
 func int (x) {
     if x < 0 => math.ceil(x) => math.floor(x)
@@ -628,8 +628,8 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             val sc = screens.pub
-            var s = string.format("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER@(sc.name), b(sc.trans), sc.alpha,
-                P.x, P.seq, P.cf, P.fx, b(P.key), P.lifes, b(P.dead))
+            var s = string.format("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER@(sc.name), bit(sc.trans), sc.alpha,
+                P.x, P.seq, P.cf, P.fx, bit(P.key), P.lifes, bit(P.dead))
             if sc.name == :title {
                 set s = s ++ string.format(" %.4f", title_alpha)
             }
@@ -639,12 +639,12 @@ spawn {
             if game {
                 val R = game.R
                 set s = s ++ string.format(" %d %d %d %d %d %d %d", R.phase, R.mc, R.letters, R.frames,
-                    b(game.spec.searching), R.check, b(R.hover))
+                    bit(game.spec.searching), R.check, bit(R.hover))
                 loop _,d in game.ds {
-                    set s = s ++ string.format(" D%d%d", b(d.locked), b(d.selected))
+                    set s = s ++ string.format(" D%d%d", bit(d.locked), bit(d.selected))
                 }
                 loop _,m in game.ms {
-                    set s = s ++ string.format(" M%d%d%d", b(m.active), b(m.selected), m.cf)
+                    set s = s ++ string.format(" M%d%d%d", bit(m.active), bit(m.selected), m.cf)
                 }
                 if game.spec.scroll {
                     set s = s ++ string.format(" %d", R.scroll)

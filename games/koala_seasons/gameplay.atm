@@ -164,8 +164,8 @@ func gameplay_init () {
     set G.bee_anim = rect(be.x, be.y, be.w / 5, be.h)
     val ea = ATLAS01.gameplay_enemy_eagle
     set G.eagle_anim = rect(ea.x, ea.y, ea.w / 2, ea.h)
-    val sn = ATLAS01.gameplay_enemy_snake
-    set G.snake_anim = rect(sn.x, sn.y, sn.w / 3, sn.h)
+    val snake = ATLAS01.gameplay_enemy_snake
+    set G.snake_anim = rect(snake.x, snake.y, snake.w / 3, snake.h)
     val dn = ATLAS01.gameplay_enemy_dingo
     set G.dingo_anim = rect(dn.x, dn.y, dn.w / 3, dn.h)
     val ow = ATLAS01.gameplay_enemy_owl
@@ -1814,18 +1814,18 @@ func trace_system_g (s, n) {
             set sa = sa + (p.alpha + p.size)
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", b(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
 }
 func gameplay_trace () {
     val P = G.player
     var s = string.format(" %d %d %d %d %d %d | %.4f %.4f %d %.4f %.4f %d %d %d | %d %d %d %d %d %d | %d %d %d %d %d %d %d %d",
-        G.state, G.season, b(G.play), b(G.player_active), b(G.transforming), G.finish,
+        G.state, G.season, bit(G.play), bit(G.player_active), bit(G.transforming), G.finish,
         P.x, P.y, G.velocity, G.gravity, G.speed_mod, G.speed, G.jump_speed, G.grab,
         currentLeaves, score, G.power, killer, G.kill_counter, G.start_counter,
         G.month, G.month_timer, G.season_timer, G.bamboo_timer, G.bamboo_spawn, G.eagle_delay, G.global, seasons)
     set s = s ++ string.format(" | %.4f %.4f %.4f %d %d %.4f %.4f %.4f %.4f %.4f %d %d %d %d %d %d %d %d %d",
         G.scroll_front, G.scroll_middle, G.scroll_back, G.fog_position, int(G.ground), G.clock, G.clock_speed, G.fog_alpha, G.filter_alpha, G.ui_fade,
-        b(G.on_ice), b(G.on_resin), b(G.on_wind), b(G.cool_down), G.wind_counter, G.resin_count, G.trans_count, G.random_message, rainChance)
+        bit(G.on_ice), bit(G.on_resin), bit(G.on_wind), bit(G.cool_down), G.wind_counter, G.resin_count, G.trans_count, G.random_message, rainChance)
     set s = s ++ " | " ++ color_trace(G.c0) ++ " " ++ color_trace(G.c1) ++ " " ++ color_trace(G.c2) ++ " " ++ color_trace(G.c3) ++ " " ++ color_trace(G.final_color)
     set s = s ++ string.format(" %.4f %.4f %.4f %.4f %.4f", G.number_alpha, G.number_scale, G.glow_fade, G.pulse_fade, G.pulse_scale)
     set s = s ++ " |"
@@ -1836,11 +1836,11 @@ func gameplay_trace () {
     set s = s ++ trace_rects(G.wind, G.wind_active, NW)
     var h = 0
     loop i in NE {
-        set h = h | (b(G.hit_snake@i) << i) | (b(G.hit_dingo@i) << (i + 16))
+        set h = h | (bit(G.hit_snake@i) << i) | (bit(G.hit_dingo@i) << (i + 16))
     }
     set s = s ++ string.format(" %x", h)
-    set s = s ++ string.format(" B%d%d%d:%.3f:%.3f E%d%d%d%d:%.3f:%.3f A%.3f:%.3f:%.3f:%.3f:%.3f:%.3f", b(G.bee_active), b(G.hit_bee), b(G.alert_bee_active), G.bee.x, G.bee.y,
-        b(G.eagle_active), b(G.hit_eagle), b(G.alert_active), b(G.eagle_alert), G.eagle.x, G.eagle.y, G.alert.x, G.alert.y, G.alert.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.h)
+    set s = s ++ string.format(" B%d%d%d:%.3f:%.3f E%d%d%d%d:%.3f:%.3f A%.3f:%.3f:%.3f:%.3f:%.3f:%.3f", bit(G.bee_active), bit(G.hit_bee), bit(G.alert_bee_active), G.bee.x, G.bee.y,
+        bit(G.eagle_active), bit(G.hit_eagle), bit(G.alert_active), bit(G.eagle_alert), G.eagle.x, G.eagle.y, G.alert.x, G.alert.y, G.alert.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.h)
     set s = s ++ " |"
     loop _,k in [:snow, :back_snow, :planetree, :back_planetree, :dandelion, :dandelion_back, :flower, :back_flower, :rain, :back_rain] {
         set s = s ++ trace_system_g(G@k, 128)
@@ -1858,7 +1858,7 @@ func gameplay_trace () {
             set sa = sa + (k.alpha + k.delay)
         }
     }
-    set s = s ++ string.format(" R%d:%d:%d:%d:%d:%.3f:%.3f", b(G.rays.active), G.rays.spawn, G.rays.max, G.back_rays.spawn, c, sx, sa)
+    set s = s ++ string.format(" R%d:%d:%d:%d:%d:%.3f:%.3f", bit(G.rays.active), G.rays.spawn, G.rays.max, G.back_rays.spawn, c, sx, sa)
     set c, sx, sa = 0, 0, 0
     val sf = G.speed_fx
     loop _,p in sf.ps {
@@ -1868,7 +1868,7 @@ func gameplay_trace () {
             set sa = sa + (p.alpha + p.h)
         }
     }
-    set s = s ++ string.format(" S%d:%d:%d:%d:%.3f:%.3f", b(sf.active), sf.spawn, sf.max, c, sx, sa)
+    set s = s ++ string.format(" S%d:%d:%d:%d:%.3f:%.3f", bit(sf.active), sf.spawn, sf.max, c, sx, sa)
     set c, sx, sa = 0, 0, 0
     loop _,lp in G.leaf_particles {
         if lp.active {

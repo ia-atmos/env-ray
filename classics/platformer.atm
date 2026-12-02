@@ -102,25 +102,25 @@ task Physics (game) {
             return (math.floor(math.abs(xv)) * sign(xv)), (math.floor(math.abs(yv)) * sign(yv))
         }
         do {
-            val xsp, _ = steps()
-            if xsp != 0 {
-                val side = if xsp > 0 => (W2 - 1) => -W2
+            val dx, _ = steps()
+            if dx != 0 {
+                val side = if dx > 0 => (W2 - 1) => -W2
                 val px, py = math.floor(player.x), math.floor(player.y)
-                val tx = (px + side) + xsp
+                val tx = (px + side) + dx
                 if solid(tx, py) || solid(tx, py - 8) || solid(tx, (py - H1) + 1) {
-                    set player.x = if xsp > 0 => (((tx & ~15) - 1) - side) => (((tx & ~15) + TILE) - side)
+                    set player.x = if dx > 0 => (((tx & ~15) - 1) - side) => (((tx & ~15) + TILE) - side)
                     set player.vx, player.hsp = 0, 0
                 }
             }
         }
         do {
-            val _, ysp = steps()
-            if ysp != 0 {
-                val side = if ysp > 0 => 0 => (1 - H1)
+            val _, dy = steps()
+            if dy != 0 {
+                val side = if dy > 0 => 0 => (1 - H1)
                 val px, py = math.floor(player.x), math.floor(player.y)
-                val ty = (py + side) + ysp
+                val ty = (py + side) + dy
                 if solid(px, ty) || solid(px - W2, ty) || solid((px + W2) - 1, ty) {
-                    set player.y = if ysp > 0 => (((ty & ~15) - 1) - side) => (((ty & ~15) + TILE) - side)
+                    set player.y = if dy > 0 => (((ty & ~15) - 1) - side) => (((ty & ~15) + TILE) - side)
                     set player.vy, player.vsp = 0, 0
                 }
             }

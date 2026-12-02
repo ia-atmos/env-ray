@@ -84,13 +84,13 @@ task Play () {
              players=[[left=true, alive=true], [left=false, alive=true]]]
     ;; the buildings: a width, a height, and a gray, each from the left
     val mean = (W/15) + 1
-    var x = 0
+    var left = 0
     loop in 15 {
         val w = ray.random(math.floor(((mean*85)/100) + 1), math.floor((mean*130)/100))
         val h = ray.random(20, 60)
         val c = ray.random(120, 200)
-        vector.insert(g.buildings, [x=x, y=H - ((H*h)//100), w=w, h=((H*h)//100) + 1, gray=c])
-        set x += w
+        vector.insert(g.buildings, [x=left, y=H - ((H*h)//100), w=w, h=((H*h)//100) + 1, gray=c])
+        set left += w
     }
     ;; the players, on top of the building under each, near each side
     loop _,p in g.players {

@@ -15,9 +15,9 @@
 ;; after it starts, as in the C.
 
 ;; The logo of raylib: a blinking corner, two bars, two bars, the letters,
-;; "powered by", and a fade; then the screen `next`. `bars` is called when
+;; "powered by", and a fade; then the screen `after`. `bars` is called when
 ;; the first bars start, and `written` 20 frames after the last letter.
-task Logo (next, bars, written) {
+task Logo (after, bars, written) {
     val x, y = (ray.width()//2) - 128, (ray.height()//2) - 128
     var top, left, bottom, right = 16, 16, 16, 16
     ;; the corner blinks: off in the frames 1..9, on in 10..19, and so on
@@ -80,7 +80,7 @@ task Logo (next, bars, written) {
                 set alpha = alpha - 0.02
                 if alpha <= 0 {
                     set alpha = 0
-                    set pub = next
+                    set pub = after
                     await false
                 }
                 await :frame

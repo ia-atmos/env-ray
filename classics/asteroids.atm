@@ -65,7 +65,6 @@ task Ship () {
             }
             collider()
             if ray.key_pressed('SPACE') {
-                val a = ship.rot * DEG2RAD
                 set fire = [x=ship.x + (math.sin(a)*SHIP_H), y=ship.y - (math.cos(a)*SHIP_H),
                             sx=(1.5*math.sin(a))*SPEED, sy=(1.5*math.cos(a))*SPEED, rot=ship.rot]
             }

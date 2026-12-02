@@ -176,8 +176,8 @@ func measure (s, size) {
 func int (x) {                          ;; (int) of the C: towards zero
     if x < 0 => math.ceil(x) => math.floor(x)
 }
-func center (s, y, size, c) {
-    ray.text_ex(font, s, (W//2) - (measure(s, size) / 2), y, size, 2, c)
+func center (s, top, size, c) {
+    ray.text_ex(font, s, (W//2) - (measure(s, size) / 2), top, size, 2, c)
 }
 
 ;; What goes on from screen to screen, as the statics of the C: the title
@@ -309,7 +309,7 @@ task Title () {
 task Gameplay () {
     ;; relaxed: the C never resets the time, the stamina and the steps
     set seconds, stamina, steps, frames = 300, 100, 0, 0
-    var next = nil
+    var to = nil
     par :any {
         loop on :frame {
             ray.update_music(music_gameplay)
@@ -324,7 +324,7 @@ task Gameplay () {
                 val out = `:boolean rm_move()`
                 set moving = `:boolean rm_moving`
                 if out {
-                    set next, result = :ending, 1
+                    set to, result = :ending, 1
                     ray.play_sound(fx_ending)
                     ray.stop_music(music_gameplay)
                 }
@@ -333,13 +333,13 @@ task Gameplay () {
                     set seconds -= 1
                     set frames = 0
                     if seconds == 0 {
-                        set next = :ending
+                        set to = :ending
                         ray.play_sound(fx_ending)
                         ray.stop_music(music_gameplay)
                     }
                 }
                 if stamina < 0 {
-                    set next = :ending
+                    set to = :ending
                     ray.play_sound(fx_ending)
                     ray.stop_music(music_gameplay)
                 }
@@ -348,11 +348,11 @@ task Gameplay () {
                 if choice == 0 { set paused = false }
                 if choice == 1 {
                     set paused = false
-                    set next = :title
+                    set to = :title
                     ray.stop_music(music_gameplay)
                     ray.play_music(music_title)
                 }
-                if choice == 2 { set next = :exit }
+                if choice == 2 { set to = :exit }
             }
             if moving {
                 set stamina = stamina - 0.01
@@ -362,7 +362,7 @@ task Gameplay () {
                     ray.play_sound(fx_step)
                 }
             }
-            until next
+            until to
         }
     } with {
         loop on :draw {
@@ -384,11 +384,11 @@ task Gameplay () {
             }
         }
     }
-    if next == :exit {
+    if to == :exit {
         set exiting = true
         await :draw
     }
-    next
+    to
 }
 
 ;; The credits scroll up, until ENTER.
@@ -459,7 +459,7 @@ spawn {
 }
 
 ;; [trace] of the test mode: one line per frame, after its logic
-func b (x) { if x => 1 => 0 }
+func bit (x) { if x => 1 => 0 }
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
@@ -467,8 +467,8 @@ spawn {
                 ray.frame(), NUMBER@screen, title, y, option,
                 `:number rm_camera.position.x`, `:number rm_camera.position.y`, `:number rm_camera.position.z`,
                 `:number rm_camera.target.x`, `:number rm_camera.target.y`, `:number rm_camera.target.z`,
-                `:number rm_cell_x`, `:number rm_cell_y`, seconds, stamina, b(moving), steps,
-                b(paused), b(minimap), credits_y, result, b(gpi), b(exiting)))
+                `:number rm_cell_x`, `:number rm_cell_y`, seconds, stamina, bit(moving), steps,
+                bit(paused), bit(minimap), credits_y, result, bit(gpi), bit(exiting)))
         }
     }
 }

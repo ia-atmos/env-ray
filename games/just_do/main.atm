@@ -591,39 +591,39 @@ task LogoScreen () {
 }
 
 ;; [trace] of the test mode: one line per frame, after its logic
-func b (x) { if x => 1 => 0 }
+func bit (x) { if x => 1 => 0 }
 func bs (t, n) {
     var s = ""
-    loop i in n { set s = s ++ tostring(b(t@i)) }
+    loop i in n { set s = s ++ tostring(bit(t@i)) }
     s
 }
 pin TRACES = [
-    \{ string.format(" %.4f %.4f %d %d %d %d %d %d", L00.u.y, L00.o.y, b(L00.over_u), b(L00.over_o),
-                     b(L00.placed_u), b(L00.placed_o), b(L00.done), L00.secs) },
+    \{ string.format(" %.4f %.4f %d %d %d %d %d %d", L00.u.y, L00.o.y, bit(L00.over_u), bit(L00.over_o),
+                     bit(L00.placed_u), bit(L00.placed_o), bit(L00.done), L00.secs) },
     \{ val l, r = L01.in_l, L01.in_r
-       string.format(" %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %d %d", l.x, l.y, l.w, l.h, r.x, r.y, r.w, r.h, b(L01.done), L01.secs) },
-    \{ string.format(" %.4f %.4f %.0f %.0f %.4f %.4f %d %d", L02.x, L02.y, L02.vx, L02.vy, L02.hx, L02.hy, b(L02.done), L02.secs) },
-    \{ string.format(" %.0f %.0f %d %d %d %d", L03.piece.x, L03.piece.y, b(L03.show), b(L03.selected), b(L03.done), L03.secs) },
-    \{ string.format(" %.0f %.0f %d %d", L04.inner, L04.outer, b(L04.done), L04.secs) },
+       string.format(" %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %d %d", l.x, l.y, l.w, l.h, r.x, r.y, r.w, r.h, bit(L01.done), L01.secs) },
+    \{ string.format(" %.4f %.4f %.0f %.0f %.4f %.4f %d %d", L02.x, L02.y, L02.vx, L02.vy, L02.hx, L02.hy, bit(L02.done), L02.secs) },
+    \{ string.format(" %.0f %.0f %d %d %d %d", L03.piece.x, L03.piece.y, bit(L03.show), bit(L03.selected), bit(L03.done), L03.secs) },
+    \{ string.format(" %.0f %.0f %d %d", L04.inner, L04.outer, bit(L04.done), L04.secs) },
     \{ var s = " "
-       loop _,c in L05.color { set s = s ++ tostring(b(c == ray.GRAY)) }
-       s ++ string.format(" %d %d", b(L05.done), L05.secs) },
+       loop _,c in L05.color { set s = s ++ tostring(bit(c == ray.GRAY)) }
+       s ++ string.format(" %d %d", bit(L05.done), L05.secs) },
     \{ val r = L06.recs
        string.format(" %.0f %.0f %.0f %.0f %s %d %d %d %d %d %d %d", (r@0).x, (r@1).x, (r@2).x, (r@3).x, bs(L06.stopped, 4),
-                     L06.speed@0, L06.speed@1, L06.speed@2, L06.speed@3, L06.over, b(L06.done), L06.secs) },
+                     L06.speed@0, L06.speed@1, L06.speed@2, L06.speed@3, L06.over, bit(L06.done), L06.secs) },
     \{ var c = ""
-       loop _,x in L07.color { set c = c ++ tostring(b(x == ray.LIGHTGRAY)) }
-       string.format(" %s %s %d %d", bs(L07.active, 3), c, b(L07.done), L07.secs) },
-    \{ string.format(" %.0f %d %s %d %d", L08.box.x, L08.speed, bs(L08.active, 3), b(L08.done), L08.secs) },
+       loop _,x in L07.color { set c = c ++ tostring(bit(x == ray.LIGHTGRAY)) }
+       string.format(" %s %s %d %d", bs(L07.active, 3), c, bit(L07.done), L07.secs) },
+    \{ string.format(" %.0f %d %s %d %d", L08.box.x, L08.speed, bs(L08.active, 3), bit(L08.done), L08.secs) },
     \{ var c = ""
        loop _,x in L09.color { set c = c ++ (if x == ray.LIGHTGRAY => "L" => if x == ray.GRAY => "G" => "W") }
-       string.format(" %s %s %d %d %d %d", c, bs(L09.activated, 21), L09.reset, b(L09.enable), b(L09.done), L09.secs) },
+       string.format(" %s %s %d %d %d %d", c, bs(L09.activated, 21), L09.reset, bit(L09.enable), bit(L09.done), L09.secs) },
 ]
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
             val l = if current > 0 => (TRACES@(current - 1))() => ""
-            print(string.format("%d %d %d %.4f %d", ray.frame(), current, b(trans), alpha, to) ++ l)
+            print(string.format("%d %d %d %.4f %d", ray.frame(), current, bit(trans), alpha, to) ++ l)
         }
     }
 }

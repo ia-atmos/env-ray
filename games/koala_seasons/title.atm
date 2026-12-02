@@ -80,8 +80,8 @@ func title_init () {
 }
 
 ;; BounceEaseOut of the C, in floats
-func bounce (t, b, c, d) {
-    var t = t / d
+func bounce (time, b, c, d) {
+    var t = time / d
     if t < (1 / 2.75) {
         (c * ((7.5625 * t) * t)) + b
     } else {
@@ -354,8 +354,8 @@ func parallax_middle (scroll, c1, c2, again) {
     ray.draw_texture_pro(atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
     if again {
         loop i in 7 {
-            val t = ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 2))
-            draw_rect(atlas2, t, dx + W + (140 * (i + 1)), 67, t.w * 2, t.h * 2, c2)
+            val tree = ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 2))
+            draw_rect(atlas2, tree, dx + W + (140 * (i + 1)), 67, tree.w * 2, tree.h * 2, c2)
         }
         val t = ATLAS02.gameplay_back_tree01_layer02
         draw_rect(atlas2, t, dx + W, 67, t.w * 2, t.h * 2, c2)
@@ -447,7 +447,7 @@ task Title () {
 }
 
 ;; [trace] of the test mode: as `TraceTitleScreen` of the original
-func b (x) { if x => 1 => 0 }
+func bit (x) { if x => 1 => 0 }
 func trace_system (s, n) {
     var c, sx, sy, sr, sa = 0, 0, 0, 0, 0
     loop i in n {
@@ -457,17 +457,17 @@ func trace_system (s, n) {
             set sx, sy, sr, sa = sx + p.x, sy + p.y, sr + p.rot, sa + p.alpha
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", b(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
 }
 func trace_rays (s) {
     var c, sx, sa, ss, sd = 0, 0, 0, 0, 0
     loop _,r in s.ps {
         if r.active {
             set c += 1
-            set sx, sa, ss, sd = sx + r.x, sa + r.alpha, ss + r.size, sd + (r.delay + (100 * b(r.fading)))
+            set sx, sa, ss, sd = sx + r.x, sa + r.alpha, ss + r.size, sd + (r.delay + (100 * bit(r.fading)))
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", b(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
 }
 func title_trace () {
     var s = string.format(" %d %d %d %d %.4f %.4f %d %d %d %d", T.frames, T.global, T.frame, T.this, T.value1, T.value2,
