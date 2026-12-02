@@ -9,6 +9,10 @@
 ;; `Gameplay`; the state of the koala (`state`), read and changed all over
 ;; the frame, stays.
 
+val co = import "common.atm"
+val ti = import "title.atm"
+val S  = co.S
+
 ```:prelude.c
 #include <time.h>
 // The year and the month of now (the test mode fixes the date, as in the
@@ -80,12 +84,12 @@ pin G = [
     final_color=0, final_color2=0, fly_color=0, counter_color=0,
     c0=0, c1=0, c2=0, c3=0, i0=0, i1=0, i2=0, i3=0, f0=0, f1=0, f2=0, f3=0,
     branch=list(NE, \{ [x=0, y=0] }), clock_x=0, clock_y=0,
-    enemy_hit=list(NE, \{ particle(0, 0, 0) }),
-    leaf_particles=list(NL, \{ [x=0, y=0, active=false, ps=list(32, \{ particle(0, 0, 0) })] }),
-    snow=system(128), back_snow=system(128), dandelion=system(128), dandelion_back=system(128),
-    planetree=system(128), back_planetree=system(128), flower=system(128), back_flower=system(128),
-    rain=system(128), back_rain=system(128), rain_storm=system(512 + 16), snow_storm=system(512),
-    rays=rays(8), back_rays=rays(8), speed_fx=[active=false, spawn=0, max=0, ps=list(64, \{ speed_particle() })],
+    enemy_hit=list(NE, \{ ti.particle(0, 0, 0) }),
+    leaf_particles=list(NL, \{ [x=0, y=0, active=false, ps=list(32, \{ ti.particle(0, 0, 0) })] }),
+    snow=ti.system(128), back_snow=ti.system(128), dandelion=ti.system(128), dandelion_back=ti.system(128),
+    planetree=ti.system(128), back_planetree=ti.system(128), flower=ti.system(128), back_flower=ti.system(128),
+    rain=ti.system(128), back_rain=ti.system(128), rain_storm=ti.system(512 + 16), snow_storm=ti.system(512),
+    rays=ti.rays(8), back_rays=ti.rays(8), speed_fx=[active=false, spawn=0, max=0, ps=list(64, \{ speed_particle() })],
     popup_score=list(NE, \{ popup() }), popup_leaves=list(NL, \{ popup() }), popup_bee=popup(), popup_eagle=popup(),
 ]
 
@@ -95,7 +99,7 @@ func color_transition (a, b, t) {
     var c = 0xFF
     loop k in 3 {
         val ca, cb = channel(a, k), channel(b, k)
-        val v = int((((cb - ca) * t) / SEASONTRANSITION) + ca) & 0xFF
+        val v = co.int((((cb - ca) * t) / SEASONTRANSITION) + ca) & 0xFF
         set c = c | (v << (24 - (8 * k)))
     }
     c
@@ -108,11 +112,11 @@ func gameplay_init () {
     val testing = ray.frame() > 0
     set G.month = `:number ks_date(a_truthy($testing), 1)`
     set G.init_month = G.month
-    set years = 1900 + `:number ks_date(a_truthy($testing), 0)`
-    val year = years
+    set S.years = 1900 + `:number ks_date(a_truthy($testing), 0)`
+    val year = S.years
     set G.frames, G.finish, G.grab, G.bamboo_timer, G.bamboo_spawn = 0, 0, 10, 0, 0
     set G.gravity, G.speed = 5, 3
-    set score, hiscore = 0, 0
+    set S.score, S.hiscore = 0, 0
     set G.power, G.resin_count, G.right_alpha, G.left_alpha, G.speed_mod = 360, 0, 0.5, 0.5, 1.2
     set G.trans_count, G.wind_counter, G.max_power, G.player_active = 0, 0, 360, true
     set G.scroll_front, G.scroll_middle, G.scroll_back, G.scroll_speed, G.ground = 0, 0, 0, 1.6, 0
@@ -122,111 +126,111 @@ func gameplay_init () {
     set G.month_change = SEASONCHANGE // 3
     set G.glowing, G.cur_frame, G.cur1, G.cur2, G.cur3, G.cur_bee = true, 0, 1, 2, 3, 0
     set G.fire_offset, G.bee_mov, G.kill_counter = 20, 0, 0
-    set currentLeaves = 0
+    set S.currentLeaves = 0
     set G.clock, G.fly_color, G.global, G.start_counter = 0, ray.GRAY, 0, 0
     set G.number_alpha, G.number_scale, G.start_num, G.anim_counter = 1, 2.5, 3, 0
     set G.final_end, G.random_message = 0, 0
-    set years = 0
+    set S.years = 0
     set G.ui_fade, G.fog_alpha = 1, 0
-    set seasons = 0
+    set S.seasons = 0
     set G.fog, G.clock_speed, G.eagle_delay = false, 0, 0
     set G.back_offset = ray.random(10, 100)
     set G.front_offset = ray.random(100, 200)
     set G.progresion_delay, G.progresion_frames, G.speed_progresion = 0, 0, 0
     set G.fog_speed, G.glow, G.glow_fade, G.pulse_fade, G.pulse_scale = 2, true, 0, 1, 1
-    set initYears = year
+    set S.initYears = year
     pin INIT = [
         [11, 225, [0x81AC56FF, 0x91A57DFF, 0xA18249FF, 0xC66733FF]],
         [2, 315, [0xF2713EFF, 0xBE8772FF, 0x908265FF, 0xD6853AFF]],
         [5, 45, [0x8282B5FF, 0x9191A6FF, 0x688E90FF, 0x398CADFF]],
         [8, 135, [0xC4B031FF, 0xB2A343FF, 0x858F5AFF, 0x859C2AFF]],
     ]
-    val si = INIT@initSeason
+    val si = INIT@(S.initSeason)
     set G.init_month = si@0
     set G.clock, G.clock_init = si@1, si@1
     set G.clock_final = G.clock_init + 90
     set G.c0, G.c1, G.c2, G.c3 = si@2@0, si@2@1, si@2@2, si@2@3
     set G.month = G.init_month
-    set G.left_button = rect(0, 200, W // 2, H)
-    set G.right_button = rect(W // 2, 200, W // 2, H)
-    set G.power_button = rect(0, 0, W // 2, 200)
+    set G.left_button = rect(0, 200, co.W // 2, co.H)
+    set G.right_button = rect(co.W // 2, 200, co.W // 2, co.H)
+    set G.power_button = rect(0, 0, co.W // 2, 200)
     do {
         val r = ray.random(0, 255)
         val g = ray.random(0, 255)
         val b = ray.random(0, 255)
         set G.final_color = (r << 24) | (g << 16) | (b << 8) | 0xFF
     }
-    val fs = ATLAS01.gameplay_props_fire_spritesheet
+    val fs = co.ATLAS01.gameplay_props_fire_spritesheet
     set G.fire_anim = rect(fs.x, fs.y, fs.w / 4, fs.h)
-    val ws = ATLAS01.gameplay_props_whirlwind_spritesheet
+    val ws = co.ATLAS01.gameplay_props_whirlwind_spritesheet
     set G.wind_anim = rect(ws.x, ws.y, ws.w / 4, ws.h)
-    val be = ATLAS01.gameplay_enemy_bee
+    val be = co.ATLAS01.gameplay_enemy_bee
     set G.bee_anim = rect(be.x, be.y, be.w / 5, be.h)
-    val ea = ATLAS01.gameplay_enemy_eagle
+    val ea = co.ATLAS01.gameplay_enemy_eagle
     set G.eagle_anim = rect(ea.x, ea.y, ea.w / 2, ea.h)
-    val snake = ATLAS01.gameplay_enemy_snake
+    val snake = co.ATLAS01.gameplay_enemy_snake
     set G.snake_anim = rect(snake.x, snake.y, snake.w / 3, snake.h)
-    val dn = ATLAS01.gameplay_enemy_dingo
+    val dn = co.ATLAS01.gameplay_enemy_dingo
     set G.dingo_anim = rect(dn.x, dn.y, dn.w / 3, dn.h)
-    val ow = ATLAS01.gameplay_enemy_owl
+    val ow = co.ATLAS01.gameplay_enemy_owl
     set G.owl_anim = rect(ow.x, ow.y, ow.w / 3, ow.h)
-    val ki = ATLAS01.gameplay_koala_idle
+    val ki = co.ATLAS01.gameplay_koala_idle
     set G.koala_idle = rect(ki.x, ki.y, ki.w / 3, ki.h)
-    val kf = ATLAS01.gameplay_koala_fly
+    val kf = co.ATLAS01.gameplay_koala_fly
     set G.koala_fly = rect(kf.x, kf.y, kf.w / 2, kf.h)
-    val kt = ATLAS01.gameplay_koala_transform
+    val kt = co.ATLAS01.gameplay_koala_transform
     set G.koala_transform = rect(kt.x, kt.y, kt.w / 2, kt.h)
     loop _,k in [:snow, :snow_storm, :back_snow, :planetree, :back_planetree, :dandelion, :flower, :back_flower,
                  :rain, :rain_storm, :back_rain, :rays, :back_rays, :speed_fx] {
         set (G@k).active = false
     }
-    set G.clock_x, G.clock_y = W, 0
+    set G.clock_x, G.clock_y = co.W, 0
     loop j in 128 {
         val sn, bs, pt, bp = G.snow.ps@j, G.back_snow.ps@j, G.planetree.ps@j, G.back_planetree.ps@j
-        set sn.active, sn.x, sn.y, sn.size, sn.rot, sn.color, sn.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bs.active, bs.x, bs.y, bs.size, bs.rot, bs.color, bs.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
-        set pt.active, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bp.active, bp.x, bp.y, bp.size, bp.rot, bp.color, bp.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set sn.active, sn.x, sn.y, sn.size, sn.rot, sn.color, sn.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bs.active, bs.x, bs.y, bs.size, bs.rot, bs.color, bs.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set pt.active, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bp.active, bp.x, bp.y, bp.size, bp.rot, bp.color, bp.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
         val d1, d2 = G.dandelion.ps@j, G.dandelion_back.ps@j
-        set d1.active, d1.x, d1.y, d1.size, d1.rot, d1.color, d1.alpha = false, 0, 0, rnd10(3, 9), 0, ray.WHITE, 1
+        set d1.active, d1.x, d1.y, d1.size, d1.rot, d1.color, d1.alpha = false, 0, 0, co.rnd10(3, 9), 0, ray.WHITE, 1
         set d1.phy = ray.random(0, 180)
-        set d2.active, d2.x, d2.y, d2.size, d2.rot, d2.color, d2.alpha = false, 0, 0, rnd10(2, 8), 0, ray.WHITE, 0.7
+        set d2.active, d2.x, d2.y, d2.size, d2.rot, d2.color, d2.alpha = false, 0, 0, co.rnd10(2, 8), 0, ray.WHITE, 0.7
         set d2.phy = ray.random(0, 180)
         val fl, bf, rn, br = G.flower.ps@j, G.back_flower.ps@j, G.rain.ps@j, G.back_rain.ps@j
-        set fl.active, fl.x, fl.y, fl.size, fl.rot, fl.color, fl.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bf.active, bf.x, bf.y, bf.size, bf.rot, bf.color, bf.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
-        set rn.active, rn.x, rn.y, rn.size, rn.rot, rn.color, rn.alpha = false, 0, 0, rnd10(3, 9), -20, ray.WHITE, 1
-        set br.active, br.x, br.y, br.size, br.rot, br.color, br.alpha = false, 0, 0, rnd10(2, 8), -20, ray.WHITE, 0.7
+        set fl.active, fl.x, fl.y, fl.size, fl.rot, fl.color, fl.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bf.active, bf.x, bf.y, bf.size, bf.rot, bf.color, bf.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set rn.active, rn.x, rn.y, rn.size, rn.rot, rn.color, rn.alpha = false, 0, 0, co.rnd10(3, 9), -20, ray.WHITE, 1
+        set br.active, br.x, br.y, br.size, br.rot, br.color, br.alpha = false, 0, 0, co.rnd10(2, 8), -20, ray.WHITE, 0.7
     }
     loop _,p in G.speed_fx.ps {
         set p.x, p.y, p.color, p.alpha = 0, 0, ray.WHITE, 1
-        set p.w, p.h = W, ray.random(10, 50) // 10
+        set p.w, p.h = co.W, ray.random(10, 50) // 10
         set p.rot, p.active = 0, false
     }
     loop j in 512 {
         val p = G.rain_storm.ps@j
-        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, rnd10(3, 9), -40, ray.WHITE, 1
+        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, co.rnd10(3, 9), -40, ray.WHITE, 1
     }
     loop j in 512 {
         val p = G.snow_storm.ps@j
-        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, rnd10(2, 8), 40, ray.WHITE, 1
+        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, co.rnd10(2, 8), 40, ray.WHITE, 1
     }
     loop i in 8 {
         val r, b = G.rays.ps@i, G.back_rays.ps@i
         set r.x, r.y, r.color, r.alpha, r.size, r.rot, r.active, r.fading, r.delay = 0, 0, 0xFFFFB6FF, 0, ray.random(30, 70) // 10, 0, false, false, 0
         set b.x, b.y, b.color, b.alpha, b.size, b.rot, b.active, b.fading, b.delay = 0, 0, 0xFFFFB6FF, 0, ray.random(10, 20) // 10, 0, false, false, 0
     }
-    loop i in 128 { set killHistory@i = 0 }
+    loop i in 128 { set S.killHistory@i = 0 }
     loop i in NB {
-        set G.bamboo@i = rect(150 + (200 * i), 0, 50, H)
+        set G.bamboo@i = rect(150 + (200 * i), 0, 50, co.H)
         set G.bamboo_active@i = i <= 5
     }
     loop i in NF {
-        set G.fire@i = rect(-200, H - 30, 30, 720)
+        set G.fire@i = rect(-200, co.H - 30, 30, 720)
         set G.fire_active@i, G.on_fire@i, G.fire_counter@i = false, false, 0
     }
     loop i in NI {
-        set G.ice@i = rect(-100, 0, 10, H)
+        set G.ice@i = rect(-100, 0, 10, co.H)
         set G.ice_active@i = false
     }
     loop i in NR {
@@ -280,7 +284,7 @@ func gameplay_init () {
             set p.color, p.alpha = ray.WHITE, 1
         }
     }
-    set G.player = rect(W * 0.26, 100, 35, 60)
+    set G.player = rect(co.W * 0.26, 100, 35, 60)
     set G.bee = rect(-200, 0, 50, 32)
     set G.bee_active = false
     do {
@@ -305,14 +309,13 @@ func gameplay_init () {
 ;; ---------------------------------------------------------------------------
 ;; The frame
 
-func ease (t, b, c, d) { ((c * t) / d) + b }   ;; LinearEaseIn
 func check_pos (v) { ((G.pos@0) == v) || ((G.pos@1) == v) }   ;; CheckArrayValue(posArray, 2, v)
-func row (p) { 25 + ((H // 5) * p) }
+func row (p) { 25 + ((co.H // 5) * p) }
 
 ;; the koala dies: it falls, and `killer` says by what
 func die (by) {
     set G.velocity, G.jump_speed, G.play, G.player_active = 8, 2, false, false
-    set killer = by
+    set S.killer = by
 }
 
 ;; an enemy kicked or hit in the final form: its particle and its score
@@ -325,9 +328,9 @@ func hit_fx (k, x, y, sx, sy, size, sc) {
     set p.x, p.y, p.scale, p.alpha, p.score, p.active = x, y, 1, 1, sc, true
 }
 func kill (kind, sc) {
-    set killHistory@(G.kill_counter) = kind
+    set S.killHistory@(G.kill_counter) = kind
     set G.kill_counter += 1
-    set score += sc
+    set S.score += sc
 }
 func popup_at (p, x, y, sc) {
     set p.x, p.y, p.scale, p.alpha, p.score, p.active = x, y, 1, 1, sc, true
@@ -371,7 +374,7 @@ func seasons_step () {
             set G.fog = false
         } else {
             if sn == FALL {
-                if rainChance <= 40 {
+                if S.rainChance <= 40 {
                     set G.rain_storm.active, G.back_rain.active, G.fog = true, false, true
                 } else {
                     set G.planetree.active, G.back_planetree.active, G.fog = true, true, false
@@ -380,7 +383,7 @@ func seasons_step () {
                 set G.random_message = ray.random(0, 10)
             } else {
                 if sn == WINTER {
-                    if rainChance <= 40 {
+                    if S.rainChance <= 40 {
                         set G.snow_storm.active, G.back_snow.active, G.fog = true, true, true
                     } else {
                         set G.snow.active, G.back_snow.active, G.fog = true, true, false
@@ -399,14 +402,14 @@ func seasons_step () {
         val f = found@4
         set G.f0, G.f1, G.f2, G.f3 = f@0, f@1, f@2, f@3
         set G.season = sn
-        set currentSeason = found@3
+        set S.currentSeason = found@3
     } else {
         loop _,k in [:flower, :back_flower, :snow, :back_snow, :planetree, :back_planetree, :dandelion,
                      :dandelion_back, :rain, :rain_storm, :back_rain, :rays, :back_rays, :snow_storm] {
             set (G@k).active = false
         }
         set G.fog = false
-        set G.transition_frames = int(G.transition_frames + G.speed_mod)
+        set G.transition_frames = co.int(G.transition_frames + G.speed_mod)
         if G.transition_frames <= SEASONTRANSITION {
             set G.c0 = color_transition(G.i0, G.f0, G.transition_frames)
             set G.c1 = color_transition(G.i1, G.f1, G.transition_frames)
@@ -426,7 +429,7 @@ func animations_step () {
         set G.this_wind = 0
     }
     if G.cur_wind > 3 { set G.cur_wind = 0 }
-    set G.wind_anim.x = ATLAS01.gameplay_props_whirlwind_spritesheet.x + (G.wind_anim.w * G.cur_wind)
+    set G.wind_anim.x = co.ATLAS01.gameplay_props_whirlwind_spritesheet.x + (G.wind_anim.w * G.cur_wind)
     set G.this_frame += 1
     if G.this_frame >= 8 {
         set G.cur_frame, G.cur1, G.cur2, G.cur3 = G.cur_frame + 1, G.cur1 + 1, G.cur2 + 1, G.cur3 + 1
@@ -445,35 +448,35 @@ func flyers_step () {                   ;; the enemies of the air and their anim
         set G.cur_eagle = 0
     }
     if G.this_eagle > 1 { set G.this_eagle = 0 }
-    set G.eagle_anim.x = ATLAS01.gameplay_enemy_eagle.x + (G.eagle_anim.w * G.this_eagle)
+    set G.eagle_anim.x = co.ATLAS01.gameplay_enemy_eagle.x + (G.eagle_anim.w * G.this_eagle)
     set G.cur_bee += 1
     if G.cur_bee >= 3 {
         set G.this_bee += 1
         set G.cur_bee = 0
     }
     if G.this_bee > 3 { set G.this_bee = 0 }
-    set G.bee_anim.x = ATLAS01.gameplay_enemy_bee.x + (G.bee_anim.w * G.this_bee)
+    set G.bee_anim.x = co.ATLAS01.gameplay_enemy_bee.x + (G.bee_anim.w * G.this_bee)
     set G.this_snake += 1
     if G.this_snake >= 24 {
         set G.cur_snake += 1
         set G.this_snake = 0
     }
     if G.cur_snake > 1 { set G.cur_snake = 0 }
-    set G.snake_anim.x = ATLAS01.gameplay_enemy_snake.x + (G.snake_anim.w * G.cur_snake)
+    set G.snake_anim.x = co.ATLAS01.gameplay_enemy_snake.x + (G.snake_anim.w * G.cur_snake)
     set G.cur_dingo += 1
     if G.cur_dingo >= 24 {
         set G.this_dingo += 1
         set G.cur_dingo = 0
     }
     if G.this_dingo > 1 { set G.this_dingo = 0 }
-    set G.dingo_anim.x = ATLAS01.gameplay_enemy_dingo.x + (G.dingo_anim.w * G.this_dingo)
+    set G.dingo_anim.x = co.ATLAS01.gameplay_enemy_dingo.x + (G.dingo_anim.w * G.this_dingo)
     set G.cur_owl += 1
     if G.cur_owl >= 24 {
         set G.this_owl += 1
         set G.cur_owl = 0
     }
     if G.this_owl > 1 { set G.this_owl = 0 }
-    set G.owl_anim.x = ATLAS01.gameplay_enemy_owl.x + (G.owl_anim.w * G.this_owl)
+    set G.owl_anim.x = co.ATLAS01.gameplay_enemy_owl.x + (G.owl_anim.w * G.this_owl)
 
     val a, e, P = G.alert, G.eagle, G.player
     if G.alert_active {
@@ -500,7 +503,7 @@ func flyers_step () {                   ;; the enemies of the air and their anim
         }
     } else {
         if G.hit_eagle {
-            if (e.y + e.h) > H {
+            if (e.y + e.h) > co.H {
                 set G.eagle_active, G.hit_eagle = false, false
             }
             set e.x = e.x + 2
@@ -519,7 +522,7 @@ func flyers_step () {                   ;; the enemies of the air and their anim
     }
     if G.bee_active && !G.hit_bee {
         set bee.x = bee.x - (3 * G.speed)
-        set G.bee_mov = int(math.sin(((2 * PI_F) / 400) * bee.x) * 5)
+        set G.bee_mov = co.int(math.sin(((2 * PI_F) / 400) * bee.x) * 5)
         set bee.y = bee.y + G.bee_mov
         if recs(bee, P) && (G.state != FINALFORM) && (G.state != KICK) {
             die(5)
@@ -532,7 +535,7 @@ func flyers_step () {                   ;; the enemies of the air and their anim
         }
     } else {
         if G.hit_bee {
-            if (bee.y + bee.h) > H {
+            if (bee.y + bee.h) > co.H {
                 set G.bee_active, G.hit_bee = false, false
             }
             set bee.x = bee.x + 2
@@ -544,13 +547,13 @@ func flyers_step () {                   ;; the enemies of the air and their anim
 }
 
 func final_form () {
-    set G.state, G.transforming, G.init_leaves = FINALFORM, true, currentLeaves
+    set G.state, G.transforming, G.init_leaves = FINALFORM, true, S.currentLeaves
     set G.cur_koala, G.this_koala = 0, 0
 }
 
 func power_step () {
     if G.power >= G.max_power { set G.power = G.max_power }
-    if (currentLeaves >= 100) && !G.cool_down {
+    if (S.currentLeaves >= 100) && !G.cool_down {
         set G.fly_color = ray.ORANGE
         if G.glow {
             set G.glow_fade = G.glow_fade + 0.01
@@ -599,7 +602,7 @@ func props_step () {                    ;; ice, resin, wind, fire
         if !(G.resin_active@i) { set r.x = -100 }
         if r.x <= -r.w { set G.resin_active@i = false }
         if recs(r, P) && (G.resin_count >= 30) && (G.state != FINALFORM) {
-            if !G.on_resin { ray.play_sound(fx_resin) }
+            if !G.on_resin { ray.play_sound(co.fx_resin) }
             set G.on_resin, G.grab, G.state = true, 10, GRABED
         }
     }
@@ -638,7 +641,7 @@ func props_step () {                    ;; ice, resin, wind, fire
 
 func bamboo_step () {
     val P = G.player
-    val ob = ATLAS02.gameplay_props_owl_branch
+    val ob = co.ATLAS02.gameplay_props_owl_branch
     loop i in NB {
         if G.bamboo_active@i {
             val b = G.bamboo@i
@@ -701,7 +704,7 @@ func enemies_step () {
             } else {
                 set G.hit_snake@k, G.enemy_vel@k = true, 8
                 kill(1, 100)
-                ray.play_sound(fx_snake)
+                ray.play_sound(co.fx_snake)
                 hit_fx(k, s.x, s.y, 0, 0, ray.random(0, 10) / 30, 100)
             }
         }
@@ -726,7 +729,7 @@ func enemies_step () {
             }
         }
         if G.hit_snake@k {
-            if (s.y + s.h) > H {
+            if (s.y + s.h) > co.H {
                 set G.snake_active@k, G.hit_snake@k = false, false
             }
             set s.x = s.x + 2
@@ -734,7 +737,7 @@ func enemies_step () {
             set s.y = s.y - (G.enemy_vel@k)
         }
         if G.hit_dingo@k {
-            if d.y > H {
+            if d.y > co.H {
                 set G.dingo_active@k, G.hit_dingo@k = false, false
             }
             set d.x = d.x + 2
@@ -742,7 +745,7 @@ func enemies_step () {
             set d.y = d.y - (G.enemy_vel@k)
         }
         if G.hit_owl@k {
-            if o.y > H {
+            if o.y > co.H {
                 set G.owl_active@k, G.hit_owl@k = false, false
             }
             set o.x = o.x + 2
@@ -761,10 +764,10 @@ func leaves_step () {
         if recs(P, l) && (G.leaf_active@j) {
             val pl = G.popup_leaves@j
             set pl.x, pl.y, pl.scale, pl.alpha, pl.active = l.x, l.y, 1, 1, true
-            ray.play_sound(fx_eat)
+            ray.play_sound(co.fx_eat)
             val t = G.leaf_type@j
             if (t >= 0) && (t <= 3) {
-                set currentLeaves += t + 1
+                set S.currentLeaves += t + 1
                 set pl.score = t + 1
             }
             set G.leaf_active@j = false
@@ -829,7 +832,7 @@ func popup_step (p) {
 func spawn_one_g (s, p, lo, hi) {      ;; as spawn_one, with the counter of another system
     if !p.active && (s.spawn >= s.max) {
         set p.active = true
-        set p.x, p.y = ray.random(0, W + 200), -10
+        set p.x, p.y = ray.random(0, co.W + 200), -10
         set s.spawn = 0
         set s.max = ray.random(lo, hi)
     }
@@ -838,11 +841,11 @@ func spawn_one_g (s, p, lo, hi) {      ;; as spawn_one, with the counter of anot
 func particles_spawn () {
     if G.snow.active {
         set G.snow.spawn += 1
-        loop _,p in G.snow.ps { spawn_one(G.snow, p, 5, 20) }
+        loop _,p in G.snow.ps { ti.spawn_one(G.snow, p, 5, 20) }
     }
     if G.back_snow.active {
         set G.snow.spawn += 1             ;; (the C counts on the front snow)
-        loop _,p in G.back_snow.ps { spawn_one(G.back_snow, p, 3, 10) }
+        loop _,p in G.back_snow.ps { ti.spawn_one(G.back_snow, p, 3, 10) }
     }
     loop _,pair in [[G.planetree, G.back_planetree], [G.dandelion, G.dandelion_back], [G.flower, G.back_flower]] {
         val f, b = pair@0, pair@1
@@ -850,18 +853,18 @@ func particles_spawn () {
             set f.spawn += 1
             set b.spawn += 1
             loop i in 128 {
-                spawn_one(f, f.ps@i, 5, 20)
-                spawn_one(b, b.ps@i, 3, 10)
+                ti.spawn_one(f, f.ps@i, 5, 20)
+                ti.spawn_one(b, b.ps@i, 3, 10)
             }
         }
     }
     if G.rain.active {
         set G.rain.spawn += 1
-        loop _,p in G.rain.ps { spawn_one(G.rain, p, 1, 8) }
+        loop _,p in G.rain.ps { ti.spawn_one(G.rain, p, 1, 8) }
     }
     if G.back_rain.active {
         set G.back_rain.spawn += 1
-        loop _,p in G.back_rain.ps { spawn_one(G.back_rain, p, 1, 8) }
+        loop _,p in G.back_rain.ps { ti.spawn_one(G.back_rain, p, 1, 8) }
     }
     val rs = G.rain_storm
     if rs.active {
@@ -871,7 +874,7 @@ func particles_spawn () {
                 loop j in 16 {
                     val p = rs.ps@(i + j)
                     set p.active = true
-                    set p.x = ray.random(100, W + 1000)
+                    set p.x = ray.random(100, co.W + 1000)
                     set p.y = ray.random(-10, -20)
                 }
                 set rs.spawn, rs.max = 0, 4
@@ -885,7 +888,7 @@ func particles_spawn () {
             val p = ss.ps@i
             if !p.active && (ss.spawn >= ss.max) {
                 set p.active = true
-                set p.x, p.y = ray.random(100, W + 800), -10
+                set p.x, p.y = ray.random(100, co.W + 800), -10
                 set ss.spawn = 0
                 set ss.max = ray.random(1, 2)
             }
@@ -900,10 +903,10 @@ func particles_step () {
         loop _,p in sf.ps {
             if !p.active && (sf.spawn >= sf.max) {
                 set p.active, p.alpha = true, 0.7
-                set p.w = W
+                set p.w = co.W
                 set p.h = ray.random(5, 30)
-                set p.x = W
-                set p.y = ray.random(0, H - 10)
+                set p.x = co.W
+                set p.y = ray.random(0, co.H - 10)
                 set sf.spawn = 0
                 set sf.max = ray.random(1, 10)
             }
@@ -921,48 +924,48 @@ func particles_step () {
         set G.rays.spawn += 1
         set G.back_rays.spawn += 1
         loop i in 8 {
-            spawn_ray(G.rays, G.rays.ps@i, 10, 20)
-            spawn_ray(G.back_rays, G.back_rays.ps@i, 5, 15)
+            ti.spawn_ray(G.rays, G.rays.ps@i, 10, 20)
+            ti.spawn_ray(G.back_rays, G.back_rays.ps@i, 5, 15)
         }
     }
     val sm = G.speed_mod
     val m2, m3, m4, m5, m6, m8, m10, m12, m15, m25 = 2 * sm, 3 * sm, 4 * sm, 5 * sm, 6 * sm, 8 * sm, 10 * sm, 12 * sm, 15 * sm, 2.5 * sm
-    fall(G.snow, 128, m2, m4, 0.5)
-    fall(G.back_snow, 128, sm, m5, 0.5)
-    fall(G.planetree, 128, m4, m5, 0.5)
-    fall(G.back_planetree, 128, m3, m5, 0.5)
+    ti.fall(G.snow, 128, m2, m4, 0.5)
+    ti.fall(G.back_snow, 128, sm, m5, 0.5)
+    ti.fall(G.planetree, 128, m4, m5, 0.5)
+    ti.fall(G.back_planetree, 128, m3, m5, 0.5)
     loop i in 128 {
         val d, b = G.dandelion.ps@i, G.dandelion_back.ps@i
         if d.active {
             set d.y = d.y + m3
             set d.x = d.x - m5
-            set d.rot = dandelion_rot(G.global, d.phy)
-            if d.y >= H { set d.active = false }
+            set d.rot = ti.dandelion_rot(G.global, d.phy)
+            if d.y >= co.H { set d.active = false }
         }
         if b.active {
             set b.y = b.y + sm
             set b.x = b.x - m5
-            set b.rot = -dandelion_rot(G.global, d.phy)
-            if b.y >= H { set b.active = false }
+            set b.rot = -ti.dandelion_rot(G.global, d.phy)
+            if b.y >= co.H { set b.active = false }
         }
     }
-    fall(G.flower, 128, m25, m4, 0.5)
-    fall(G.back_flower, 128, m25, m5, 0.5)
-    fall(G.rain, 128, m8, m10, nil)
-    fall(G.back_rain, 128, m6, m6, nil)
+    ti.fall(G.flower, 128, m25, m4, 0.5)
+    ti.fall(G.back_flower, 128, m25, m5, 0.5)
+    ti.fall(G.rain, 128, m8, m10, nil)
+    ti.fall(G.back_rain, 128, m6, m6, nil)
     val rs = G.rain_storm
     loop i in 512 {
         val p = rs.ps@i
         if p.active {
             set p.y = p.y + m12
             set p.x = p.x - m15
-            if p.y >= H { set p.active = false }
+            if p.y >= co.H { set p.active = false }
             if !rs.active { set p.alpha = p.alpha - 0.01 }
         }
     }
-    fall(G.snow_storm, 512, m12, m15, 0.5)
-    update_rays(G.rays, 0.5 * sm)
-    update_rays(G.back_rays, 0.5 * sm)
+    ti.fall(G.snow_storm, 512, m12, m15, 0.5)
+    ti.update_rays(G.rays, 0.5 * sm)
+    ti.update_rays(G.back_rays, 0.5 * sm)
 }
 
 ;; the koala, by its state
@@ -1018,16 +1021,16 @@ func koala_step () {
             set G.this_koala = 0
         }
         if G.cur_koala > 2 { set G.cur_koala = 0 }
-        set G.koala_idle.x = ATLAS01.gameplay_koala_idle.x + (G.koala_idle.w * G.cur_koala)
+        set G.koala_idle.x = co.ATLAS01.gameplay_koala_idle.x + (G.koala_idle.w * G.cur_koala)
         if !G.on_resin {
             if gesture_in(G.right_button) {
                 jump()
                 set G.this_koala = 0
-                ray.play_sound(fx_jump)
+                ray.play_sound(co.fx_jump)
             }
             if gesture_in(G.left_button) {
                 set G.gravity = kick_gravity()
-                ray.play_sound(fx_dash)
+                ray.play_sound(co.fx_dash)
                 set G.state, G.grab, G.left_alpha, G.on_resin = KICK, 0, 1, false
             } else {
                 set G.gravity = if G.on_ice => 4 => 1
@@ -1035,11 +1038,11 @@ func koala_step () {
             if ray.key_pressed('SPACE') || click_in(G.right_button) {
                 jump()
                 set G.this_koala = 0
-                ray.play_sound(fx_jump)
+                ray.play_sound(co.fx_jump)
             }
             if ray.key_pressed('DOWN') || click_in(G.left_button) {
                 set G.gravity = kick_gravity()
-                ray.play_sound(fx_dash)
+                ray.play_sound(co.fx_dash)
                 set G.state, G.grab, G.left_alpha, G.on_resin = KICK, 0, 1, false
             } else {
                 set G.gravity = if G.on_ice => 4 => 1
@@ -1069,21 +1072,21 @@ func koala_step () {
                         kicked(i)
                         set G.hit_snake@i = true
                         kill(1, 100)
-                        ray.play_sound(fx_snake)
+                        ray.play_sound(co.fx_snake)
                         hit_fx(i, s.x, s.y, s.x, s.y, ray.random(5, 10) / 30, 100)
                     }
                     if recs(P, d) && !(G.hit_dingo@i) && (G.dingo_active@i) {
                         kicked(i)
                         set G.hit_dingo@i = true
                         kill(2, 100)
-                        ray.play_sound(fx_dingo)
+                        ray.play_sound(co.fx_dingo)
                         hit_fx(i, d.x, d.y, d.x, d.y, ray.random(5, 10) / 30, 100)
                     }
                     if recs(P, o) && !(G.hit_owl@i) && (G.owl_active@i) {
                         kicked(i)
                         set G.hit_owl@i = true
                         kill(3, 100)
-                        ray.play_sound(fx_owl)
+                        ray.play_sound(co.fx_owl)
                         hit_fx(i, o.x, o.y, o.x, o.y, ray.random(5, 10) / 30, 100)
                     }
                 }
@@ -1107,13 +1110,13 @@ func koala_step () {
                         set G.trans_rotation = G.trans_rotation + 1
                         set G.trans_ani += 1
                         set G.this_koala += 1
-                        set currentLeaves = int(ease(G.trans_count, G.init_leaves, -100, 120))
+                        set S.currentLeaves = co.int(co.ease(G.trans_count, G.init_leaves, -100, 120))
                         if G.this_koala >= 24 {
                             set G.cur_koala += 1
                             set G.this_koala = 0
                         }
                         if G.cur_koala <= 1 {
-                            set G.koala_transform.x = ATLAS01.gameplay_koala_transform.x + (G.koala_transform.w * G.cur_koala)
+                            set G.koala_transform.x = co.ATLAS01.gameplay_koala_transform.x + (G.koala_transform.w * G.cur_koala)
                         }
                         if G.trans_ani >= 5 {
                             set G.trans_back = !G.trans_back
@@ -1140,10 +1143,10 @@ func koala_step () {
                         }
                         if G.cur_koala > 1 { set G.cur_koala = 0 }
                         if G.cur_koala <= 1 {
-                            set G.koala_fly.x = ATLAS01.gameplay_koala_fly.x + (G.koala_fly.w * G.cur_koala)
+                            set G.koala_fly.x = co.ATLAS01.gameplay_koala_fly.x + (G.koala_fly.w * G.cur_koala)
                         }
-                        if P.x > (W // 3) { set P.x = P.x - 2 }
-                        if P.x < (W // 3) { set P.x = P.x + 1 }
+                        if P.x > (co.W // 3) { set P.x = P.x - 2 }
+                        if P.x < (co.W // 3) { set P.x = P.x + 1 }
                         if G.power <= (G.max_power // 5) {
                             set G.final_end += 1
                             if G.final_end >= 5 {
@@ -1175,18 +1178,18 @@ func koala_step () {
     }
     if P.x <= -P.w {
         set G.play, G.player_active = false, false
-        set killer = 4
+        set S.killer = 4
     }
-    if (P.y + P.h) >= H {
+    if (P.y + P.h) >= co.H {
         if G.state == FINALFORM {
-            set P.y = H - P.h
+            set P.y = co.H - P.h
         } else {
             set G.play, G.player_active = false, false
-            set killer = 4
+            set S.killer = 4
         }
     }
     if (P.y <= 0) && (G.state == FINALFORM) { set P.y = 0 }
-    if P.x >= (W - P.w) { set P.x = W - P.w }
+    if P.x >= (co.W - P.w) { set P.x = co.W - P.w }
     if P.y <= -32 { set P.y = -32 }
 }
 
@@ -1199,7 +1202,7 @@ func first_free (actives, n) {
 func bamboo_spawn () {
     val k = first_free(G.bamboo_active, NE)
     if k != nil {
-        set (G.bamboo@k).y, (G.bamboo@k).x = 0, W
+        set (G.bamboo@k).y, (G.bamboo@k).x = 0, co.W
         set G.bamboo_active@k = true
     }
 }
@@ -1210,7 +1213,7 @@ func snake_spawn (chance) {
         if k != nil {
             val p = ray.random(0, 4)
             set G.pos@0 = p
-            set (G.snake@k).x, (G.snake@k).y = W - 15, row(p)
+            set (G.snake@k).x, (G.snake@k).y = co.W - 15, row(p)
             set G.snake_active@k, G.hit_snake@k = true, false
         }
     }
@@ -1221,7 +1224,7 @@ func dingo_spawn (chance) {
         if k != nil {
             val p = ray.random(1, 3)
             set G.pos@0 = p
-            set (G.dingo@k).x, (G.dingo@k).y = W - 15, row(p)
+            set (G.dingo@k).x, (G.dingo@k).y = co.W - 15, row(p)
             set G.dingo_active@k, G.hit_dingo@k = true, false
         }
     }
@@ -1237,7 +1240,7 @@ func owl_spawn (chance) {
             val p = ray.random(1, 3)
             set G.pos@0 = p
             val o = G.owl@k
-            set o.x, o.y = W - 15, row(p)
+            set o.x, o.y = co.W - 15, row(p)
             set G.owl_active@k = true
             set (G.branch@k).x, (G.branch@k).y = o.x, o.y + 64
             set G.branch_active@k = true
@@ -1274,8 +1277,8 @@ func leaf_spawn () {
                 }
             }
             set pl@counter = lp
-            set (G.leaf@k).y = 30 + ((H // 5) * lp)
-            set (G.leaf@k).x = W - 18
+            set (G.leaf@k).y = 30 + ((co.H // 5) * lp)
+            set (G.leaf@k).x = co.W - 18
             set G.leaf_active@k = true
             set G.leaf_type@k = if sel <= 24 => 0 => if sel <= 50 => 1 => if sel <= 75 => 2 => 3
             set counter += 1
@@ -1286,7 +1289,7 @@ func fire_spawn (chance) {
     if ray.random(0, 100) <= chance {
         val k = first_free(G.fire_active, NF)
         if k != nil {
-            set (G.fire@k).y, (G.fire@k).x = H - 30, W - 5
+            set (G.fire@k).y, (G.fire@k).x = co.H - 30, co.W - 5
             set G.fire_active@k, G.on_fire@k = true, false
         }
     }
@@ -1295,7 +1298,7 @@ func ice_spawn (chance) {
     if ray.random(0, 100) <= chance {
         val k = first_free(G.ice_active, NI)
         if k != nil {
-            set (G.ice@k).y, (G.ice@k).x = 0, W + 5
+            set (G.ice@k).y, (G.ice@k).x = 0, co.W + 5
             set G.ice_active@k = true
         }
     }
@@ -1313,7 +1316,7 @@ func resin_spawn (chance) {
         val k = first_free(G.resin_active, NR)
         if k != nil {
             set (G.resin@k).y = row(row_free())
-            set (G.resin@k).x = W + 5
+            set (G.resin@k).x = co.W + 5
             set G.resin_active@k = true
         }
     }
@@ -1323,24 +1326,24 @@ func wind_spawn (chance) {
         val k = first_free(G.wind_active, NW)
         if k != nil {
             set (G.wind@k).y = row(row_free())
-            set (G.wind@k).x = W + 5
+            set (G.wind@k).x = co.W + 5
             set G.wind_active@k = true
         }
     }
 }
 func bee_spawn (chance) {
     if (ray.random(0, 100) <= chance) && !G.bee_active && !G.alert_bee_active {
-        set G.bee.x = W
-        set G.bee.y = ray.random(40, H - G.bee.h - 40)
-        set G.bee_alert = rect(W, G.bee.y + (ATLAS01.gameplay_enemy_bee.h / 2), 0, 0)
+        set G.bee.x = co.W
+        set G.bee.y = ray.random(40, co.H - G.bee.h - 40)
+        set G.bee_alert = rect(co.W, G.bee.y + (co.ATLAS01.gameplay_enemy_bee.h / 2), 0, 0)
         set G.bee_active, G.alert_bee_active = false, true
     }
 }
 func eagle_spawn (chance) {
     if (ray.random(0, 100) <= chance) && !G.eagle_active && !G.alert_active {
         set G.eagle_delay = 0
-        set G.eagle.x, G.eagle.y = W, G.player.y
-        set G.alert = rect(W, G.eagle.y + (ATLAS01.gameplay_enemy_eagle.h / 2), 0, 0)
+        set G.eagle.x, G.eagle.y = co.W, G.player.y
+        set G.alert = rect(co.W, G.eagle.y + (co.ATLAS01.gameplay_enemy_eagle.h / 2), 0, 0)
         set G.eagle_active, G.eagle_alert, G.alert_active = false, true, true
     }
 }
@@ -1350,7 +1353,7 @@ func spawns_step () {
         if !G.transforming {
             bamboo_spawn()
             if (G.state != FINALFORM) && (G.eagle_delay >= 600) { eagle_spawn(5) }
-            val pc = int(G.progresion_chance)
+            val pc = co.int(G.progresion_chance)
             if G.season == WINTER {
                 ice_spawn(30)
                 owl_spawn(30 + pc)
@@ -1381,18 +1384,18 @@ func spawns_step () {
 ;; One frame of play (the C's `if (play && playerActive)`)
 func play_step () {
     val sm0 = G.speed_mod
-    set G.season_timer = int(G.season_timer + sm0)
-    set G.month_timer = int(G.month_timer + sm0)
-    set G.eagle_delay = int(G.eagle_delay + sm0)
+    set G.season_timer = co.int(G.season_timer + sm0)
+    set G.month_timer = co.int(G.month_timer + sm0)
+    set G.eagle_delay = co.int(G.eagle_delay + sm0)
     set G.global += 1
     if G.month_timer >= G.month_change {
         loop _,ca in CLOCK_AT {
             if G.month == ca@0 {
                 set G.clock_init = ca@1
                 set G.clock_final = G.clock_init + 90
-                set rainChance = ray.random(0, 100)
+                set S.rainChance = ray.random(0, 100)
                 set G.clock_speed = 0
-                set seasons += 1
+                set S.seasons += 1
             }
         }
         set G.month += 1
@@ -1400,7 +1403,7 @@ func play_step () {
     }
     if G.month > 11 {
         set G.month = 0
-        set years += 1
+        set S.years += 1
     }
     seasons_step()
     if !G.transforming {
@@ -1413,12 +1416,12 @@ func play_step () {
     }
     val P = G.player
     set P.y = P.y + G.gravity
-    set G.bamboo_timer = int(G.bamboo_timer + G.speed_mod)
-    set G.speed = int(3.0 * G.speed_mod)
-    if (P.x >= (W * 0.6)) && (G.state != FINALFORM) {
-        set G.speed_increase = (P.x - (W * 0.6)) / W
+    set G.bamboo_timer = co.int(G.bamboo_timer + G.speed_mod)
+    set G.speed = co.int(3.0 * G.speed_mod)
+    if (P.x >= (co.W * 0.6)) && (G.state != FINALFORM) {
+        set G.speed_increase = (P.x - (co.W * 0.6)) / co.W
     } else {
-        if (P.x < (W * 0.6)) && (G.state != FINALFORM) { set G.speed_increase = 0 }
+        if (P.x < (co.W * 0.6)) && (G.state != FINALFORM) { set G.speed_increase = 0 }
     }
     if G.state != FINALFORM {
         set G.speed_mod = (1.2 + G.speed_increase) + G.speed_progresion
@@ -1427,15 +1430,15 @@ func play_step () {
     if G.progresion_delay >= 3600 {
         set G.progresion_frames += 1
         if G.progresion_frames < 12000 {
-            set G.speed_progresion = ease(G.progresion_frames, 0, 0.5, 12000)
-            set G.progresion_chance = ease(G.progresion_frames, 0, 30, 12000)
+            set G.speed_progresion = co.ease(G.progresion_frames, 0, 0.5, 12000)
+            set G.progresion_chance = co.ease(G.progresion_frames, 0, 30, 12000)
         }
     }
-    if G.scroll_front <= -W { set G.scroll_front = 0 }
-    if G.scroll_middle <= -W { set G.scroll_middle = 0 }
-    if G.scroll_back <= -W { set G.scroll_back = 0 }
-    if G.ground <= -W { set G.ground = 0 }
-    if G.fog_position <= -W { set G.fog_position = 0 }
+    if G.scroll_front <= -co.W { set G.scroll_front = 0 }
+    if G.scroll_middle <= -co.W { set G.scroll_middle = 0 }
+    if G.scroll_back <= -co.W { set G.scroll_back = 0 }
+    if G.ground <= -co.W { set G.ground = 0 }
+    if G.fog_position <= -co.W { set G.fog_position = 0 }
     if (G.fog_alpha > 0) && !G.fog {
         set G.fog_alpha = G.fog_alpha - (0.03 * G.speed_mod)
     } else {
@@ -1448,11 +1451,11 @@ func play_step () {
     }
     set G.clock_speed = G.clock_speed + G.speed_mod
     if G.clock_speed <= SEASONCHANGE {
-        set G.clock = ease(G.clock_speed, G.clock_init, 90, SEASONCHANGE)
+        set G.clock = co.ease(G.clock_speed, G.clock_init, 90, SEASONCHANGE)
     } else {
         set G.clock = G.clock_final
     }
-    if ray.check_collision_circle_rec(G.clock_x, G.clock_y, ATLAS01.gameplay_gui_seasonsclock_disc.w, P.x, P.y, P.w, P.h) {
+    if ray.check_collision_circle_rec(G.clock_x, G.clock_y, co.ATLAS01.gameplay_gui_seasonsclock_disc.w, P.x, P.y, P.w, P.h) {
         if G.ui_fade > 0.4 { set G.ui_fade = G.ui_fade - 0.01 }
     } else {
         if G.ui_fade < 1 { set G.ui_fade = G.ui_fade + 0.01 }
@@ -1472,12 +1475,12 @@ func play_step () {
 
 ;; The fall of the koala, dead (the C's `else if (!play && !playerActive)`)
 func fall_step () {
-    if score > hiscore { set hiscore = score }
+    if S.score > S.hiscore { set S.hiscore = S.score }
     val P = G.player
     set P.x = P.x - G.jump_speed
     set G.velocity -= 1
     set P.y = P.y - G.velocity
-    if P.y >= H { set G.finish = 1 }
+    if P.y >= co.H { set G.finish = 1 }
 }
 
 ;; A game: the countdown, the play, the fall; then the ending.
@@ -1510,7 +1513,7 @@ task Gameplay () {
 func tex_rec (atlas, r, x, y, c) {
     ray.draw_texture_rec(atlas, r.x, r.y, r.w, r.h, x, y, c)
 }
-pin COUNTDOWN = [nil, ATLAS01.gameplay_countdown_1, ATLAS01.gameplay_countdown_2, ATLAS01.gameplay_countdown_3]
+pin COUNTDOWN = [nil, co.ATLAS01.gameplay_countdown_1, co.ATLAS01.gameplay_countdown_2, co.ATLAS01.gameplay_countdown_3]
 pin INIT_FADE = [0xD8C827FF, 0x9B4616FF, 0x1181A2FF, 0x52AE07FF]
 pin MESSAGES = [                        ;; month: texts and color
     [7, "FLOWER POWER!", "POLLEN IS IN THE AIR", 0xB9DE69FF],
@@ -1521,105 +1524,105 @@ pin MESSAGES = [                        ;; month: texts and color
 
 func gameplay_draw () {
     val P = G.player
-    ray.begin_shader_mode(blend)
-    val bg = ATLAS02.gameplay_background
-    draw_rect(atlas2, bg, 0, 0, bg.w * 2, bg.h * 2, G.c2)
-    parallax_back(G.back_offset, G.scroll_back, G.c1, G.c2, true)
-    parallax_middle(G.scroll_middle, G.c1, G.c2, true)
+    ray.begin_shader_mode(co.blend)
+    val bg = co.ATLAS02.gameplay_background
+    ti.draw_rect(co.atlas2, bg, 0, 0, bg.w * 2, bg.h * 2, G.c2)
+    ti.parallax_back(G.back_offset, G.scroll_back, G.c1, G.c2, true)
+    ti.parallax_middle(G.scroll_middle, G.c1, G.c2, true)
     loop i in 128 {
         val p1, p2, p3, p4, p5 = G.back_snow.ps@i, G.back_planetree.ps@i, G.dandelion_back.ps@i, G.back_flower.ps@i, G.back_rain.ps@i
-        if p1.active { draw_particle(atlas2, ATLAS02.particle_icecrystal_bw, p1, 0x90D6FFFF) }
-        if p2.active { draw_particle(atlas2, ATLAS02.particle_planetreeleaf_bw, p2, 0xB35606FF) }
-        if p3.active { draw_particle(atlas2, ATLAS02.particle_dandelion_bw, p3, 0xCAA77EFF) }
-        if p4.active { draw_particle(atlas2, ATLAS02.particle_ecualyptusflower_bw, p4, 0xDA546CFF) }
-        if p5.active { draw_particle(atlas2, ATLAS02.particle_waterdrop_bw, p5, 0x90B7BBFF) }
+        if p1.active { ti.draw_particle(co.atlas2, co.ATLAS02.particle_icecrystal_bw, p1, 0x90D6FFFF) }
+        if p2.active { ti.draw_particle(co.atlas2, co.ATLAS02.particle_planetreeleaf_bw, p2, 0xB35606FF) }
+        if p3.active { ti.draw_particle(co.atlas2, co.ATLAS02.particle_dandelion_bw, p3, 0xCAA77EFF) }
+        if p4.active { ti.draw_particle(co.atlas2, co.ATLAS02.particle_ecualyptusflower_bw, p4, 0xDA546CFF) }
+        if p5.active { ti.draw_particle(co.atlas2, co.ATLAS02.particle_waterdrop_bw, p5, 0x90B7BBFF) }
     }
     loop _,r in G.back_rays.ps {
-        if r.active { draw_particle(atlas2, ATLAS02.gameplay_back_fx_lightraymid, r, r.color) }
+        if r.active { ti.draw_particle(co.atlas2, co.ATLAS02.gameplay_back_fx_lightraymid, r, r.color) }
     }
-    parallax_front(G.front_offset, G.scroll_front, G.c1, G.c2, true)
+    ti.parallax_front(G.front_offset, G.scroll_front, G.c1, G.c2, true)
     loop i in NB {
         if G.bamboo_active@i {
-            draw_rect(atlas2, ATLAS02.gameplay_props_tree, (G.bamboo@i).x, (G.bamboo@i).y, 43, 720, G.c3)
+            ti.draw_rect(co.atlas2, co.ATLAS02.gameplay_props_tree, (G.bamboo@i).x, (G.bamboo@i).y, 43, 720, G.c3)
         }
     }
     loop i in NE {
         if G.branch_active@i {
-            draw_rect(atlas2, ATLAS02.gameplay_props_owl_branch, (G.branch@i).x, (G.branch@i).y, 36, 20, G.c3)
+            ti.draw_rect(co.atlas2, co.ATLAS02.gameplay_props_owl_branch, (G.branch@i).x, (G.branch@i).y, 36, 20, G.c3)
         }
     }
     ray.end_shader_mode()
-    val bt, fa, fs = ATLAS01.gameplay_props_burnttree, G.fire_anim, ATLAS01.gameplay_props_fire_spritesheet
+    val bt, fa, fs = co.ATLAS01.gameplay_props_burnttree, G.fire_anim, co.ATLAS01.gameplay_props_fire_spritesheet
     loop i in NF {
         val f = G.fire@i
-        ray.draw_texture_pro(atlas1, bt.x, (bt.y + f.y) + (bt.h / 14), bt.w, bt.h, f.x + 5, f.y + (bt.h / 14), bt.w, bt.h, 0, 0, 0, ray.WHITE)
-        tex_rec(atlas1, fa, f.x, H - (bt.h / 7), ray.WHITE)
+        ray.draw_texture_pro(co.atlas1, bt.x, (bt.y + f.y) + (bt.h / 14), bt.w, bt.h, f.x + 5, f.y + (bt.h / 14), bt.w, bt.h, 0, 0, 0, ray.WHITE)
+        tex_rec(co.atlas1, fa, f.x, co.H - (bt.h / 7), ray.WHITE)
         loop jj in 23 {
             val j = 20 - jj                 ;; from MAX_FIRE_FLAMES down to -1
             if ((f.y - 25) <= (j * 43)) && (G.fire_active@i) {
                 if math.fmod(j, 2) > 0 {
-                    tex_rec(atlas1, fa, (f.x + G.fire_offset) - 10, 40 * j, ray.WHITE)
+                    tex_rec(co.atlas1, fa, (f.x + G.fire_offset) - 10, 40 * j, ray.WHITE)
                     set fa.x = fs.x + (fa.w * G.cur1)
                 } else {
                     if (math.fmod(j, 2) + 1) == 1 {
-                        tex_rec(atlas1, fa, f.x - G.fire_offset, 40 * j, ray.WHITE)
+                        tex_rec(co.atlas1, fa, f.x - G.fire_offset, 40 * j, ray.WHITE)
                         set fa.x = fs.x + (fa.w * G.cur2)
                     } else {
-                        tex_rec(atlas1, fa, f.x - G.fire_offset, 40 * j, ray.WHITE)
+                        tex_rec(co.atlas1, fa, f.x - G.fire_offset, 40 * j, ray.WHITE)
                         set fa.x = fs.x + (fa.w * G.cur3)
                     }
                 }
             }
         }
     }
-    val is = ATLAS01.gameplay_props_ice_sprite
+    val is = co.ATLAS01.gameplay_props_ice_sprite
     loop i in NI {
         if G.ice_active@i {
             loop k in 6 {
-                ray.draw_texture_pro(atlas1, is.x, is.y, is.w, is.h, (G.ice@i).x - 5, (G.ice@i).y + (k * 120), is.w, is.h, 0, 0, 0, ray.WHITE)
+                ray.draw_texture_pro(co.atlas1, is.x, is.y, is.w, is.h, (G.ice@i).x - 5, (G.ice@i).y + (k * 120), is.w, is.h, 0, 0, 0, ray.WHITE)
             }
         }
     }
-    ray.begin_shader_mode(blend)
-    val g0 = ATLAS02.gameplay_back_ground00
-    draw_rect(atlas2, g0, int(G.ground) + W, 637, g0.w * 2, g0.h * 2, G.c0)
-    draw_rect(atlas2, g0, int(G.ground), 637, g0.w * 2, g0.h * 2, G.c0)
+    ray.begin_shader_mode(co.blend)
+    val g0 = co.ATLAS02.gameplay_back_ground00
+    ti.draw_rect(co.atlas2, g0, co.int(G.ground) + co.W, 637, g0.w * 2, g0.h * 2, G.c0)
+    ti.draw_rect(co.atlas2, g0, co.int(G.ground), 637, g0.w * 2, g0.h * 2, G.c0)
     ray.end_shader_mode()
     loop i in NR {
         if G.resin_active@i {
             val r = G.resin@i
-            tex_rec(atlas1, ATLAS01.gameplay_props_resin_sprite, r.x - (r.w / 3), r.y - (r.h / 5), ray.WHITE)
+            tex_rec(co.atlas1, co.ATLAS01.gameplay_props_resin_sprite, r.x - (r.w / 3), r.y - (r.h / 5), ray.WHITE)
         }
     }
-    val es, ed, eo = ATLAS01.gameplay_enemy_snake, ATLAS01.gameplay_enemy_dingo, ATLAS01.gameplay_enemy_owl
+    val es, ed, eo = co.ATLAS01.gameplay_enemy_snake, co.ATLAS01.gameplay_enemy_dingo, co.ATLAS01.gameplay_enemy_owl
     loop i in NE {
         val s, d, o = G.snake@i, G.dingo@i, G.owl@i
         if G.snake_active@i {
             if !(G.hit_snake@i) {
-                tex_rec(atlas1, G.snake_anim, s.x - s.w, s.y - (s.h / 2), ray.WHITE)
+                tex_rec(co.atlas1, G.snake_anim, s.x - s.w, s.y - (s.h / 2), ray.WHITE)
             } else {
-                ray.draw_texture_rec(atlas1, es.x + (G.snake_anim.w * 2), es.y, G.snake_anim.w, G.snake_anim.h, s.x - (s.w / 2), s.y - (s.h / 2), ray.WHITE)
+                ray.draw_texture_rec(co.atlas1, es.x + (G.snake_anim.w * 2), es.y, G.snake_anim.w, G.snake_anim.h, s.x - (s.w / 2), s.y - (s.h / 2), ray.WHITE)
             }
         }
         if G.dingo_active@i {
             if !(G.hit_dingo@i) {
-                tex_rec(atlas1, G.dingo_anim, d.x - (d.w / 2), d.y - (d.h / 4), ray.WHITE)
+                tex_rec(co.atlas1, G.dingo_anim, d.x - (d.w / 2), d.y - (d.h / 4), ray.WHITE)
             } else {
-                ray.draw_texture_rec(atlas1, ed.x + (G.dingo_anim.w * 2), ed.y, G.dingo_anim.w, G.dingo_anim.h, d.x - (d.w / 2), d.y - (d.h / 4), ray.WHITE)
+                ray.draw_texture_rec(co.atlas1, ed.x + (G.dingo_anim.w * 2), ed.y, G.dingo_anim.w, G.dingo_anim.h, d.x - (d.w / 2), d.y - (d.h / 4), ray.WHITE)
             }
         }
         if G.owl_active@i {
             if !(G.hit_owl@i) {
-                tex_rec(atlas1, G.owl_anim, o.x - (o.w * 0.7), o.y - (o.h * 0.1), ray.WHITE)
+                tex_rec(co.atlas1, G.owl_anim, o.x - (o.w * 0.7), o.y - (o.h * 0.1), ray.WHITE)
             } else {
-                ray.draw_texture_rec(atlas1, eo.x + (G.owl_anim.w * 2), eo.y, G.owl_anim.w, G.owl_anim.h, o.x - (o.w / 2), o.y - (o.h / 6), ray.WHITE)
+                ray.draw_texture_rec(co.atlas1, eo.x + (G.owl_anim.w * 2), eo.y, G.owl_anim.w, G.owl_anim.h, o.x - (o.w / 2), o.y - (o.h / 6), ray.WHITE)
             }
         }
         val h = G.enemy_hit@i
-        if h.active { draw_particle(atlas1, ATLAS01.particle_hit, h, h.color) }
+        if h.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_hit, h, h.color) }
     }
-    pin LEAF_RECS = [ATLAS01.gameplay_props_leaf_lil, ATLAS01.gameplay_props_leaf_lil, ATLAS01.gameplay_props_leaf_mid, ATLAS01.gameplay_props_leaf_big]
-    val el = ATLAS01.particle_ecualyptusleaf
+    pin LEAF_RECS = [co.ATLAS01.gameplay_props_leaf_lil, co.ATLAS01.gameplay_props_leaf_lil, co.ATLAS01.gameplay_props_leaf_mid, co.ATLAS01.gameplay_props_leaf_big]
+    val el = co.ATLAS01.particle_ecualyptusleaf
     loop i in NL {
         if G.leaf_active@i {
             val l, t = G.leaf@i, G.leaf_type@i
@@ -1627,168 +1630,168 @@ func gameplay_draw () {
             if r {
                 val dy = if t == 1 => 10 => -15
                 if G.leaf_side@i {
-                    ray.draw_texture_rec(atlas1, r.x, r.y, -r.w, r.h, l.x, l.y + dy, ray.WHITE)
+                    ray.draw_texture_rec(co.atlas1, r.x, r.y, -r.w, r.h, l.x, l.y + dy, ray.WHITE)
                 } else {
-                    tex_rec(atlas1, r, l.x - 25, l.y + dy, ray.WHITE)
+                    tex_rec(co.atlas1, r, l.x - 25, l.y + dy, ray.WHITE)
                 }
             }
         }
         val lp = G.leaf_particles@i
         if lp.active {
             loop _,p in lp.ps {
-                ray.draw_texture_pro(atlas1, el.x, el.y, el.w, el.h, p.x, p.y, el.w * p.size, el.h * p.size,
+                ray.draw_texture_pro(co.atlas1, el.x, el.y, el.w, el.h, p.x, p.y, el.w * p.size, el.h * p.size,
                     (el.w / 2) * p.size, (el.h / 2) * p.size, p.rot, ray.fade(ray.WHITE, p.alpha))
             }
         }
     }
-    val eb = ATLAS01.gameplay_enemy_bee
+    val eb = co.ATLAS01.gameplay_enemy_bee
     if G.bee_active && !G.hit_bee {
-        tex_rec(atlas1, G.bee_anim, G.bee.x, G.bee.y - (eb.h / 2), ray.WHITE)
+        tex_rec(co.atlas1, G.bee_anim, G.bee.x, G.bee.y - (eb.h / 2), ray.WHITE)
     } else {
         if G.bee_active && G.hit_bee {
-            ray.draw_texture_pro(atlas1, eb.x + (G.bee_anim.w * 4), eb.y, G.bee_anim.w, eb.h, G.bee.x, G.bee.y, G.bee_anim.w, eb.h, 0, 0, 0, ray.WHITE)
+            ray.draw_texture_pro(co.atlas1, eb.x + (G.bee_anim.w * 4), eb.y, G.bee_anim.w, eb.h, G.bee.x, G.bee.y, G.bee_anim.w, eb.h, 0, 0, 0, ray.WHITE)
         }
     }
     if G.eagle_active && !G.hit_eagle {
-        tex_rec(atlas1, G.eagle_anim, G.eagle.x, G.eagle.y, ray.WHITE)
+        tex_rec(co.atlas1, G.eagle_anim, G.eagle.x, G.eagle.y, ray.WHITE)
     } else {
         if G.eagle_active && G.hit_eagle {
-            tex_rec(atlas1, ATLAS01.gameplay_enemy_eagle_death, G.eagle.x, G.eagle.y, ray.WHITE)
+            tex_rec(co.atlas1, co.ATLAS01.gameplay_enemy_eagle_death, G.eagle.x, G.eagle.y, ray.WHITE)
         }
     }
-    val ea = ATLAS01.gameplay_fx_eaglealert
+    val ea = co.ATLAS01.gameplay_fx_eaglealert
     if G.alert_active {
-        ray.draw_texture_pro(atlas1, ea.x, ea.y, ea.w, ea.h, G.alert.x, G.alert.y, G.alert.w, G.alert.h, 0, 0, 0, ray.fade(ray.RED, 0.7))
+        ray.draw_texture_pro(co.atlas1, ea.x, ea.y, ea.w, ea.h, G.alert.x, G.alert.y, G.alert.w, G.alert.h, 0, 0, 0, ray.fade(ray.RED, 0.7))
     }
     if G.alert_bee_active {
-        ray.draw_texture_pro(atlas1, ea.x, ea.y, ea.w, ea.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.w, G.bee_alert.h, 0, 0, 0, ray.fade(ray.ORANGE, 0.7))
+        ray.draw_texture_pro(co.atlas1, ea.x, ea.y, ea.w, ea.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.w, G.bee_alert.h, 0, 0, 0, ray.fade(ray.ORANGE, 0.7))
     }
     if G.transforming {
-        val bt2 = ATLAS02.background_transformation
+        val bt2 = co.ATLAS02.background_transformation
         val cx, cy = P.x + (P.w / 2), P.y + (P.h / 2)
         loop i in 8 {
-            ray.draw_texture_pro(atlas2, bt2.x, bt2.y, bt2.w, bt2.h, cx, cy, bt2.w * 4, bt2.h * 4, 0, bt2.h * 2, 45 * i, ray.fade(G.final_color, 0.7))
+            ray.draw_texture_pro(co.atlas2, bt2.x, bt2.y, bt2.w, bt2.h, cx, cy, bt2.w * 4, bt2.h * 4, 0, bt2.h * 2, 45 * i, ray.fade(G.final_color, 0.7))
         }
         loop i in 8 {
-            ray.draw_texture_pro(atlas2, bt2.x, bt2.y, bt2.w, bt2.h, cx, cy, bt2.w * 4, bt2.h, 0, bt2.h / 2, 22.5 + (45 * i), ray.fade(G.final_color2, 0.7))
+            ray.draw_texture_pro(co.atlas2, bt2.x, bt2.y, bt2.w, bt2.h, cx, cy, bt2.w * 4, bt2.h, 0, bt2.h / 2, 22.5 + (45 * i), ray.fade(G.final_color2, 0.7))
         }
     }
-    val kj, kd, kt, kf, ki = ATLAS01.gameplay_koala_jump, ATLAS01.gameplay_koala_dash, ATLAS01.gameplay_koala_transform, ATLAS01.gameplay_koala_fly, ATLAS01.gameplay_koala_idle
+    val kj, kd, kt, kf, ki = co.ATLAS01.gameplay_koala_jump, co.ATLAS01.gameplay_koala_dash, co.ATLAS01.gameplay_koala_transform, co.ATLAS01.gameplay_koala_fly, co.ATLAS01.gameplay_koala_idle
     if G.player_active && G.play {
         val st = G.state
         if st == GRABED {
-            tex_rec(atlas1, G.koala_idle, P.x - P.w, P.y - (ki.h / 4), ray.WHITE)
+            tex_rec(co.atlas1, G.koala_idle, P.x - P.w, P.y - (ki.h / 4), ray.WHITE)
         }
         if (st == JUMPING) || (st == ONWIND) {
-            ray.draw_texture_pro(atlas1, kj.x, kj.y, kj.w, kj.h, P.x - P.w, P.y - (kj.h / 4), kj.w, kj.h, 0, 0, 0, ray.WHITE)
+            ray.draw_texture_pro(co.atlas1, kj.x, kj.y, kj.w, kj.h, P.x - P.w, P.y - (kj.h / 4), kj.w, kj.h, 0, 0, 0, ray.WHITE)
         }
         if st == KICK {
-            ray.draw_texture_pro(atlas1, kd.x, kd.y, kd.w, kd.h, P.x - P.w, P.y - (kj.h / 4), kd.w, kd.h, 0, 0, 0, ray.WHITE)
+            ray.draw_texture_pro(co.atlas1, kd.x, kd.y, kd.w, kd.h, P.x - P.w, P.y - (kj.h / 4), kd.w, kd.h, 0, 0, 0, ray.WHITE)
         }
         if st == FINALFORM {
             if G.transforming {
                 val r = G.koala_transform
-                ray.draw_texture_pro(atlas1, r.x, r.y, r.w, r.h, P.x - P.w, P.y - (kt.h / 4), kt.w / 2, kt.h, 0, 0, 0, G.final_color)
+                ray.draw_texture_pro(co.atlas1, r.x, r.y, r.w, r.h, P.x - P.w, P.y - (kt.h / 4), kt.w / 2, kt.h, 0, 0, 0, G.final_color)
             } else {
                 val r = G.koala_fly
-                ray.draw_texture_pro(atlas1, r.x, r.y, r.w, r.h, P.x - (kf.w / 3), P.y - (kf.h / 4), kf.w / 2, kf.h, 0, 0, 0, G.final_color)
+                ray.draw_texture_pro(co.atlas1, r.x, r.y, r.w, r.h, P.x - (kf.w / 3), P.y - (kf.h / 4), kf.w / 2, kf.h, 0, 0, 0, G.final_color)
             }
         }
     } else {
         if !G.play && G.player_active {
-            ray.draw_texture_rec(atlas1, ki.x, ki.y, ki.w / 3, ki.h, P.x - P.w, P.y - (ki.h / 4), ray.WHITE)
+            ray.draw_texture_rec(co.atlas1, ki.x, ki.y, ki.w / 3, ki.h, P.x - P.w, P.y - (ki.h / 4), ray.WHITE)
         } else {
-            val kdie = ATLAS01.gameplay_koala_die
-            ray.draw_texture_pro(atlas1, kdie.x, kdie.y, kdie.w, kdie.h, P.x - P.w, P.y - (kdie.h / 4), kdie.w, kdie.h, 0, 0, 0, ray.WHITE)
+            val kdie = co.ATLAS01.gameplay_koala_die
+            ray.draw_texture_pro(co.atlas1, kdie.x, kdie.y, kdie.w, kdie.h, P.x - P.w, P.y - (kdie.h / 4), kdie.w, kdie.h, 0, 0, 0, ray.WHITE)
         }
     }
     loop i in NW {
         if G.wind_active@i {
-            tex_rec(atlas1, G.wind_anim, (G.wind@i).x - 14, (G.wind@i).y - 14, ray.WHITE)
+            tex_rec(co.atlas1, G.wind_anim, (G.wind@i).x - 14, (G.wind@i).y - 14, ray.WHITE)
         }
     }
     if G.player_active && !G.play {
-        ray.rectangle(0, 0, W, H, ray.fade(INIT_FADE@initSeason, 0.4))
+        ray.rectangle(0, 0, co.W, co.H, ray.fade(INIT_FADE@(S.initSeason), 0.4))
     }
     loop i in 128 {
         val p1, p2, p3, p4, p5 = G.snow.ps@i, G.planetree.ps@i, G.dandelion.ps@i, G.flower.ps@i, G.rain.ps@i
-        if p1.active { draw_particle(atlas1, ATLAS01.particle_icecrystal, p1, p1.color) }
-        if p2.active { draw_particle(atlas1, ATLAS01.particle_planetreeleaf, p2, p2.color) }
-        if p3.active { draw_particle(atlas1, ATLAS01.particle_dandelion, p3, p3.color) }
-        if p4.active { draw_particle(atlas1, ATLAS01.particle_ecualyptusflower, p4, p4.color) }
-        if p5.active { draw_particle(atlas1, ATLAS01.particle_waterdrop, p5, p5.color) }
+        if p1.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_icecrystal, p1, p1.color) }
+        if p2.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_planetreeleaf, p2, p2.color) }
+        if p3.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_dandelion, p3, p3.color) }
+        if p4.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_ecualyptusflower, p4, p4.color) }
+        if p5.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_waterdrop, p5, p5.color) }
     }
     loop _,p in G.speed_fx.ps {
         if p.active { ray.rectangle(p.x, p.y, p.w, p.h, ray.fade(ray.WHITE, p.alpha)) }
     }
     loop i in 512 {
         val p = G.rain_storm.ps@i
-        if p.active { draw_particle(atlas1, ATLAS01.particle_waterdrop, p, p.color) }
+        if p.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_waterdrop, p, p.color) }
     }
     loop i in 512 {
         val p = G.snow_storm.ps@i
-        if p.active { draw_particle(atlas1, ATLAS01.particle_icecrystal, p, p.color) }
+        if p.active { ti.draw_particle(co.atlas1, co.ATLAS01.particle_icecrystal, p, p.color) }
     }
     loop _,r in G.rays.ps {
-        if r.active { draw_particle(atlas1, ATLAS01.gameplay_fx_lightraymid, r, r.color) }
+        if r.active { ti.draw_particle(co.atlas1, co.ATLAS01.gameplay_fx_lightraymid, r, r.color) }
     }
-    val fog = ATLAS02.background_fog02
+    val fog = co.ATLAS02.background_fog02
     if G.fog_alpha != 0 {
-        ray.draw_texture_pro(atlas2, fog.x, fog.y, fog.w, fog.h, G.fog_position, H * 0.6, W, fog.h, 0, 0, 0, ray.fade(ray.WHITE, G.fog_alpha))
-        ray.draw_texture_pro(atlas2, fog.x, fog.y, fog.w, fog.h, G.fog_position + W, H * 0.6, W, fog.h, 0, 0, 0, ray.fade(ray.WHITE, G.fog_alpha))
+        ray.draw_texture_pro(co.atlas2, fog.x, fog.y, fog.w, fog.h, G.fog_position, co.H * 0.6, co.W, fog.h, 0, 0, 0, ray.fade(ray.WHITE, G.fog_alpha))
+        ray.draw_texture_pro(co.atlas2, fog.x, fog.y, fog.w, fog.h, G.fog_position + co.W, co.H * 0.6, co.W, fog.h, 0, 0, 0, ray.fade(ray.WHITE, G.fog_alpha))
     }
     if (G.filter_alpha != 0) && (G.state != FINALFORM) {
-        ray.rectangle(0, 0, W, H, ray.fade(ray.SKYBLUE, G.filter_alpha))
+        ray.rectangle(0, 0, co.W, co.H, ray.fade(ray.SKYBLUE, G.filter_alpha))
     }
-    val lb, sd, sb = ATLAS01.gameplay_gui_leafcounter_base, ATLAS01.gameplay_gui_seasonsclock_disc, ATLAS01.gameplay_gui_seasonsclock_base
-    draw_rect(atlas1, lb, 0, 0, lb.w, lb.h, ray.WHITE)
-    ray.draw_texture_pro(atlas1, sd.x, sd.y, sd.w, sd.h, W, 0, sd.w, sd.h, sd.w / 2, sd.h / 2, G.clock, ray.fade(ray.WHITE, G.ui_fade))
-    draw_rect(atlas1, sb, W - sb.w, 0, sb.w, sb.h, ray.fade(ray.WHITE, G.ui_fade))
-    val cell = ATLAS01.gameplay_gui_leafcounter_cell
+    val lb, sd, sb = co.ATLAS01.gameplay_gui_leafcounter_base, co.ATLAS01.gameplay_gui_seasonsclock_disc, co.ATLAS01.gameplay_gui_seasonsclock_base
+    ti.draw_rect(co.atlas1, lb, 0, 0, lb.w, lb.h, ray.WHITE)
+    ray.draw_texture_pro(co.atlas1, sd.x, sd.y, sd.w, sd.h, co.W, 0, sd.w, sd.h, sd.w / 2, sd.h / 2, G.clock, ray.fade(ray.WHITE, G.ui_fade))
+    ti.draw_rect(co.atlas1, sb, co.W - sb.w, 0, sb.w, sb.h, ray.fade(ray.WHITE, G.ui_fade))
+    val cell = co.ATLAS01.gameplay_gui_leafcounter_cell
     loop i in 20 {
-        if (((currentLeaves // 5) > i) && (G.state != FINALFORM)) || (((G.power // 18) >= i) && (G.state == FINALFORM)) {
-            ray.draw_texture_pro(atlas1, cell.x, cell.y, cell.w, cell.h, 87, 83, cell.w, cell.h, cell.w / 4, 69, i * -18, ray.WHITE)
+        if (((S.currentLeaves // 5) > i) && (G.state != FINALFORM)) || (((G.power // 18) >= i) && (G.state == FINALFORM)) {
+            ray.draw_texture_pro(co.atlas1, cell.x, cell.y, cell.w, cell.h, 87, 83, cell.w, cell.h, cell.w / 4, 69, i * -18, ray.WHITE)
         }
     }
-    if (currentLeaves >= 100) && (G.state != FINALFORM) {
-        val pu, gl = ATLAS01.gameplay_gui_leafcounter_pulsel, ATLAS01.gameplay_gui_leafcounter_glow
+    if (S.currentLeaves >= 100) && (G.state != FINALFORM) {
+        val pu, gl = co.ATLAS01.gameplay_gui_leafcounter_pulsel, co.ATLAS01.gameplay_gui_leafcounter_glow
         val sc = G.pulse_scale
-        ray.draw_texture_pro(atlas1, pu.x, pu.y, pu.w, pu.h, 85, 84, pu.w * sc, pu.h * sc, (pu.w * sc) / 2, (pu.h * sc) / 2, 0, ray.fade(0x7EF819FF, G.pulse_fade))
-        ray.draw_texture_pro(atlas1, gl.x, gl.y, gl.w, gl.h, 84, 83, gl.w, gl.h, gl.w / 2, gl.h / 2, 0, ray.fade(ray.WHITE, G.glow_fade))
+        ray.draw_texture_pro(co.atlas1, pu.x, pu.y, pu.w, pu.h, 85, 84, pu.w * sc, pu.h * sc, (pu.w * sc) / 2, (pu.h * sc) / 2, 0, ray.fade(0x7EF819FF, G.pulse_fade))
+        ray.draw_texture_pro(co.atlas1, gl.x, gl.y, gl.w, gl.h, 84, 83, gl.w, gl.h, gl.w / 2, gl.h / 2, 0, ray.fade(ray.WHITE, G.glow_fade))
     }
     if !G.play && G.player_active {
         val cd = COUNTDOWN@(G.start_num)
         if cd {
             val ns = G.number_scale
             val alpha = if G.start_num == 3 => G.number_alpha => G.pulse_fade
-            ray.draw_texture_pro(atlas1, cd.x, cd.y, cd.w, cd.h, W // 2, H // 2, cd.w * ns, cd.h * ns, (cd.w * ns) / 2, (cd.h * ns) / 2, 0, ray.fade(ray.RED, alpha))
+            ray.draw_texture_pro(co.atlas1, cd.x, cd.y, cd.w, cd.h, co.W // 2, co.H // 2, cd.w * ns, cd.h * ns, (cd.w * ns) / 2, (cd.h * ns) / 2, 0, ray.fade(ray.RED, alpha))
         }
     }
     loop _,p in G.popup_score {
         if p.active {
-            ray.text_ex(font, string.format("%d", p.score), p.x, p.y, (SIZE / 4) * p.scale, -5, ray.fade(0xFF4949FF, p.alpha))
+            ray.text_ex(co.font, string.format("%d", p.score), p.x, p.y, (co.SIZE / 4) * p.scale, -5, ray.fade(0xFF4949FF, p.alpha))
         }
     }
     loop _,p in [G.popup_bee, G.popup_eagle] {
         if p.active {
-            ray.text_ex(font, string.format("%d", p.score), p.x, p.y, (SIZE / 4) * p.scale, -5, ray.fade(0xFF4949FF, p.alpha))
+            ray.text_ex(co.font, string.format("%d", p.score), p.x, p.y, (co.SIZE / 4) * p.scale, -5, ray.fade(0xFF4949FF, p.alpha))
         }
     }
     loop _,p in G.popup_leaves {
         if p.active {
-            ray.text_ex(font, string.format("+ %d", p.score), p.x, p.y, (SIZE / 4) * p.scale, -5, ray.fade(0x8BB300FF, p.alpha))
+            ray.text_ex(co.font, string.format("+ %d", p.score), p.x, p.y, (co.SIZE / 4) * p.scale, -5, ray.fade(0x8BB300FF, p.alpha))
         }
     }
-    ray.text_ex(font, string.format("%03d", currentLeaves), 47, 50, SIZE, -8, G.counter_color)
+    ray.text_ex(co.font, string.format("%03d", S.currentLeaves), 47, 50, co.SIZE, -8, G.counter_color)
     if G.transforming {
         val t = "THIS ISN'T EVEN MY FINAL FORM!"
-        ray.text_ex(font, t, (W // 2) - (ray.measure(t, 40) // 2), H // 4, SIZE, -5, 0xF68585FF)
+        ray.text_ex(co.font, t, (co.W // 2) - (ray.measure(t, 40) // 2), co.H // 4, co.SIZE, -5, 0xF68585FF)
     }
     if G.transition_frames >= (SEASONTRANSITION // 2) {
         loop _,m in MESSAGES {
             if G.month == m@0 {
                 val t = if G.random_message <= 4 => m@1 => m@2
-                ray.text_ex(font, t, (W // 2) - (ray.measure(t, 40) // 2), H // 3, SIZE, -5, m@3)
+                ray.text_ex(co.font, t, (co.W // 2) - (ray.measure(t, 40) // 2), co.H // 3, co.SIZE, -5, m@3)
             }
         }
     }
@@ -1814,18 +1817,18 @@ func trace_system_g (s, n) {
             set sa = sa + (p.alpha + p.size)
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
 }
 func gameplay_trace () {
     val P = G.player
     var s = string.format(" %d %d %d %d %d %d | %.4f %.4f %d %.4f %.4f %d %d %d | %d %d %d %d %d %d | %d %d %d %d %d %d %d %d",
-        G.state, G.season, bit(G.play), bit(G.player_active), bit(G.transforming), G.finish,
+        G.state, G.season, co.bit(G.play), co.bit(G.player_active), co.bit(G.transforming), G.finish,
         P.x, P.y, G.velocity, G.gravity, G.speed_mod, G.speed, G.jump_speed, G.grab,
-        currentLeaves, score, G.power, killer, G.kill_counter, G.start_counter,
-        G.month, G.month_timer, G.season_timer, G.bamboo_timer, G.bamboo_spawn, G.eagle_delay, G.global, seasons)
+        S.currentLeaves, S.score, G.power, S.killer, G.kill_counter, G.start_counter,
+        G.month, G.month_timer, G.season_timer, G.bamboo_timer, G.bamboo_spawn, G.eagle_delay, G.global, S.seasons)
     set s = s ++ string.format(" | %.4f %.4f %.4f %d %d %.4f %.4f %.4f %.4f %.4f %d %d %d %d %d %d %d %d %d",
-        G.scroll_front, G.scroll_middle, G.scroll_back, G.fog_position, int(G.ground), G.clock, G.clock_speed, G.fog_alpha, G.filter_alpha, G.ui_fade,
-        bit(G.on_ice), bit(G.on_resin), bit(G.on_wind), bit(G.cool_down), G.wind_counter, G.resin_count, G.trans_count, G.random_message, rainChance)
+        G.scroll_front, G.scroll_middle, G.scroll_back, G.fog_position, co.int(G.ground), G.clock, G.clock_speed, G.fog_alpha, G.filter_alpha, G.ui_fade,
+        co.bit(G.on_ice), co.bit(G.on_resin), co.bit(G.on_wind), co.bit(G.cool_down), G.wind_counter, G.resin_count, G.trans_count, G.random_message, S.rainChance)
     set s = s ++ " | " ++ color_trace(G.c0) ++ " " ++ color_trace(G.c1) ++ " " ++ color_trace(G.c2) ++ " " ++ color_trace(G.c3) ++ " " ++ color_trace(G.final_color)
     set s = s ++ string.format(" %.4f %.4f %.4f %.4f %.4f", G.number_alpha, G.number_scale, G.glow_fade, G.pulse_fade, G.pulse_scale)
     set s = s ++ " |"
@@ -1836,11 +1839,11 @@ func gameplay_trace () {
     set s = s ++ trace_rects(G.wind, G.wind_active, NW)
     var h = 0
     loop i in NE {
-        set h = h | (bit(G.hit_snake@i) << i) | (bit(G.hit_dingo@i) << (i + 16))
+        set h = h | (co.bit(G.hit_snake@i) << i) | (co.bit(G.hit_dingo@i) << (i + 16))
     }
     set s = s ++ string.format(" %x", h)
-    set s = s ++ string.format(" B%d%d%d:%.3f:%.3f E%d%d%d%d:%.3f:%.3f A%.3f:%.3f:%.3f:%.3f:%.3f:%.3f", bit(G.bee_active), bit(G.hit_bee), bit(G.alert_bee_active), G.bee.x, G.bee.y,
-        bit(G.eagle_active), bit(G.hit_eagle), bit(G.alert_active), bit(G.eagle_alert), G.eagle.x, G.eagle.y, G.alert.x, G.alert.y, G.alert.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.h)
+    set s = s ++ string.format(" B%d%d%d:%.3f:%.3f E%d%d%d%d:%.3f:%.3f A%.3f:%.3f:%.3f:%.3f:%.3f:%.3f", co.bit(G.bee_active), co.bit(G.hit_bee), co.bit(G.alert_bee_active), G.bee.x, G.bee.y,
+        co.bit(G.eagle_active), co.bit(G.hit_eagle), co.bit(G.alert_active), co.bit(G.eagle_alert), G.eagle.x, G.eagle.y, G.alert.x, G.alert.y, G.alert.h, G.bee_alert.x, G.bee_alert.y, G.bee_alert.h)
     set s = s ++ " |"
     loop _,k in [:snow, :back_snow, :planetree, :back_planetree, :dandelion, :dandelion_back, :flower, :back_flower, :rain, :back_rain] {
         set s = s ++ trace_system_g(G@k, 128)
@@ -1858,7 +1861,7 @@ func gameplay_trace () {
             set sa = sa + (k.alpha + k.delay)
         }
     }
-    set s = s ++ string.format(" R%d:%d:%d:%d:%d:%.3f:%.3f", bit(G.rays.active), G.rays.spawn, G.rays.max, G.back_rays.spawn, c, sx, sa)
+    set s = s ++ string.format(" R%d:%d:%d:%d:%d:%.3f:%.3f", co.bit(G.rays.active), G.rays.spawn, G.rays.max, G.back_rays.spawn, c, sx, sa)
     set c, sx, sa = 0, 0, 0
     val sf = G.speed_fx
     loop _,p in sf.ps {
@@ -1868,7 +1871,7 @@ func gameplay_trace () {
             set sa = sa + (p.alpha + p.h)
         }
     }
-    set s = s ++ string.format(" S%d:%d:%d:%d:%.3f:%.3f", bit(sf.active), sf.spawn, sf.max, c, sx, sa)
+    set s = s ++ string.format(" S%d:%d:%d:%d:%.3f:%.3f", co.bit(sf.active), sf.spawn, sf.max, c, sx, sa)
     set c, sx, sa = 0, 0, 0
     loop _,lp in G.leaf_particles {
         if lp.active {
@@ -1901,3 +1904,5 @@ func gameplay_trace () {
     s ++ string.format(" P%d:%.3f:%.3f", c, sx, sa)
 }
 ;; [/trace]
+
+[Gameplay=Gameplay, gameplay_init=gameplay_init, gameplay_trace=gameplay_trace]

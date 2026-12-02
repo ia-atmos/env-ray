@@ -1,0 +1,46 @@
+;; What the screens of koala_seasons share, as the globals of the C: the
+;; window, the font, the atlases and their rectangles, the sounds and the
+;; music, the helpers, and the C globals in the table `S`. The first import
+;; opens the window.
+
+val atlas = import "atlas.atm"
+
+val W, H = 1280, 720
+
+func int (x) {                          ;; (int) of the C: towards zero
+    if x < 0 => math.ceil(x) => math.floor(x)
+}
+func bit (x) { if x => 1 => 0 }         ;; a flag, as 0 or 1 (for the traces)
+func rnd10 (a, b) { ray.random(a, b) / 10 }
+func ease (t, b, c, d) { ((c * t) / d) + b }   ;; LinearEaseIn
+
+ray.window [title="KOALA SEASONS", width=W, height=H, fps=60]
+val font   = ray.font("resources/graphics/mainfont.png")
+val SIZE   = ray.font_size(font)
+val atlas1 = ray.texture("resources/graphics/atlas01.png")
+val atlas2 = ray.texture("resources/graphics/atlas02.png")
+val blend  = ray.shader(nil, "resources/shaders/glsl330/blend_color.fs")
+ray.audio_init()
+val fx_jump   = ray.sound("resources/audio/jump.ogg")
+val fx_dash   = ray.sound("resources/audio/dash.ogg")
+val fx_eat    = ray.sound("resources/audio/eat_leaves.ogg")
+val fx_resin  = ray.sound("resources/audio/resin_hit.ogg")
+val fx_wind   = ray.sound("resources/audio/wind_sound.ogg")
+val fx_snake  = ray.sound("resources/audio/snake_die.ogg")
+val fx_dingo  = ray.sound("resources/audio/dingo_die.ogg")
+val fx_owl    = ray.sound("resources/audio/owl_die.ogg")
+val music     = ray.music("resources/audio/jngl.xm")
+ray.play_music(music)
+ray.music_volume(music, 2)
+
+;; The globals of the C, shared by the screens
+val S = [score=0, hiscore=0, killer=0, seasons=0, years=0,
+         currentLeaves=0, currentSeason=0, initSeason=0, initYears=0, rainChance=0,
+         killHistory=[]]
+loop i in 128 { set S.killHistory@i = 0 }
+
+[W=W, H=H, int=int, bit=bit, rnd10=rnd10, ease=ease, font=font, SIZE=SIZE,
+ atlas1=atlas1, atlas2=atlas2, blend=blend, fx_jump=fx_jump, fx_dash=fx_dash,
+ fx_eat=fx_eat, fx_resin=fx_resin, fx_wind=fx_wind, fx_snake=fx_snake,
+ fx_dingo=fx_dingo, fx_owl=fx_owl, music=music, S=S,
+ ATLAS01=atlas.ATLAS01, ATLAS02=atlas.ATLAS02]

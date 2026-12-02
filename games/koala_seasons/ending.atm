@@ -6,6 +6,9 @@
 ;; sequence; the counter of frames of the C stays, as the easings of the
 ;; counts are functions of it.
 
+val co = import "common.atm"
+val S  = co.S
+
 pin E = [counter=0, frames=0, seasons=0, leaves=0, score=0, clock=0, kills_frames=0,
          replaying=false, replay=0, play_color=ray.WHITE, shop_color=ray.WHITE,
          trophy_color=ray.WHITE, share_color=ray.WHITE, active=[], leafs=[]]
@@ -21,8 +24,8 @@ pin SEASON_ROT  = [225, 135, 45, 315]
 func ending_init () {
     set E.frames = -10
     set E.replay, E.replaying = 0, false
-    set E.final_years = initYears + (seasons // 4)
-    set E.elapsed = seasons // 4
+    set E.final_years = S.initYears + (S.seasons // 4)
+    set E.elapsed = S.seasons // 4
     set E.play_color, E.shop_color, E.trophy_color, E.share_color = ray.WHITE, ray.WHITE, ray.WHITE, ray.WHITE
     set E.score, E.seasons, E.leaves = 0, 0, 0
     set E.counter = DELAY
@@ -36,18 +39,18 @@ func ending_init () {
         set p.rot = ray.random(0, 360)
         set p.alpha = 1
     }
-    set E.init_text = SEASON_TEXT@initSeason
-    set E.clock = SEASON_ROT@initSeason
-    set E.init_rot = SEASON_ROT@initSeason
-    set E.final_text = SEASON_TEXT@currentSeason
-    set E.final_rot = (SEASON_ROT@currentSeason) + (360 * E.elapsed)
+    set E.init_text = SEASON_TEXT@(S.initSeason)
+    set E.clock = SEASON_ROT@(S.initSeason)
+    set E.init_rot = SEASON_ROT@(S.initSeason)
+    set E.final_text = SEASON_TEXT@(S.currentSeason)
+    set E.final_rot = (SEASON_ROT@(S.currentSeason)) + (360 * E.elapsed)
     loop i in 128 { set E.active@i = false }
 }
 
-pin PLAY = [x=W * 0.871, y=H * 0.096, w=123, h=123]
-pin SHOP = [x=W * 0.871, y=H * 0.303, w=123, h=123]
-pin TROPHY = [x=W * 0.871, y=H * 0.513, w=123, h=123]
-pin SHARE = [x=W * 0.871, y=H * 0.719, w=123, h=123]
+pin PLAY = [x=co.W * 0.871, y=co.H * 0.096, w=123, h=123]
+pin SHOP = [x=co.W * 0.871, y=co.H * 0.303, w=123, h=123]
+pin TROPHY = [x=co.W * 0.871, y=co.H * 0.513, w=123, h=123]
+pin SHARE = [x=co.W * 0.871, y=co.H * 0.719, w=123, h=123]
 func mouse_in (r) {
     ray.check_collision_point_rec(ray.mouse_x(), ray.mouse_y(), r.x, r.y, r.w, r.h)
 }
@@ -65,9 +68,9 @@ task Counts () {
     loop on :frame {
         set E.frames += 1
         var over = false
-        if seasons > 0 {
-            set E.seasons = int(ease(E.frames, 0, seasons, 90))
-            set E.clock = ease(E.frames, E.init_rot, -(E.final_rot - E.init_rot), 90)
+        if S.seasons > 0 {
+            set E.seasons = co.int(co.ease(E.frames, 0, S.seasons, 90))
+            set E.clock = co.ease(E.frames, E.init_rot, -(E.final_rot - E.init_rot), 90)
             if E.frames >= 90 {
                 set E.frames, over = 0, true
             }
@@ -75,7 +78,7 @@ task Counts () {
             set over = true
         }
         if ray.key_pressed('ENTER') {
-            set E.seasons, E.clock, E.frames, over = seasons, E.final_rot, 0, true
+            set E.seasons, E.clock, E.frames, over = S.seasons, E.final_rot, 0, true
         }
         until over
     }
@@ -84,18 +87,18 @@ task Counts () {
     loop on :frame {
         set E.frames += 1
         var over = false
-        if currentLeaves > 0 {
-            if E.leaves == currentLeaves {
+        if S.currentLeaves > 0 {
+            if E.leaves == S.currentLeaves {
                 set E.frames, over = 0, true
             } else {
-                if E.leaves < currentLeaves {
+                if E.leaves < S.currentLeaves {
                     if E.frames >= 4 {
                         set E.leaves += 1
                         set E.frames = 0
                     }
                     loop _,p in E.leafs {
                         if !p.active {
-                            set p.x, p.y = W * 0.46, H * 0.32
+                            set p.x, p.y = co.W * 0.46, co.H * 0.32
                             set p.alpha, p.active = 1, true
                         }
                     }
@@ -105,7 +108,7 @@ task Counts () {
             set over = true
         }
         if ray.key_pressed('ENTER') {
-            set E.leaves, E.frames, over = currentLeaves, 0, true
+            set E.leaves, E.frames, over = S.currentLeaves, 0, true
         }
         until over
     }
@@ -114,9 +117,9 @@ task Counts () {
     loop on :frame {
         set E.frames += 1
         var over = false
-        if score > 0 {
+        if S.score > 0 {
             if (E.frames <= 90) && !E.replaying {
-                set E.score = int(ease(E.frames, 0, score, 90))
+                set E.score = co.int(co.ease(E.frames, 0, S.score, 90))
             }
             set E.kills_frames += 1
             loop i in 128 {
@@ -132,7 +135,7 @@ task Counts () {
             set over = true
         }
         if ray.key_pressed('ENTER') {
-            set E.score, E.frames, over = score, 0, true
+            set E.score, E.frames, over = S.score, 0, true
             loop i in 128 { set E.active@i = true }
         }
         until over
@@ -159,7 +162,7 @@ task Ending () {
                 set E.replay += 1
                 if E.replay >= 30 {
                     set pub = :gameplay
-                    set initSeason = ray.random(0, 3)
+                    set S.initSeason = ray.random(0, 3)
                 }
                 set E.play_color = ray.GOLD
             }
@@ -197,19 +200,19 @@ task Ending () {
 }
 
 func pro (r, x, y, c) {
-    ray.draw_texture_pro(atlas1, r.x, r.y, r.w, r.h, x, y, r.w, r.h, 0, 0, 0, c)
+    ray.draw_texture_pro(co.atlas1, r.x, r.y, r.w, r.h, x, y, r.w, r.h, 0, 0, 0, c)
 }
 pin PAINTS = [                          ;; by killer: the painting and where
-    [ATLAS01.ending_paint_koalafire, 0.145, 0.171],
-    [ATLAS01.ending_paint_koalasnake, 0.145, 0.171],
-    [ATLAS01.ending_paint_koaladingo, 0.145, 0.171],
-    [ATLAS01.ending_paint_koalaowl, 0.2, 0.3],
-    [ATLAS01.ending_paint_koalageneric, 0.133, 0.171],
-    [ATLAS01.ending_paint_koalabee, 0.145, 0.171],
-    [ATLAS01.ending_paint_koalaeagle, 0.145, 0.171],
+    [co.ATLAS01.ending_paint_koalafire, 0.145, 0.171],
+    [co.ATLAS01.ending_paint_koalasnake, 0.145, 0.171],
+    [co.ATLAS01.ending_paint_koaladingo, 0.145, 0.171],
+    [co.ATLAS01.ending_paint_koalaowl, 0.2, 0.3],
+    [co.ATLAS01.ending_paint_koalageneric, 0.133, 0.171],
+    [co.ATLAS01.ending_paint_koalabee, 0.145, 0.171],
+    [co.ATLAS01.ending_paint_koalaeagle, 0.145, 0.171],
 ]
-pin HEADS = [nil, ATLAS01.ending_plate_headsnake, ATLAS01.ending_plate_headdingo, ATLAS01.ending_plate_headowl,
-             ATLAS01.ending_plate_headbee, ATLAS01.ending_plate_headeagle]
+pin HEADS = [nil, co.ATLAS01.ending_plate_headsnake, co.ATLAS01.ending_plate_headdingo, co.ATLAS01.ending_plate_headowl,
+             co.ATLAS01.ending_plate_headbee, co.ATLAS01.ending_plate_headeagle]
 pin DEATHS = [
     ["Kissed by fire"],
     ["Digested alive by a", "big snake"],
@@ -221,56 +224,56 @@ pin DEATHS = [
 ]
 
 func ending_draw () {
-    val bg = ATLAS02.ending_background
+    val bg = co.ATLAS02.ending_background
     loop x in 15 {
-        ray.draw_texture_rec(atlas2, bg.x, bg.y, bg.w, bg.h, bg.w * (x % 5), bg.h * (x // 5), 0xB0A797FF)
+        ray.draw_texture_rec(co.atlas2, bg.x, bg.y, bg.w, bg.h, bg.w * (x % 5), bg.h * (x // 5), 0xB0A797FF)
     }
-    pro(ATLAS01.ending_plate_frame, W * 0.042, H * 0.606, ray.WHITE)
-    pro(ATLAS01.ending_paint_back, W * 0.133, H * 0.097, ray.WHITE)
-    val paint = PAINTS@killer
-    if paint { pro(paint@0, W * (paint@1), H * (paint@2), ray.WHITE) }
-    pro(ATLAS01.ending_paint_frame, W * 0.102, H * 0.035, ray.WHITE)
-    pro(ATLAS01.ending_score_planksmall, W * 0.521, H * 0.163, ray.WHITE)
-    pro(ATLAS01.ending_score_planklarge, W * 0.415, H * 0.303, ray.WHITE)
-    pro(ATLAS01.ending_score_planksmall, W * 0.521, H * 0.440, ray.WHITE)
-    pro(ATLAS01.ending_score_seasonicon, W * 0.529, H * 0.096, ray.WHITE)
-    val n = ATLAS01.ending_score_seasonneedle
-    ray.draw_texture_pro(atlas1, n.x, n.y, n.w, n.h, W * 0.579, H * 0.189, n.w, n.h, n.w / 2, n.h * 0.9, E.clock, ray.WHITE)
-    pro(ATLAS01.ending_score_frame, W * 0.535, H * 0.11, ray.WHITE)
-    pro(ATLAS01.ending_score_frameback, W * 0.430, H * 0.246, ray.WHITE)
-    pro(ATLAS01.ending_score_frame, W * 0.429, H * 0.244, ray.WHITE)
-    val l = ATLAS01.particle_ecualyptusleaf
+    pro(co.ATLAS01.ending_plate_frame, co.W * 0.042, co.H * 0.606, ray.WHITE)
+    pro(co.ATLAS01.ending_paint_back, co.W * 0.133, co.H * 0.097, ray.WHITE)
+    val paint = PAINTS@(S.killer)
+    if paint { pro(paint@0, co.W * (paint@1), co.H * (paint@2), ray.WHITE) }
+    pro(co.ATLAS01.ending_paint_frame, co.W * 0.102, co.H * 0.035, ray.WHITE)
+    pro(co.ATLAS01.ending_score_planksmall, co.W * 0.521, co.H * 0.163, ray.WHITE)
+    pro(co.ATLAS01.ending_score_planklarge, co.W * 0.415, co.H * 0.303, ray.WHITE)
+    pro(co.ATLAS01.ending_score_planksmall, co.W * 0.521, co.H * 0.440, ray.WHITE)
+    pro(co.ATLAS01.ending_score_seasonicon, co.W * 0.529, co.H * 0.096, ray.WHITE)
+    val n = co.ATLAS01.ending_score_seasonneedle
+    ray.draw_texture_pro(co.atlas1, n.x, n.y, n.w, n.h, co.W * 0.579, co.H * 0.189, n.w, n.h, n.w / 2, n.h * 0.9, E.clock, ray.WHITE)
+    pro(co.ATLAS01.ending_score_frame, co.W * 0.535, co.H * 0.11, ray.WHITE)
+    pro(co.ATLAS01.ending_score_frameback, co.W * 0.430, co.H * 0.246, ray.WHITE)
+    pro(co.ATLAS01.ending_score_frame, co.W * 0.429, co.H * 0.244, ray.WHITE)
+    val l = co.ATLAS01.particle_ecualyptusleaf
     loop _,p in E.leafs {
         if p.active {
-            ray.draw_texture_pro(atlas1, l.x, l.y, l.w, l.h, p.x, p.y, l.w * p.size, l.h * p.size,
+            ray.draw_texture_pro(co.atlas1, l.x, l.y, l.w, l.h, p.x, p.y, l.w * p.size, l.h * p.size,
                 (l.w / 2) * p.size, (l.h / 2) * p.size, p.rot, ray.fade(ray.WHITE, p.alpha))
         }
     }
-    pro(ATLAS01.ending_score_leavesicon, W * 0.421, H * 0.228, ray.WHITE)
-    pro(ATLAS01.ending_score_frameback, W * 0.536, H * 0.383, ray.WHITE)
-    pro(ATLAS01.ending_score_frame, W * 0.535, H * 0.383, ray.WHITE)
-    pro(ATLAS01.ending_score_enemyicon, W * 0.538, H * 0.414, ray.WHITE)
-    pro(ATLAS01.ending_button_replay, W * 0.871, H * 0.096, E.play_color)
-    pro(ATLAS01.ending_button_shop, W * 0.871, H * 0.303, E.shop_color)
-    pro(ATLAS01.ending_button_trophy, W * 0.871, H * 0.513, E.trophy_color)
-    pro(ATLAS01.ending_button_share, W * 0.871, H * 0.719, E.share_color)
-    ray.text_ex(font, string.format("%03d", E.seasons), W * 0.73, H * 0.14, SIZE, 1, ray.WHITE)
-    ray.text_ex(font, string.format("%03d", E.leaves), W * 0.73, H * 0.29, SIZE, 1, ray.WHITE)
-    ray.text_ex(font, string.format("%04d", E.score), W * 0.715, H * 0.426, SIZE, 1, ray.WHITE)
-    ray.text_ex(font, string.format("%s %d - %s %d", E.init_text, initYears, E.final_text, E.final_years),
-        W * 0.1, H * 0.7, SIZE / 2, 1, ray.WHITE)
+    pro(co.ATLAS01.ending_score_leavesicon, co.W * 0.421, co.H * 0.228, ray.WHITE)
+    pro(co.ATLAS01.ending_score_frameback, co.W * 0.536, co.H * 0.383, ray.WHITE)
+    pro(co.ATLAS01.ending_score_frame, co.W * 0.535, co.H * 0.383, ray.WHITE)
+    pro(co.ATLAS01.ending_score_enemyicon, co.W * 0.538, co.H * 0.414, ray.WHITE)
+    pro(co.ATLAS01.ending_button_replay, co.W * 0.871, co.H * 0.096, E.play_color)
+    pro(co.ATLAS01.ending_button_shop, co.W * 0.871, co.H * 0.303, E.shop_color)
+    pro(co.ATLAS01.ending_button_trophy, co.W * 0.871, co.H * 0.513, E.trophy_color)
+    pro(co.ATLAS01.ending_button_share, co.W * 0.871, co.H * 0.719, E.share_color)
+    ray.text_ex(co.font, string.format("%03d", E.seasons), co.W * 0.73, co.H * 0.14, co.SIZE, 1, ray.WHITE)
+    ray.text_ex(co.font, string.format("%03d", E.leaves), co.W * 0.73, co.H * 0.29, co.SIZE, 1, ray.WHITE)
+    ray.text_ex(co.font, string.format("%04d", E.score), co.W * 0.715, co.H * 0.426, co.SIZE, 1, ray.WHITE)
+    ray.text_ex(co.font, string.format("%s %d - %s %d", E.init_text, S.initYears, E.final_text, E.final_years),
+        co.W * 0.1, co.H * 0.7, co.SIZE / 2, 1, ray.WHITE)
     loop i in 128 {
         if E.active@i {
-            val h = HEADS@(killHistory@i)
+            val h = HEADS@(S.killHistory@i)
             if h {
-                ray.draw_texture_rec(atlas1, h.x, h.y, h.w, h.h, (W * 0.448) + (h.w * (i % 10)), (H * 0.682) + ((H * 0.055) * (i // 10)), ray.WHITE)
+                ray.draw_texture_rec(co.atlas1, h.x, h.y, h.w, h.h, (co.W * 0.448) + (h.w * (i % 10)), (co.H * 0.682) + ((co.H * 0.055) * (i // 10)), ray.WHITE)
             }
         }
     }
-    val lines = DEATHS@killer
+    val lines = DEATHS@(S.killer)
     if lines {
         loop k,t in lines {
-            ray.text_ex(font, t, W * 0.13, H * (if k == 0 => 0.78 => 0.83), SIZE / 2, 1, ray.WHITE)
+            ray.text_ex(co.font, t, co.W * 0.13, co.H * (if k == 0 => 0.78 => 0.83), co.SIZE / 2, 1, ray.WHITE)
         }
     }
 }
@@ -289,6 +292,8 @@ func ending_trace () {
     val pc = E.play_color                 ;; as the bytes of the Color in memory
     val le = ((pc >> 24) & 0xFF) | (((pc >> 16) & 0xFF) << 8) | (((pc >> 8) & 0xFF) << 16) | ((pc & 0xFF) << 24)
     string.format(" %d %d %d %d %d %.4f %d %d %d %d %08x %d:%.3f:%.3f:%.3f:%.3f:%.3f", E.counter, E.frames, E.seasons, E.leaves, E.score, E.clock,
-        bit(E.replaying), E.replay, E.kills_frames, k, le, c, sx, sy, sr, sa, ss)
+        co.bit(E.replaying), E.replay, E.kills_frames, k, le, c, sx, sy, sr, sa, ss)
 }
 ;; [/trace]
+
+[Ending=Ending, ending_init=ending_init, ending_trace=ending_trace]

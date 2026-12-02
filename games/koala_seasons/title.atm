@@ -5,6 +5,9 @@
 ;; with its particles (a list), as the C has it; the systems go in the order
 ;; of the C, which draws from the random generator particle by particle.
 
+val co = import "common.atm"
+val S  = co.S
+
 func particle (size, rot, alpha) {
     [x=0, y=0, rot=rot, size=size, alpha=alpha, phy=0, active=false, color=ray.WHITE]
 }
@@ -32,50 +35,49 @@ pin T = [
 ]
 
 ;; (float)GetRandomValue(a, b)/10
-func rnd10 (a, b) { ray.random(a, b) / 10 }
 
 func title_init () {
     set T.frames = 0
-    set initSeason = ray.random(0, 3)
+    set S.initSeason = ray.random(0, 3)
     set T.back_offset = ray.random(10, 100)
     set T.front_offset = ray.random(100, 200)
-    set rainChance = ray.random(0, 100)
+    set S.rainChance = ray.random(0, 100)
     loop _,k in [:snow, :back_snow, :planetree, :back_planetree, :dandelion, :flower, :back_flower, :rain_storm, :snow_storm, :rays, :back_rays] {
         set (T@k).active = false
     }
     loop j in 128 {
         val sn, bs, pt, bp = T.snow.ps@j, T.back_snow.ps@j, T.planetree.ps@j, T.back_planetree.ps@j
-        set sn.active, sn.x, sn.y, sn.size, sn.rot, sn.color, sn.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bs.active, bs.x, bs.y, bs.size, bs.rot, bs.color, bs.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
-        set pt.active, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bp.active, bp.x, bp.y, bp.size, bp.rot, bp.color, bp.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set sn.active, sn.x, sn.y, sn.size, sn.rot, sn.color, sn.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bs.active, bs.x, bs.y, bs.size, bs.rot, bs.color, bs.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set pt.active, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bp.active, bp.x, bp.y, bp.size, bp.rot, bp.color, bp.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
         val dn, db = T.dandelion.ps@j, T.dandelion_back.ps@j
-        set dn.active, dn.x, dn.y, dn.size, dn.rot, dn.color, dn.alpha = false, 0, 0, rnd10(3, 9), 0, ray.WHITE, 1
+        set dn.active, dn.x, dn.y, dn.size, dn.rot, dn.color, dn.alpha = false, 0, 0, co.rnd10(3, 9), 0, ray.WHITE, 1
         set dn.phy = ray.random(0, 180)
-        set db.active, db.x, db.y, db.size, db.rot, db.color, db.alpha = false, 0, 0, rnd10(2, 8), 0, ray.WHITE, 0.7
+        set db.active, db.x, db.y, db.size, db.rot, db.color, db.alpha = false, 0, 0, co.rnd10(2, 8), 0, ray.WHITE, 0.7
         set db.phy = ray.random(0, 180)
         val fl, bf, rn, br = T.flower.ps@j, T.back_flower.ps@j, T.rain.ps@j, T.back_rain.ps@j
-        set fl.active, fl.x, fl.y, fl.size, fl.rot, fl.color, fl.alpha = false, 0, 0, rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
-        set bf.active, bf.x, bf.y, bf.size, bf.rot, bf.color, bf.alpha = false, 0, 0, rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
-        set rn.active, rn.x, rn.y, rn.size, rn.rot, rn.color, rn.alpha = false, 0, 0, rnd10(3, 9), -20, ray.WHITE, 1
-        set br.active, br.x, br.y, br.size, br.rot, br.color, br.alpha = false, 0, 0, rnd10(2, 8), -20, ray.WHITE, 0.7
+        set fl.active, fl.x, fl.y, fl.size, fl.rot, fl.color, fl.alpha = false, 0, 0, co.rnd10(3, 9), ray.random(0, 360), ray.WHITE, 1
+        set bf.active, bf.x, bf.y, bf.size, bf.rot, bf.color, bf.alpha = false, 0, 0, co.rnd10(2, 8), ray.random(0, 360), ray.WHITE, 0.7
+        set rn.active, rn.x, rn.y, rn.size, rn.rot, rn.color, rn.alpha = false, 0, 0, co.rnd10(3, 9), -20, ray.WHITE, 1
+        set br.active, br.x, br.y, br.size, br.rot, br.color, br.alpha = false, 0, 0, co.rnd10(2, 8), -20, ray.WHITE, 0.7
     }
     loop j in 1024 {
         val p = T.rain_storm.ps@j
-        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, rnd10(3, 9), -40, ray.WHITE, 1
+        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, co.rnd10(3, 9), -40, ray.WHITE, 1
     }
     loop j in 256 {
         val p = T.snow_storm.ps@j
-        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, rnd10(4, 8), 40, ray.WHITE, 1
+        set p.active, p.x, p.y, p.size, p.rot, p.color, p.alpha = false, 0, 0, co.rnd10(4, 8), 40, ray.WHITE, 1
     }
     loop i in 20 {
         val r, b = T.rays.ps@i, T.back_rays.ps@i
-        set r.x, r.y, r.color, r.alpha, r.size, r.rot, r.active, r.fading, r.delay = 0, 0, 0xFFFFB6FF, 0, rnd10(15, 20), 0, false, false, 0
-        set b.x, b.y, b.color, b.alpha, b.size, b.rot, b.active, b.fading, b.delay = 0, 0, 0xFFFFB6FF, 0, rnd10(5, 10), 0, false, false, 0
+        set r.x, r.y, r.color, r.alpha, r.size, r.rot, r.active, r.fading, r.delay = 0, 0, 0xFFFFB6FF, 0, co.rnd10(15, 20), 0, false, false, 0
+        set b.x, b.y, b.color, b.alpha, b.size, b.rot, b.active, b.fading, b.delay = 0, 0, 0xFFFFB6FF, 0, co.rnd10(5, 10), 0, false, false, 0
     }
-    val km = ATLAS01.gameplay_koala_menu
+    val km = co.ATLAS01.gameplay_koala_menu
     set T.menu = [x=km.x, y=km.y, w=km.w / 2, h=km.h]
-    val w, h = ray.measure_ex(font, "PRESS TO PLAY", SIZE, 2)
+    val w, h = ray.measure_ex(co.font, "PRESS TO PLAY", co.SIZE, 2)
     set T.text_w, T.text_h = w, h
 }
 
@@ -105,7 +107,7 @@ func bounce (time, b, c, d) {
 func spawn_one (s, p, lo, hi) {
     if !p.active && (s.spawn >= s.max) {
         set p.active = true
-        set p.x, p.y = ray.random(0, W + 200), -10
+        set p.x, p.y = ray.random(0, co.W + 200), -10
         set s.spawn = 0
         set s.max = ray.random(lo, hi)
     }
@@ -114,7 +116,7 @@ func spawn_ray (s, r, lo, hi) {
     if !r.active && (s.spawn >= s.max) {
         set r.active, r.alpha = true, 0
         set r.size = ray.random(lo, hi) // 10
-        set r.x, r.y = ray.random(300, W + 200), 0
+        set r.x, r.y = ray.random(300, co.W + 200), 0
         set r.rot = -35
         set s.spawn = 0
         set r.delay = 0
@@ -128,7 +130,7 @@ func fall (s, n, dy, dx, drot) {
             set p.y = p.y + dy
             set p.x = p.x - dx
             if drot { set p.rot = p.rot + drot }
-            if p.y >= H { set p.active = false }
+            if p.y >= co.H { set p.active = false }
         }
     }
 }
@@ -184,22 +186,22 @@ func title_update () {
         set T.this = 0
     }
     if T.frame > 1 { set T.frame = 0 }
-    set T.menu.x = ATLAS01.gameplay_koala_menu.x + (T.menu.w * T.frame)
+    set T.menu.x = co.ATLAS01.gameplay_koala_menu.x + (T.menu.w * T.frame)
 
-    if initSeason == 0 {
+    if S.initSeason == 0 {
         set T.dandelion.active, T.dandelion_back.active, T.rays.active, T.back_rays.active = true, true, true, true
         set T.rain.active, T.rain_storm.active, T.back_rain.active = false, false, false
     } else {
-        if initSeason == 1 {
-            if rainChance > 40 {
+        if S.initSeason == 1 {
+            if S.rainChance > 40 {
                 set T.planetree.active, T.back_planetree.active = true, true
                 set T.rain.active, T.back_rain.active = false, false
             } else {
                 set T.rain_storm.active, T.back_rain.active = true, false
             }
         } else {
-            if initSeason == 2 {
-                if rainChance > 40 {
+            if S.initSeason == 2 {
+                if S.rainChance > 40 {
                     set T.snow.active, T.back_snow.active = true, true
                 } else {
                     set T.snow_storm.active, T.back_snow.active = true, true
@@ -211,7 +213,7 @@ func title_update () {
             }
         }
     }
-    val cs = SEASON_COLORS@initSeason
+    val cs = SEASON_COLORS@(S.initSeason)
     set T.c0, T.c1, T.c2, T.c3 = cs@0, cs@1, cs@2, cs@3
 
     ;; spawns, in the order of the C
@@ -242,7 +244,7 @@ func title_update () {
                 loop j in 16 {
                     val p = rs.ps@(i + j)
                     set p.active = true
-                    set p.x = ray.random(100, W + 1000)
+                    set p.x = ray.random(100, co.W + 1000)
                     set p.y = ray.random(-10, -20)
                 }
                 set rs.spawn, rs.max = 0, 4
@@ -256,7 +258,7 @@ func title_update () {
             val p = ss.ps@i
             if !p.active && (ss.spawn >= ss.max) {
                 set p.active = true
-                set p.x, p.y = ray.random(100, W + 800), -10
+                set p.x, p.y = ray.random(100, co.W + 800), -10
                 set ss.spawn = 0
                 set ss.max = ray.random(1, 2)
             }
@@ -290,13 +292,13 @@ func title_update () {
             set d.y = d.y + 2.5
             set d.x = d.x - 2
             set d.rot = dandelion_rot(T.global, d.phy)
-            if d.y >= H { set d.active = false }
+            if d.y >= co.H { set d.active = false }
         }
         if b.active {
             set b.y = b.y + 2
             set b.x = b.x - 3
             set b.rot = dandelion_rot(T.global, d.phy)
-            if b.y >= H { set b.active = false }
+            if b.y >= co.H { set b.active = false }
         }
     }
     fall(T.flower, 128, 2.5, 2, 0.5)
@@ -308,7 +310,7 @@ func title_update () {
         if p.active {
             set p.y = p.y + 12
             set p.x = p.x - 15
-            if p.y >= H { set p.active = false }
+            if p.y >= co.H { set p.active = false }
             if !rs.active { set p.alpha = p.alpha - 0.01 }
         }
     }
@@ -330,104 +332,104 @@ func draw_rect (atlas, r, x, y, w, h, c) {
 ;; and ground; `scroll` is that of the gameplay (0 in the title), and `again`
 ;; draws a second copy, one screen to the right.
 func parallax_front (offset, scroll, c1, c2, again) {
-    val g = ATLAS02.gameplay_back_ground01
+    val g = co.ATLAS02.gameplay_back_ground01
     pin YS = [60, 60, 55, 60, 60, 55, 60, 60]
     loop k in (if again => 2 => 1) {
-        val dx = int(scroll) + (k * W)
+        val dx = co.int(scroll) + (k * co.W)
         loop i in 8 {
-            val t = ATLAS02@(string.format("gameplay_back_tree%02d_layer01", i + 1))
-            val size = if (i == 2) && (k == 0) => ATLAS02.gameplay_back_tree02_layer01 => t
-            draw_rect(atlas2, t, dx + offset + (140 * i), YS@i, size.w * 2, size.h * 2, c2)
+            val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer01", i + 1))
+            val size = if (i == 2) && (k == 0) => co.ATLAS02.gameplay_back_tree02_layer01 => t
+            draw_rect(co.atlas2, t, dx + offset + (140 * i), YS@i, size.w * 2, size.h * 2, c2)
         }
-        draw_rect(atlas2, g, dx, 559, g.w * 2, g.h * 2, c1)
-        ray.draw_texture_pro(atlas2, g.x, g.y + g.h, g.w, -g.h, dx, -33, g.w * 2, g.h * 2, 0, 0, 0, c1)
+        draw_rect(co.atlas2, g, dx, 559, g.w * 2, g.h * 2, c1)
+        ray.draw_texture_pro(co.atlas2, g.x, g.y + g.h, g.w, -g.h, dx, -33, g.w * 2, g.h * 2, 0, 0, 0, c1)
     }
 }
 func parallax_middle (scroll, c1, c2, again) {
-    val g = ATLAS02.gameplay_back_ground02
-    val dx = int(scroll)
+    val g = co.ATLAS02.gameplay_back_ground02
+    val dx = co.int(scroll)
     loop i in 8 {
-        val t = ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 1))
-        draw_rect(atlas2, t, dx + (140 * i), 67, t.w * 2, t.h * 2, c2)
+        val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 1))
+        draw_rect(co.atlas2, t, dx + (140 * i), 67, t.w * 2, t.h * 2, c2)
     }
-    draw_rect(atlas2, g, dx, 509, g.w * 2, g.h * 2, c1)
-    ray.draw_texture_pro(atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
+    draw_rect(co.atlas2, g, dx, 509, g.w * 2, g.h * 2, c1)
+    ray.draw_texture_pro(co.atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
     if again {
         loop i in 7 {
-            val tree = ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 2))
-            draw_rect(atlas2, tree, dx + W + (140 * (i + 1)), 67, tree.w * 2, tree.h * 2, c2)
+            val tree = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 2))
+            draw_rect(co.atlas2, tree, dx + co.W + (140 * (i + 1)), 67, tree.w * 2, tree.h * 2, c2)
         }
-        val t = ATLAS02.gameplay_back_tree01_layer02
-        draw_rect(atlas2, t, dx + W, 67, t.w * 2, t.h * 2, c2)
-        draw_rect(atlas2, g, dx + W, 509, g.w * 2, g.h * 2, c1)
-        ray.draw_texture_pro(atlas2, g.x, g.y + g.h, g.w, -g.h, dx + W, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
+        val t = co.ATLAS02.gameplay_back_tree01_layer02
+        draw_rect(co.atlas2, t, dx + co.W, 67, t.w * 2, t.h * 2, c2)
+        draw_rect(co.atlas2, g, dx + co.W, 509, g.w * 2, g.h * 2, c1)
+        ray.draw_texture_pro(co.atlas2, g.x, g.y + g.h, g.w, -g.h, dx + co.W, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
     }
 }
 func parallax_back (offset, scroll, c1, c2, again) {
-    val g = ATLAS02.gameplay_back_ground03
+    val g = co.ATLAS02.gameplay_back_ground03
     loop k in (if again => 2 => 1) {
-        val dx = int(scroll) + (k * W)
+        val dx = co.int(scroll) + (k * co.W)
         loop i in 8 {
-            val t = ATLAS02@(string.format("gameplay_back_tree%02d_layer03", i + 1))
-            draw_rect(atlas2, t, dx + offset + (140 * i), 67, t.w * 2, t.h * 2, c2)
+            val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer03", i + 1))
+            draw_rect(co.atlas2, t, dx + offset + (140 * i), 67, t.w * 2, t.h * 2, c2)
         }
-        draw_rect(atlas2, g, dx, 469, g.w * 2, g.h * 2, c1)
-        ray.draw_texture_pro(atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 67, g.w * 2, g.h * 2, 0, 0, 0, c1)
+        draw_rect(co.atlas2, g, dx, 469, g.w * 2, g.h * 2, c1)
+        ray.draw_texture_pro(co.atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 67, g.w * 2, g.h * 2, 0, 0, 0, c1)
     }
 }
 
 func title_draw () {
-    ray.begin_shader_mode(blend)
-    val bg = ATLAS02.gameplay_background
-    draw_rect(atlas2, bg, 0, 0, bg.w * 2, bg.h * 2, T.c2)
+    ray.begin_shader_mode(co.blend)
+    val bg = co.ATLAS02.gameplay_background
+    draw_rect(co.atlas2, bg, 0, 0, bg.w * 2, bg.h * 2, T.c2)
     parallax_back(T.back_offset, 0, T.c1, T.c2, false)
     parallax_middle(0, T.c1, T.c2, false)
     loop i in 128 {
         val p1, p2, p3, p4, p5 = T.back_snow.ps@i, T.back_planetree.ps@i, T.dandelion_back.ps@i, T.back_flower.ps@i, T.back_rain.ps@i
-        if p1.active { draw_particle(atlas2, ATLAS02.particle_icecrystal_bw, p1, 0x90D6FFFF) }
-        if p2.active { draw_particle(atlas2, ATLAS02.particle_planetreeleaf_bw, p2, 0xB35606FF) }
-        if p3.active { draw_particle(atlas2, ATLAS02.particle_dandelion_bw, p3, 0xCAA77EFF) }
-        if p4.active { draw_particle(atlas2, ATLAS02.particle_ecualyptusflower_bw, p4, 0xDA546CFF) }
-        if p5.active { draw_particle(atlas2, ATLAS02.particle_waterdrop_bw, p5, 0x90B7BBFF) }
+        if p1.active { draw_particle(co.atlas2, co.ATLAS02.particle_icecrystal_bw, p1, 0x90D6FFFF) }
+        if p2.active { draw_particle(co.atlas2, co.ATLAS02.particle_planetreeleaf_bw, p2, 0xB35606FF) }
+        if p3.active { draw_particle(co.atlas2, co.ATLAS02.particle_dandelion_bw, p3, 0xCAA77EFF) }
+        if p4.active { draw_particle(co.atlas2, co.ATLAS02.particle_ecualyptusflower_bw, p4, 0xDA546CFF) }
+        if p5.active { draw_particle(co.atlas2, co.ATLAS02.particle_waterdrop_bw, p5, 0x90B7BBFF) }
     }
     loop _,r in T.back_rays.ps {
-        if r.active { draw_particle(atlas2, ATLAS02.gameplay_back_fx_lightraymid, r, ray.GOLD) }
+        if r.active { draw_particle(co.atlas2, co.ATLAS02.gameplay_back_fx_lightraymid, r, ray.GOLD) }
     }
     parallax_front(T.front_offset, 0, T.c1, T.c2, false)
     loop i in 5 {
-        draw_rect(atlas2, ATLAS02.gameplay_props_tree, 150 + (200 * i), 0, 43, 720, T.c3)
+        draw_rect(co.atlas2, co.ATLAS02.gameplay_props_tree, 150 + (200 * i), 0, 43, 720, T.c3)
     }
     ray.end_shader_mode()
-    ray.draw_texture_rec(atlas1, T.menu.x, T.menu.y, T.menu.w, T.menu.h, 350 - 35, 100 - 40, ray.WHITE)
-    ray.begin_shader_mode(blend)
-    val g0 = ATLAS02.gameplay_back_ground00
-    draw_rect(atlas2, g0, 0, 637, g0.w * 2, g0.h * 2, T.c0)
+    ray.draw_texture_rec(co.atlas1, T.menu.x, T.menu.y, T.menu.w, T.menu.h, 350 - 35, 100 - 40, ray.WHITE)
+    ray.begin_shader_mode(co.blend)
+    val g0 = co.ATLAS02.gameplay_back_ground00
+    draw_rect(co.atlas2, g0, 0, 637, g0.w * 2, g0.h * 2, T.c0)
     ray.end_shader_mode()
-    val tt = ATLAS01.title_titletext
-    val tx = (W * 0.49) - (tt.w / 2)
-    ray.draw_texture_pro(atlas1, tt.x, tt.y, tt.w, 230, tx, T.value1, tt.w, 235, 0, 0, 0, ray.WHITE)
-    ray.draw_texture_pro(atlas1, tt.x, tt.y + 232, tt.w, 116, tx, T.value2, tt.w, 116, 0, 0, 0, ray.WHITE)
+    val tt = co.ATLAS01.title_titletext
+    val tx = (co.W * 0.49) - (tt.w / 2)
+    ray.draw_texture_pro(co.atlas1, tt.x, tt.y, tt.w, 230, tx, T.value1, tt.w, 235, 0, 0, 0, ray.WHITE)
+    ray.draw_texture_pro(co.atlas1, tt.x, tt.y + 232, tt.w, 116, tx, T.value2, tt.w, 116, 0, 0, 0, ray.WHITE)
     if (((T.frames // 60) % 2) == 1) && (T.frames >= 120) {
-        ray.text_ex(font, "Press to play", (W // 2) - (T.text_w / 2), (H // 2) + (T.text_h * 2), SIZE, 2, 0xF7EFD1FF)
+        ray.text_ex(co.font, "Press to play", (co.W // 2) - (T.text_w / 2), (co.H // 2) + (T.text_h * 2), co.SIZE, 2, 0xF7EFD1FF)
     }
     loop i in 128 {
         val p1, p2, p3, p4, p5 = T.snow.ps@i, T.planetree.ps@i, T.dandelion.ps@i, T.flower.ps@i, T.rain.ps@i
-        if p1.active { draw_particle(atlas1, ATLAS01.particle_icecrystal, p1, p1.color) }
-        if p2.active { draw_particle(atlas1, ATLAS01.particle_planetreeleaf, p2, p2.color) }
-        if p3.active { draw_particle(atlas1, ATLAS01.particle_dandelion, p3, p3.color) }
-        if p4.active { draw_particle(atlas1, ATLAS01.particle_ecualyptusflower, p4, p4.color) }
-        if p5.active { draw_particle(atlas1, ATLAS01.particle_waterdrop, p5, p5.color) }
+        if p1.active { draw_particle(co.atlas1, co.ATLAS01.particle_icecrystal, p1, p1.color) }
+        if p2.active { draw_particle(co.atlas1, co.ATLAS01.particle_planetreeleaf, p2, p2.color) }
+        if p3.active { draw_particle(co.atlas1, co.ATLAS01.particle_dandelion, p3, p3.color) }
+        if p4.active { draw_particle(co.atlas1, co.ATLAS01.particle_ecualyptusflower, p4, p4.color) }
+        if p5.active { draw_particle(co.atlas1, co.ATLAS01.particle_waterdrop, p5, p5.color) }
     }
     loop i in 1024 {
         val p = T.rain_storm.ps@i
-        if p.active { draw_particle(atlas1, ATLAS01.particle_waterdrop, p, p.color) }
+        if p.active { draw_particle(co.atlas1, co.ATLAS01.particle_waterdrop, p, p.color) }
     }
     loop i in 256 {
         val p = T.snow_storm.ps@i
-        if p.active { draw_particle(atlas1, ATLAS01.particle_icecrystal, p, p.color) }
+        if p.active { draw_particle(co.atlas1, co.ATLAS01.particle_icecrystal, p, p.color) }
     }
     loop _,r in T.rays.ps {
-        if r.active { draw_particle(atlas1, ATLAS01.gameplay_fx_lightraymid, r, r.color) }
+        if r.active { draw_particle(co.atlas1, co.ATLAS01.gameplay_fx_lightraymid, r, r.color) }
     }
 }
 
@@ -447,7 +449,6 @@ task Title () {
 }
 
 ;; [trace] of the test mode: as `TraceTitleScreen` of the original
-func bit (x) { if x => 1 => 0 }
 func trace_system (s, n) {
     var c, sx, sy, sr, sa = 0, 0, 0, 0, 0
     loop i in n {
@@ -457,21 +458,21 @@ func trace_system (s, n) {
             set sx, sy, sr, sa = sx + p.x, sy + p.y, sr + p.rot, sa + p.alpha
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
 }
 func trace_rays (s) {
     var c, sx, sa, ss, sd = 0, 0, 0, 0, 0
     loop _,r in s.ps {
         if r.active {
             set c += 1
-            set sx, sa, ss, sd = sx + r.x, sa + r.alpha, ss + r.size, sd + (r.delay + (100 * bit(r.fading)))
+            set sx, sa, ss, sd = sx + r.x, sa + r.alpha, ss + r.size, sd + (r.delay + (100 * co.bit(r.fading)))
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", bit(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
+    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
 }
 func title_trace () {
     var s = string.format(" %d %d %d %d %.4f %.4f %d %d %d %d", T.frames, T.global, T.frame, T.this, T.value1, T.value2,
-        initSeason, rainChance, T.back_offset, T.front_offset)
+        S.initSeason, S.rainChance, T.back_offset, T.front_offset)
     loop _,k in [:snow, :back_snow, :planetree, :back_planetree, :dandelion, :dandelion_back, :flower, :back_flower, :rain, :back_rain] {
         set s = s ++ trace_system(T@k, 128)
     }
@@ -479,3 +480,9 @@ func title_trace () {
     s ++ trace_rays(T.rays) ++ trace_rays(T.back_rays)
 }
 ;; [/trace]
+
+[Title=Title, title_init=title_init, title_trace=title_trace,
+ particle=particle, system=system, rays=rays, spawn_one=spawn_one, spawn_ray=spawn_ray,
+ fall=fall, dandelion_rot=dandelion_rot, update_rays=update_rays, draw_particle=draw_particle,
+ draw_rect=draw_rect, parallax_front=parallax_front, parallax_middle=parallax_middle,
+ parallax_back=parallax_back]
