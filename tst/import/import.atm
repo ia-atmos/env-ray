@@ -1,0 +1,12 @@
+;; A program that imports a module whose C calls raylib and the helpers of
+;; the environment (tst/import/mod.atm, a C unit of its own).
+
+val mod = import "mod.atm"
+
+ray.window [title="import", width=80, height=40, fps=60]
+
+loop on :draw {
+    ray.clear(ray.RAYWHITE)
+    mod.draw(ray.BLUE)
+    print(ray.frame(), mod.info())
+}

@@ -44,6 +44,15 @@ if [ $# = 0 ]; then
     else
         fail env
     fi
+
+    # a module whose C calls raylib and the helpers of the environment
+    "$ROOT/tools/atmos.sh" tst/import/import.atm "$OUT/import" || fail "import (build)"
+    (cd "$OUT" && RL_FRAMES=3 RL_SHOT=2:import.png ./import 2>/dev/null) > "$OUT/import.out"
+    if diff -u tst/import/import.out "$OUT/import.out" && cmp -s tst/import/import.png "$OUT/import.png"; then
+        ok import
+    else
+        fail import
+    fi
 fi
 
 # the runs of the games

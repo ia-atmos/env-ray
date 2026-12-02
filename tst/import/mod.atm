@@ -1,0 +1,19 @@
+;; A module (taken by `import`, compiled apart) whose C draws with raylib
+;; and with the helpers of the environment, from its `:prelude.h`.
+
+```:prelude.c
+static void mod_rect (int x, int y, int w, int h, AVal c) {
+    DrawRectangle(x, y, w, h, rl_color(c));
+}
+```
+
+func draw (c) {
+    `mod_rect(10, 10, 20, 10, $c);`
+    ray.rectangle(40, 10, 20, 10, ray.RED)
+}
+
+func info () {
+    `:number GetScreenWidth()`
+}
+
+[draw=draw, info=info]
