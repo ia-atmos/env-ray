@@ -53,6 +53,15 @@ if [ $# = 0 ]; then
     else
         fail import
     fi
+
+    # a test of a program (atmos --test): no loop; ray.test.key and .shot
+    "$ROOT/ext/ceu-atmos/atmos" --env="$ROOT/" --test --emit=exe:"$OUT/test" tst/test/test.atm || fail "test (build)"
+    (cd "$OUT" && ./test 2>/dev/null) > "$OUT/test.out"
+    if diff -u tst/test/test.out "$OUT/test.out" && cmp -s tst/test/test.png "$OUT/test.png"; then
+        ok test
+    else
+        fail test
+    fi
 fi
 
 # the runs of the games

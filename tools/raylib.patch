@@ -65,7 +65,7 @@ index 68639f3..fdf4612 100644
  
      if ((bitmask & (SW_COLOR_BUFFER_BIT)) && (RLSW.colorBuffer != NULL) && (RLSW.colorBuffer->pixels != NULL))
 diff --git a/src/platforms/rcore_memory.c b/src/platforms/rcore_memory.c
-index 5d9461c..9bdbff7 100644
+index 5d9461c..5436b33 100644
 --- a/src/platforms/rcore_memory.c
 +++ b/src/platforms/rcore_memory.c
 @@ -73,6 +73,7 @@ typedef struct {
@@ -76,7 +76,7 @@ index 5d9461c..9bdbff7 100644
  
  static PlatformData platform = { 0 };   // Platform specific data
  
-@@ -95,6 +96,161 @@ static int kbhit(void);                         // Check if key has been pressed
+@@ -95,6 +96,188 @@ static int kbhit(void);                         // Check if key has been pressed
  static char getch(void) { return getchar(); }   // Get pressed character
  #endif
  
@@ -178,6 +178,25 @@ index 5d9461c..9bdbff7 100644
 +    }
 +}
 +
++// Saves the screen copied at the end of the last frame.
++static void rlt_save (const char *path)
++{
++    // The framebuffer comes out in BGRA (RLSW_FRAMEBUFFER_OUTPUT_BGRA): back to RGBA
++    int count = CORE.Window.render.width*CORE.Window.render.height;
++    unsigned char *rgba = (unsigned char *)RL_MALLOC(count*4);
++    const unsigned char *bgra = (const unsigned char *)platform.pixels;
++    for (int i = 0; i < count; i++)
++    {
++        rgba[4*i + 0] = bgra[4*i + 2];
++        rgba[4*i + 1] = bgra[4*i + 1];
++        rgba[4*i + 2] = bgra[4*i + 0];
++        rgba[4*i + 3] = bgra[4*i + 3];
++    }
++    Image img = { rgba, CORE.Window.render.width, CORE.Window.render.height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
++    ExportImage(img, path);
++    RL_FREE(rgba);
++}
++
 +// Saves the screen if RL_SHOT asks for `frame`.
 +static void rlt_shot (int frame)
 +{
@@ -191,20 +210,7 @@ index 5d9461c..9bdbff7 100644
 +
 +        char *path = strchr(item, ':');
 +        if ((path == NULL) || (atoi(item) != frame)) continue;
-+        // The framebuffer comes out in BGRA (RLSW_FRAMEBUFFER_OUTPUT_BGRA): back to RGBA
-+        int count = CORE.Window.render.width*CORE.Window.render.height;
-+        unsigned char *rgba = (unsigned char *)RL_MALLOC(count*4);
-+        const unsigned char *bgra = (const unsigned char *)platform.pixels;
-+        for (int i = 0; i < count; i++)
-+        {
-+            rgba[4*i + 0] = bgra[4*i + 2];
-+            rgba[4*i + 1] = bgra[4*i + 1];
-+            rgba[4*i + 2] = bgra[4*i + 0];
-+            rgba[4*i + 3] = bgra[4*i + 3];
-+        }
-+        Image img = { rgba, CORE.Window.render.width, CORE.Window.render.height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
-+        ExportImage(img, path + 1);
-+        RL_FREE(rgba);
++        rlt_save(path + 1);
 +    }
 +}
 +
@@ -230,6 +236,27 @@ index 5d9461c..9bdbff7 100644
 +}
 +
 +// Frames run so far, or -1 out of the test mode.
++// For the tests of a program (atmos --test), with no loop of frames: the
++// state of a key and the position of the mouse, as a frame would read them,
++// and the screen as drawn so far, saved as a PNG.
++void RltKey (int key, int down)
++{
++    if ((key > 0) && (key < MAX_KEYBOARD_KEYS)) CORE.Input.Keyboard.currentKeyState[key] = (down != 0);
++}
++
++void RltMouse (int x, int y)
++{
++    CORE.Input.Mouse.currentPosition = (Vector2){ (float)x, (float)y };
++    CORE.Input.Touch.position[0] = CORE.Input.Mouse.currentPosition;
++}
++
++void RltShot (const char *path)
++{
++    rlDrawRenderBatchActive();
++    rlCopyFramebuffer(0, 0, CORE.Window.render.width, CORE.Window.render.height, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, platform.pixels);
++    rlt_save(path);
++}
++
 +int RltFrame (void)
 +{
 +    return rlt.on ? rlt.frame : -1;
@@ -238,7 +265,7 @@ index 5d9461c..9bdbff7 100644
  //----------------------------------------------------------------------------------
  // Module Functions Definition: Window and Graphics Device
  //----------------------------------------------------------------------------------
-@@ -102,6 +258,7 @@ static char getch(void) { return getchar(); }   // Get pressed character
+@@ -102,6 +285,7 @@ static char getch(void) { return getchar(); }   // Get pressed character
  // Check if application should close
  bool WindowShouldClose(void)
  {
@@ -246,7 +273,7 @@ index 5d9461c..9bdbff7 100644
      if (CORE.Window.ready) return CORE.Window.shouldClose;
      else return true;
  }
-@@ -351,8 +508,14 @@ void DisableCursor(void)
+@@ -351,8 +535,14 @@ void DisableCursor(void)
  // Swap back buffer with front buffer (screen drawing)
  void SwapScreenBuffer(void)
  {
@@ -263,7 +290,7 @@ index 5d9461c..9bdbff7 100644
  }
  
  //----------------------------------------------------------------------------------
-@@ -363,6 +526,7 @@ void SwapScreenBuffer(void)
+@@ -363,6 +553,7 @@ void SwapScreenBuffer(void)
  double GetTime(void)
  {
      double time = 0.0;
@@ -271,7 +298,7 @@ index 5d9461c..9bdbff7 100644
  #if defined(_WIN32)
      LARGE_INTEGER currentTicks = { 0 };
      QueryPerformanceCounter(&currentTicks);
-@@ -465,12 +629,25 @@ void PollInputEvents(void)
+@@ -465,12 +656,25 @@ void PollInputEvents(void)
  
      // Register previous keys states
      // NOTE: Android supports up to 260 keys
@@ -298,7 +325,7 @@ index 5d9461c..9bdbff7 100644
      // TODO: Poll input events for current platform
  
      // Check for key pressed to exit
-@@ -538,7 +715,9 @@ int InitPlatform(void)
+@@ -538,7 +742,9 @@ int InitPlatform(void)
      QueryPerformanceFrequency(&platform.timerFrequency);
      CORE.Time.base = time.QuadPart;
  #endif
