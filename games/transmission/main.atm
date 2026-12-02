@@ -10,7 +10,7 @@
 ;; images (the missions, the atlas of words, the layout of the message, the
 ;; headline) is the C of the original, in the prelude below.
 
-include "../screens.atm"
+val scr = import "../screens.atm"
 
 ```:prelude.c
 #define MAX_CODING_WORDS    12
@@ -235,7 +235,7 @@ func draw_button (text) {
 task LogoScreen () {
     pin cw = ray.texture("resources/textures/cw_logo.png")
     do {
-        pin l = spawn Logo(:title, nil)
+        pin l = spawn scr.Logo(:title, nil)
         await :frame until l.pub
     }
     var alpha = 0
@@ -581,4 +581,4 @@ pin FADE = [
     inc = 0.02, into = \{ it > 1.01 },
     dec = 0.02, back = \{ it < -0.01 },
 ]
-await Screens([logo=LogoScreen, title=Title, mission=Mission, gameplay=Gameplay, ending=Ending], :logo, FADE)
+await scr.Screens([logo=LogoScreen, title=Title, mission=Mission, gameplay=Gameplay, ending=Ending], :logo, FADE)

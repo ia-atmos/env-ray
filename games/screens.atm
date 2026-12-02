@@ -3,8 +3,8 @@
 ;;
 ;; From raysan5/raylib-games (zlib license): the shared parts of its games.
 ;;
-;;      include "../screens.atm"
-;;      await Screens([logo=Logo, title=Title, ...], :logo)
+;;      val scr = import "../screens.atm"
+;;      await scr.Screens([logo=Logo, title=Title, ...], :logo)
 ;;
 ;; A screen is a task that updates in :frame and draws in :draw; when
 ;; it is done, it sets its `pub` to the name of the next screen, and goes on
@@ -103,12 +103,12 @@ task Logo (after, bars, written) {
 
 ;; The fades of the transitions, as the games do them: the color, the step
 ;; and the end of the fade in, the step and the end of the fade out.
-pin FADE_WHITE = [                      ;; wave_collector and others
+val FADE_WHITE = [                      ;; wave_collector and others
     color = ray.RAYWHITE,
     inc = 0.05, into = \{ math.floor(it) >= 1 },
     dec = 0.05, back = \{ math.floor(it) <= 0 },  ;; (int)alpha: one frame
 ]
-pin FADE_BLACK = [                      ;; repair and others
+val FADE_BLACK = [                      ;; repair and others
     color = ray.BLACK,
     inc = 0.05, into = \{ it > 1.01 },
     dec = 0.02, back = \{ it < -0.01 },
@@ -172,3 +172,5 @@ task Screens (screens, first, fade) {
         }
     }
 }
+
+[Logo=Logo, Screens=Screens, FADE_WHITE=FADE_WHITE, FADE_BLACK=FADE_BLACK]

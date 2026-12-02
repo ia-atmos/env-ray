@@ -8,7 +8,7 @@
 ;; and the fade of the ritual are tasks and awaits. The lights and the
 ;; enemies keep the loops of the C, which couple them in each frame.
 
-include "../screens.atm"
+val scr = import "../screens.atm"
 
 ;; The lights of the three levels, from the colors of a map (red, green,
 ;; blue), as InitGameplayScreen: [[x,y], ...] for each level.
@@ -59,7 +59,7 @@ var title_alpha = 0
 var energy = 0
 
 task LogoScreen () {
-    pin l = spawn Logo(:title, nil)
+    pin l = spawn scr.Logo(:title, nil)
     await :frame until l.pub
     set pub = l.pub
     await false
@@ -390,7 +390,7 @@ pin FADE = [
     inc = 0.05, into = \{ it >= 1 },
     dec = 0.05, back = \{ it <= 0 },
 ]
-pin screens = spawn Screens([logo=LogoScreen, title=Title, gameplay=Gameplay], :logo, FADE)
+pin screens = spawn scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay], :logo, FADE)
 
 ;; [trace] of the test mode: one line per frame, after its logic
 spawn {

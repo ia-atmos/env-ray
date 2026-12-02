@@ -10,43 +10,12 @@
 ;; asked, under the old one, which goes on being drawn (the ending loses
 ;; its kills under the fade, as the gameplay resets them).
 
-include "../screens.atm"
-include "atlas.atm"
-
-val W, H = 1280, 720
-
-func int (x) {                          ;; (int) of the C: towards zero
-    if x < 0 => math.ceil(x) => math.floor(x)
-}
-
-ray.window [title="KOALA SEASONS", width=W, height=H, fps=60]
-pin font   = ray.font("resources/graphics/mainfont.png")
-val SIZE   = ray.font_size(font)
-pin atlas1 = ray.texture("resources/graphics/atlas01.png")
-pin atlas2 = ray.texture("resources/graphics/atlas02.png")
-pin blend  = ray.shader(nil, "resources/shaders/glsl330/blend_color.fs")
-ray.audio_init()
-pin fx_jump   = ray.sound("resources/audio/jump.ogg")
-pin fx_dash   = ray.sound("resources/audio/dash.ogg")
-pin fx_eat    = ray.sound("resources/audio/eat_leaves.ogg")
-pin fx_resin  = ray.sound("resources/audio/resin_hit.ogg")
-pin fx_wind   = ray.sound("resources/audio/wind_sound.ogg")
-pin fx_snake  = ray.sound("resources/audio/snake_die.ogg")
-pin fx_dingo  = ray.sound("resources/audio/dingo_die.ogg")
-pin fx_owl    = ray.sound("resources/audio/owl_die.ogg")
-pin music     = ray.music("resources/audio/jngl.xm")
-ray.play_music(music)
-ray.music_volume(music, 2)
-
-;; The globals of the C, shared by the screens
-var score, hiscore, killer, seasons, years = 0, 0, 0, 0, 0
-var currentLeaves, currentSeason, initSeason, initYears, rainChance = 0, 0, 0, 0, 0
-pin killHistory = []
-loop i in 128 { set killHistory@i = 0 }
-
-include "title.atm"
-include "gameplay.atm"
-include "ending.atm"
+val scr = import "../screens.atm"
+val co = import "common.atm"          ;; opens the window, loads the resources
+val title    = import "title.atm"
+val gameplay = import "gameplay.atm"
+val ending   = import "ending.atm"
+val W, H = co.W, co.H
 
 ;; ---------------------------------------------------------------------------
 ;; The screens: 0 the logo, 1 the title, 3 the gameplay, 4 the ending, as the
@@ -55,14 +24,14 @@ include "ending.atm"
 
 var current, trans, alpha, to = 0, false, 0, -1
 task LogoScreen () {
-    pin l = spawn Logo(true, nil, nil)
+    pin l = spawn scr.Logo(true, nil, nil)
     await :frame until l.pub
     set pub = true
     await false
 }
-pin SCREENS = [[0, LogoScreen], [1, Title], [3, Gameplay], [4, Ending]]
+pin SCREENS = [[0, LogoScreen], [1, title.Title], [3, gameplay.Gameplay], [4, ending.Ending]]
 pin NEXT    = [gameplay=3, ending=4]
-pin INITS   = [[3, gameplay_init], [4, ending_init]]
+pin INITS   = [[3, gameplay.gameplay_init], [4, ending.ending_init]]
 func screen_task (n) {
     var t = nil
     loop _,s in SCREENS { if s@0 == n { set t = s@1 } }
@@ -83,9 +52,9 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             var s = string.format("%d %d %d %.4f %d |", ray.frame(), current, if trans => 1 => 0, alpha, to)
-            if current == 1 { set s = s ++ title_trace() }
-            if current == 3 { set s = s ++ gameplay_trace() }
-            if current == 4 { set s = s ++ ending_trace() }
+            if current == 1 { set s = s ++ title.title_trace() }
+            if current == 3 { set s = s ++ gameplay.gameplay_trace() }
+            if current == 4 { set s = s ++ ending.ending_trace() }
             print(s)
         }
     }
@@ -134,7 +103,7 @@ pin screens = spawn {
 
 spawn {
     loop on :frame {
-        ray.update_music(music)
+        ray.update_music(co.music)
     }
 }
 ;; the label of the C, over all

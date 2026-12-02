@@ -6,7 +6,7 @@
 ;; raysan5/raylib-games. The game is the same; the screens, the transition,
 ;; the pause, the logo, and the blinking texts are tasks and awaits.
 
-include "../screens.atm"
+val scr = import "../screens.atm"
 
 ;; The samples of the level come from the audio of the wave, read as the C
 ;; does (InitGameplayScreen): [x=, y=, v=] for each one.
@@ -78,7 +78,7 @@ task Blink (from, s, x, y) {
 }
 
 task LogoScreen () {
-    pin l = spawn Logo(:title, \{ ray.play_music(music) })
+    pin l = spawn scr.Logo(:title, \{ ray.play_music(music) })
     await :frame until l.pub
     set pub = l.pub
     await false
@@ -322,7 +322,7 @@ spawn {
     }
 }
 
-pin screens = spawn Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo)
+pin screens = spawn scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo)
 
 ;; [trace] of the test mode: one line per frame, after its logic
 spawn {

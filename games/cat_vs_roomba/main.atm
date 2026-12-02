@@ -7,7 +7,7 @@
 ;; the logo, the title, the objective, the timer, and the cat are tasks and
 ;; awaits. The tiles of dirt keep the loops of the C.
 
-include "../screens.atm"
+val scr = import "../screens.atm"
 
 val W, H = 1280, 720
 val TILE, TX, TY = 36, 32, 17
@@ -38,7 +38,7 @@ func scroll (x) {
 }
 
 task LogoScreen () {
-    pin l = spawn Logo(:title, nil)
+    pin l = spawn scr.Logo(:title, nil)
     await :frame until l.pub
     set pub = l.pub
     await false
@@ -409,7 +409,7 @@ pin FADE = [
     inc = 0.02, into = \{ it > 1.01 },
     dec = 0.02, back = \{ it < -0.01 },
 ]
-pin screens = spawn Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo, FADE)
+pin screens = spawn scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo, FADE)
 
 ;; [trace] of the test mode: one line per frame, after its logic
 spawn {

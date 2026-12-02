@@ -8,7 +8,7 @@
 ;; once are tasks and awaits. The buttons are immediate, as in the C: they
 ;; act while they are drawn, in :draw.
 
-include "../screens.atm"
+val scr = import "../screens.atm"
 
 val W, H = 1280, 720
 
@@ -87,7 +87,7 @@ func button (x, y, w, h, text, forced) {
 }
 
 task LogoScreen () {
-    pin l = spawn Logo(:title, nil)
+    pin l = spawn scr.Logo(:title, nil)
     await :frame until l.pub
     ray.play_music(music)
     set pub = l.pub
@@ -294,4 +294,4 @@ spawn {
 }
 ;; [/trace]
 
-await Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo, FADE_BLACK)
+await scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay, ending=Ending], :logo, scr.FADE_BLACK)
