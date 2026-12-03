@@ -91,11 +91,10 @@ changed the port until both gave the same trace and screens on scripted
 runs; the author decided the scope, the names, and what to relax.
 
 - `env.atm`, `env.cfg`: the environment, for `atmos --env=<this directory>/ game.atm`;
-  a program is only its code, with no `include` and no flags. Under
+  a program is only its code, with no flags. Under
   `atmos --test` the environment runs no loop and plays no sound, and
   `ray.test.key`, `.mouse`, `.shot` give a `test` block what it cannot emit
-  (`tst/test`). `ray.atm` only includes `env.atm`, for the programs that
-  still include it (until `include` goes).
+  (`tst/test`).
 - The shared files are modules (`import`): `classics/classic.atm`,
   `games/screens.atm`, and the files of `games/koala_seasons/`.
 - `classics/`: the 12 classics. `classics/classic.atm` is the pause and

@@ -16,7 +16,7 @@ mkdir -p ext
 
 RAYLIB_TAG=6.2
 GAMES_REV=318688c
-ATMOS_REV=3dde3f4                       # main, 2026-12-02 (sleep returns the time elapsed; the suite passes)
+ATMOS_REV=a0bfd76
 
 if [ ! -d ext/raylib ]; then
     git clone -q --depth 1 --branch $RAYLIB_TAG https://github.com/raysan5/raylib ext/raylib

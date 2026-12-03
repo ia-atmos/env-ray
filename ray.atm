@@ -1,3 +1,0 @@
-;; The former name of env.atm, for the programs that still include it
-;; (until `include` goes).
-include "env.atm"
