@@ -14,7 +14,7 @@ screen) should become an `await`, a block, or a task.
 | C | Kind | Port |
 |---|------|------|
 | `screenWidth`, `screenHeight` | constant | `W`, `H` |
-| `framesCounter` | control: one step every 5 frames of play | `await(5, :frame)` in the loop of the snake; the pause stops it with the rest of the logic |
+| `framesCounter` | control: one step every 5 frames of play | `await :frame -> drop(4)` in the loop of the snake; the pause stops it with the rest of the logic |
 | `gameOver` | control: tested at the top of `UpdateGame` | the task `Logic` ends, and `Play` with it; `Classic` awaits it, shows "PRESS [ENTER]", and starts another |
 | `pause` | control: tested around the logic | `mute <!:draw> play(true)` between two `P`, in `Classic`; the text is a task that lives while paused |
 | `allowMove` | control: one turn per move | the task of turns awaits `:moved`, then one valid key |
@@ -123,7 +123,7 @@ Left in the port for the trace only: `phase`.
 | `wave` | control: an enum and a `switch` with three copies of the same case | a `loop` over the three waves |
 | `smooth` | control: the title fades in, then out | two loops in sequence: until `alpha >= 1`, then forever |
 | `victory` | control | `:victory`, emitted once by the last wave; the score task then also draws "YOU WIN" |
-| `shootRate` | control: a count of the frames with SPACE held, reset by a hit | the gun: `await :frame until ray.key_down('SPACE')` four times per shot, restarted by `:rearm` |
+| `shootRate` | control: a count of the frames with SPACE held, reset by a hit | the gun: `await :frame -> filter \{ ray.key_down(:SPACE) }` four times per shot, restarted by `:rearm` |
 | `enemiesKill` | control: the kills of the wave, compared with `==` | **left**: `kills`, local to the waves; relaxed, compared with `>=` (with `==`, two kills in one frame at the end of a wave keep it forever) |
 | `enemy[].active` | control: always true, never cleared | gone |
 | `shoot[].active` | control | the phase of each `Shot`: waits to be fired, then flies until it hits or leaves |

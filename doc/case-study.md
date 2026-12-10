@@ -48,12 +48,12 @@ loop {
     ...
     until wall || self
     emit :moved [tail=tail]
-    await(5, :frame)
+    await :frame -> drop(4)
 }
 ```
 
 The counter, its reset, its modulo, and the "is it the frame" question are
-gone; what is left reads as what the game does. `await(n, :frame)` awaits the
+gone; what is left reads as what the game does. `await :frame -> drop(n-1)` awaits the
 nth frame of logic: a paused game (see 4) does not
 count them, with no code for it.
 
@@ -64,8 +64,8 @@ logic resets; the port has a task that is off 30 frames and on 30:
 ```
 task Blink (s, x, y, spacing, c) {
     loop {
-        await(30, :frame)
-        watching 30, :frame {
+        await :frame -> drop(29)
+        watching :frame -> drop(29) {
             loop on :draw {
                 ray.text_ex(font, s, x, y, SIZE, spacing, c)
             }
@@ -93,13 +93,15 @@ In the port, the turns are a loop: after a move, one valid key.
 ```
 loop {
     await :moved
-    val e = await :key.dn until (match it.key {
-        'RIGHT' => speed.x == 0
-        'LEFT'  => speed.x == 0
-        'UP'    => speed.y == 0
-        'DOWN'  => speed.y == 0
-        else    => false
-    })
+    val e = await :key.dn -> filter \{
+        match it.key {
+            :RIGHT => speed.x == 0
+            :LEFT  => speed.x == 0
+            :UP    => speed.y == 0
+            :DOWN  => speed.y == 0
+            else   => false
+        }
+    }
     set speed = match e.key { ... }
 }
 ```
@@ -147,7 +149,7 @@ task Shot (game) {
     par {
         loop {
             set pub = nil
-            await :frame until fire
+            await :frame -> filter \{ fire }
             set pub = fire
             set fire = nil
             loop {
@@ -202,9 +204,9 @@ loop {
         pin play = spawn Play()
         spawn {
             loop {
-                await :key.dn [key='P']
+                await :key.dn [key=:P]
                 mute <!:draw> play(true)
-                watching :key.dn [key='P'] {
+                watching :key.dn [key=:P] {
                     ... "GAME PAUSED" ...
                 }
                 mute play(false)
@@ -212,7 +214,7 @@ loop {
         }
         await(play)
     }
-    watching :key.dn [key='ENTER'] {
+    watching :key.dn [key=:ENTER] {
         ... "PRESS [ENTER] TO PLAY AGAIN" ...
     }
     await :frame         ;; the frame of ENTER only starts the next game
