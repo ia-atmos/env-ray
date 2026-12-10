@@ -76,18 +76,18 @@ task Logic (g) {
             await :moved
             val e = await :key.dn -> filter \{
                 match it.key {
-                    :RIGHT => g.speed.x == 0
-                    :LEFT  => g.speed.x == 0
-                    :UP    => g.speed.y == 0
-                    :DOWN  => g.speed.y == 0
+                    :Arrow.Right => g.speed.x == 0
+                    :Arrow.Left  => g.speed.x == 0
+                    :Arrow.Up    => g.speed.y == 0
+                    :Arrow.Down  => g.speed.y == 0
                     else   => false
                 }
             }
             set g.speed = match e.key {
-                :RIGHT => [x= SQUARE, y=0]
-                :LEFT  => [x=-SQUARE, y=0]
-                :UP    => [x=0, y=-SQUARE]
-                :DOWN  => [x=0, y= SQUARE]
+                :Arrow.Right => [x= SQUARE, y=0]
+                :Arrow.Left  => [x=-SQUARE, y=0]
+                :Arrow.Up    => [x=0, y=-SQUARE]
+                :Arrow.Down  => [x=0, y= SQUARE]
             }
         }
     }

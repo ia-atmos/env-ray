@@ -83,10 +83,10 @@ task Play () {
     spawn {
         ;; the player, with the arrows held, inside the screen
         loop on :frame {
-            if ray.key_down(:RIGHT) { set player.x += 5 }
-            if ray.key_down(:LEFT)  { set player.x -= 5 }
-            if ray.key_down(:UP)    { set player.y -= 5 }
-            if ray.key_down(:DOWN)  { set player.y += 5 }
+            if ray.key_down(:Arrow.Right) { set player.x += 5 }
+            if ray.key_down(:Arrow.Left)  { set player.x -= 5 }
+            if ray.key_down(:Arrow.Up)    { set player.y -= 5 }
+            if ray.key_down(:Arrow.Down)  { set player.y += 5 }
             if (player.x - 20) <= 0 { set player.x = 20 }
             if (player.x + 20) >= W { set player.x = W - 20 }
             if (player.y - 20) <= 0 { set player.y = 20 }

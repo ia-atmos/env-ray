@@ -92,7 +92,7 @@ task Title () {
             await :frame -> drop(29)
         }
     }
-    await :frame -> filter \{ ray.key_pressed(:ENTER) || ray.gesture_detected(ray.GESTURE_TAP) }
+    await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
     set pub = :gameplay
     await false
@@ -128,7 +128,7 @@ task Ending () {
             await :frame -> drop(29)
         }
     }
-    await :frame -> filter \{ ray.key_pressed(:ENTER) || ray.gesture_detected(ray.GESTURE_TAP) }
+    await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
     set pub = :title
     await false
@@ -281,7 +281,7 @@ task Gameplay () {
     }
 
     ;; the objective, until ENTER
-    await :frame -> filter \{ ray.key_pressed(:ENTER) }
+    await :frame -> filter \{ ray.key_pressed(:Enter) }
     ray.play_sound(coin)
     set objective = false
 
@@ -306,12 +306,12 @@ task Gameplay () {
         set g.my = math.floor((my - OY) / TILE)
         val px, py = g.rx, g.ry
         ifs {
-            ray.key_down(:D) => { set g.rx += 4 }
-            ray.key_down(:A) => { set g.rx -= 4 }
+            ray.key_down('d') => { set g.rx += 4 }
+            ray.key_down('a') => { set g.rx -= 4 }
         }
         ifs {
-            ray.key_down(:W) => { set g.ry -= 4 }
-            ray.key_down(:S) => { set g.ry += 4 }
+            ray.key_down('w') => { set g.ry -= 4 }
+            ray.key_down('s') => { set g.ry += 4 }
         }
         val rw, rh = ray.texture_width(troomba), ray.texture_height(troomba)
         val rtx, rty = math.floor(math.floor(g.rx - OX) / TILE), math.floor(math.floor(g.ry - OY) / TILE)
@@ -360,7 +360,7 @@ task Gameplay () {
         if ray.mouse_pressed(1) {
             ray.play_sound(if ray.random(0, 1) == 0 => fxcat1 => fxcat2)
         }
-        if ray.key_pressed(:SPACE) {
+        if ray.key_pressed(:Space) {
             val r = ray.random(0, 2)
             ray.play_sound(ifs {
                 r == 0 => fxrobot1

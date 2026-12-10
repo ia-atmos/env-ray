@@ -67,12 +67,12 @@ task Physics (game) {
     val W2, H1 = 4, 16          ;; half the width, the height
     loop on :frame {
         val delta = ray.frame_time()
-        val right = ray.key_down(:D) || ray.key_down(:RIGHT)
-        val left  = ray.key_down(:A) || ray.key_down(:LEFT)
-        if ray.key_pressed(:SPACE) {
+        val right = ray.key_down('d') || ray.key_down(:Arrow.Right)
+        val left  = ray.key_down('a') || ray.key_down(:Arrow.Left)
+        if ray.key_pressed(:Space) {
             set jump = true
         } else {
-            if ray.key_released(:SPACE) { set jump = false }
+            if ray.key_released(:Space) { set jump = false }
         }
         ;; on the ground: below the center, or below one of the sides
         val x, y = math.floor(player.x), math.floor(player.y) + 1
@@ -203,7 +203,7 @@ task Play () {
             ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.GRAY)
         }
     }
-    await :key.dn [key=:ENTER]
+    await :key.dn [key=:Enter]
     await :frame         ;; the player still moves in the frame of ENTER
 }
 

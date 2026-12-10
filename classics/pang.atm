@@ -121,14 +121,14 @@ task Logic (game, bigs, mediums, smalls) {
     }
     loop on :frame {
         ;; the player
-        if ray.key_down(:LEFT)  { set player.x -= 5 }
-        if ray.key_down(:RIGHT) { set player.x += 5 }
+        if ray.key_down(:Arrow.Left)  { set player.x -= 5 }
+        if ray.key_down(:Arrow.Right) { set player.x += 5 }
         ifs {
             (player.x + 10) > W => { set player.x = W - 10 }
             (player.x - 10) < 0 => { set player.x = 10 }
         }
         ;; the shot: fired with SPACE, if none is out; lives 120 frames
-        if ray.key_pressed(:SPACE) && !shot {
+        if ray.key_pressed(:Space) && !shot {
             set shot = [x=player.x, y=player.y - SHIP_H, lx=player.x, ly=player.y, life=0]
         }
         if shot {
@@ -202,10 +202,10 @@ task Play () {
         await logic
     } with {
         loop {
-            await :key.dn [key=:P]
+            await :key.dn [char='p']
             mute logic(true)
             set phase = :pause
-            watching :key.dn [key=:P] {
+            watching :key.dn [char='p'] {
                 val s = "GAME PAUSED"
                 loop on :draw {
                     ray.text(s, (W//2) - (ray.measure(s,40)//2), (H//2) - 40, 40, ray.LIGHTGRAY)
@@ -217,7 +217,7 @@ task Play () {
     }
     if r == :won {
         set phase = :won
-        watching :key.dn [key=:ENTER] {
+        watching :key.dn [key=:Enter] {
             val s1 = "YOU WIN!"
             val s2 = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
@@ -256,7 +256,7 @@ loop {
     val r = await Play()
     if r == :over {
         set phase = :over
-        watching :key.dn [key=:ENTER] {
+        watching :key.dn [key=:Enter] {
             val s = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
                 ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.LIGHTGRAY)

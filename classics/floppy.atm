@@ -62,7 +62,7 @@ task Play () {
     spawn {
         par {
             loop on :frame {
-                if ray.key_down(:SPACE) {
+                if ray.key_down(:Space) {
                     set floppy.y -= 3
                 } else {
                     set floppy.y += 1

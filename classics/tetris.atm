@@ -142,7 +142,7 @@ func fall () {
 func lateral () {
     var hit = false
     ifs {
-        ray.key_down(:LEFT) => {
+        ray.key_down(:Arrow.Left) => {
             cells \(i, j) {
                 if (g(i, j) == MOVING) && (((i - 1) == 0) || (g(i - 1, j) == FULL)) { set hit = true }
             }
@@ -156,7 +156,7 @@ func lateral () {
                 set px -= 1
             }
         }
-        ray.key_down(:RIGHT) => {
+        ray.key_down(:Arrow.Right) => {
             cells \(i, j) {
                 if (g(i, j) == MOVING) && (((i + 1) == (GW - 1)) || (g(i + 1, j) == FULL)) { set hit = true }
             }
@@ -179,7 +179,7 @@ func lateral () {
 
 ;; A turn, with UP held; true if UP is held (turned or not), as in the C.
 func turn () {
-    if !ray.key_down(:UP) {
+    if !ray.key_down(:Arrow.Up) {
         return false
     }
     ;; a turn is blocked if a cell of the piece would move onto something
@@ -238,7 +238,7 @@ task Play () {
         loop {
             loop n in (1, 31) {
                 await :fall
-                until (n == 30) || (ray.key_down(:DOWN) && (fast >= 30))
+                until (n == 30) || (ray.key_down(:Arrow.Down) && (fast >= 30))
             }
             fall()
         }
@@ -249,7 +249,7 @@ task Play () {
         loop {
             loop n in (1, 11) {
                 await :fall
-                until (n == 10) || ray.key_pressed(:LEFT) || ray.key_pressed(:RIGHT)
+                until (n == 10) || ray.key_pressed(:Arrow.Left) || ray.key_pressed(:Arrow.Right)
             }
             loop {
                 until !lateral()
@@ -263,7 +263,7 @@ task Play () {
         loop {
             loop n in (1, 13) {
                 await :fall
-                until (n == 12) || ray.key_pressed(:UP)
+                until (n == 12) || ray.key_pressed(:Arrow.Up)
             }
             loop {
                 until turn()

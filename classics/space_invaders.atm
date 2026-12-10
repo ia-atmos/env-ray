@@ -145,10 +145,10 @@ task Play () {
     }
     spawn {
         loop on :frame {
-            if ray.key_down(:RIGHT) { set g.player.x += 5 }
-            if ray.key_down(:LEFT)  { set g.player.x -= 5 }
-            if ray.key_down(:UP)    { set g.player.y -= 5 }
-            if ray.key_down(:DOWN)  { set g.player.y += 5 }
+            if ray.key_down(:Arrow.Right) { set g.player.x += 5 }
+            if ray.key_down(:Arrow.Left)  { set g.player.x -= 5 }
+            if ray.key_down(:Arrow.Up)    { set g.player.y -= 5 }
+            if ray.key_down(:Arrow.Down)  { set g.player.y += 5 }
         }
     }
     pin ens = tasks()
@@ -171,7 +171,7 @@ task Play () {
             watching :rearm {
                 loop {
                     loop in 4 {
-                        await :frame -> filter \{ ray.key_down(:SPACE) }
+                        await :frame -> filter \{ ray.key_down(:Space) }
                     }
                     set g.fire = [x=g.player.x, y=g.player.y + 5]
                 }

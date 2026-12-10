@@ -8,7 +8,7 @@ task Game () {
     set pub = 0
     par {
         loop on :frame {
-            if ray.key_down(:RIGHT) { set pub += 4 }
+            if ray.key_down(:Arrow.Right) { set pub += 4 }
         }
     } with {
         loop on :draw {
@@ -20,10 +20,10 @@ task Game () {
 
 test {
     pin g = spawn Game()
-    ray.test.key(:RIGHT, true)
+    ray.test.key(:Arrow.Right, true)
     emit :frame [n=1, us=16666]
     emit :frame [n=2, us=16666]
-    ray.test.key(:RIGHT, false)
+    ray.test.key(:Arrow.Right, false)
     emit :frame [n=3, us=16666]
     emit :draw
     print(:x, g.pub)

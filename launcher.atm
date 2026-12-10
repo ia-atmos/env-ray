@@ -39,11 +39,11 @@ func run (g) {
 var sel = 0
 spawn {
     loop on :frame {
-        if ray.key_pressed(:DOWN) { set sel = math.min(sel + 1, N - 1) }
-        if ray.key_pressed(:UP) { set sel = math.max(sel - 1, 0) }
+        if ray.key_pressed(:Arrow.Down) { set sel = math.min(sel + 1, N - 1) }
+        if ray.key_pressed(:Arrow.Up) { set sel = math.max(sel - 1, 0) }
         val i = (ray.mouse_y() - 40) // 24
         if (i >= 0) && (i < N) && ((ray.mouse_dx() != 0) || (ray.mouse_dy() != 0)) { set sel = i }
-        if ray.key_pressed(:ENTER) || (ray.mouse_pressed(0) && (i == sel)) {
+        if ray.key_pressed(:Enter) || (ray.mouse_pressed(0) && (i == sel)) {
             run(GAMES@sel)
         }
     }

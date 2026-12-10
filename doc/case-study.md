@@ -95,10 +95,10 @@ loop {
     await :moved
     val e = await :key.dn -> filter \{
         match it.key {
-            :RIGHT => speed.x == 0
-            :LEFT  => speed.x == 0
-            :UP    => speed.y == 0
-            :DOWN  => speed.y == 0
+            :Arrow.Right => speed.x == 0
+            :Arrow.Left  => speed.x == 0
+            :Arrow.Up    => speed.y == 0
+            :Arrow.Down  => speed.y == 0
             else   => false
         }
     }
@@ -204,9 +204,9 @@ loop {
         pin play = spawn Play()
         spawn {
             loop {
-                await :key.dn [key=:P]
+                await :key.dn [char='p']
                 mute <!:draw> play(true)
-                watching :key.dn [key=:P] {
+                watching :key.dn [char='p'] {
                     ... "GAME PAUSED" ...
                 }
                 mute play(false)
@@ -214,7 +214,7 @@ loop {
         }
         await(play)
     }
-    watching :key.dn [key=:ENTER] {
+    watching :key.dn [key=:Enter] {
         ... "PRESS [ENTER] TO PLAY AGAIN" ...
     }
     await :frame         ;; the frame of ENTER only starts the next game

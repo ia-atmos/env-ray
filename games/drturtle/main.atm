@@ -94,7 +94,7 @@ task Title () {
             if front <= -W { set front = 0 }
         }
     } with {
-        await :frame -> filter \{ ray.key_pressed(:ENTER) }
+        await :frame -> filter \{ ray.key_pressed(:Enter) }
     } with {
         spawn Blink("PRESS ENTER", (W//2) - 150, 480, 0, ray.WHITE)
         loop on :draw {
@@ -132,10 +132,10 @@ task Gameplay () {
             set front = int(front - (game.speed - 2))
             if front <= -W { set front = 0 }
 
-            if ray.key_pressed(:DOWN) {
+            if ray.key_pressed(:Arrow.Down) {
                 set game.rail += 1
             } else {
-                if ray.key_pressed(:UP) { set game.rail -= 1 }
+                if ray.key_pressed(:Arrow.Up) { set game.rail -= 1 }
             }
             set game.rail = math.max(0, math.min(4, game.rail))
             val py = rail_y(game.rail)
@@ -221,7 +221,7 @@ task Gameplay () {
 ;; The end of a game, until ENTER.
 task Ending () {
     par :any {
-        await :frame -> filter \{ ray.key_pressed(:ENTER) }
+        await :frame -> filter \{ ray.key_pressed(:Enter) }
     } with {
         loop on :draw {
             ray.rectangle(0, 0, W, H, ray.fade(ray.BLACK, 0.4))

@@ -448,7 +448,7 @@ task Title () {
     }
     loop on :frame {
         title_update()
-        until ray.key_pressed(:ENTER) && (T.frames >= 120)
+        until ray.key_pressed(:Enter) && (T.frames >= 120)
     }
     set pub = :gameplay
     await false

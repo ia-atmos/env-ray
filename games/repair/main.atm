@@ -128,7 +128,7 @@ task Title () {
         loop on :frame {
             set y = math.min(y + 3, 40)
             set title_frames += 1
-            if ray.key_pressed(:ENTER) {
+            if ray.key_pressed(:Enter) {
                 set pub = :gameplay
             }
         }
@@ -166,11 +166,11 @@ task Gameplay () {
     set dating_base = dating ++ []
     spawn {
         loop on :frame {
-            if ray.key_pressed(:SPACE) {
+            if ray.key_pressed(:Space) {
                 set player = generate()
                 set player_base = player ++ []
             }
-            if ray.key_pressed(:ENTER) {
+            if ray.key_pressed(:Enter) {
                 set pub = :ending
             }
         }
@@ -209,7 +209,7 @@ task Ending () {
     pin tmatch = ray.texture("resources/match.png")
     customize(dating)
     spawn {
-        await :key.dn [key=:ENTER]
+        await :key.dn [key=:Enter]
         set pub = :title
         ray.play_sound(coin)
     }

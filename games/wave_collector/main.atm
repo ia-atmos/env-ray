@@ -206,8 +206,8 @@ task Gameplay () {
         loop on :frame {
             set g.y = ray.mouse_y()
             ifs {
-                ray.key_down(:W) => { set g.y -= 15 }
-                ray.key_down(:S) => { set g.y += 15 }
+                ray.key_down('w') => { set g.y -= 15 }
+                ray.key_down('s') => { set g.y += 15 }
             }
             ifs {
                 g.y < 160 => { set g.y = 160 }
@@ -237,7 +237,7 @@ task Gameplay () {
                     }
                 }
             }
-            if ray.key_down(:SPACE) && (g.warp > 0) {
+            if ray.key_down(:Space) && (g.warp > 0) {
                 set g.warp = math.max(g.warp - 1, 0)
                 set g.speed = math.max(g.speed - 0.1, 3)
             } else {
@@ -259,12 +259,12 @@ task Gameplay () {
     ;; the pause: P stops the logic; "WAVE PAUSED" while it lasts
     spawn {
         loop {
-            await :key.dn [key='P']
+            await :key.dn [char='p']
             ray.play_sound(spause)
             ray.pause_music(music)
             mute logic(true)
             set g.paused = true
-            watching :key.dn [key='P'] {
+            watching :key.dn [char='p'] {
                 loop on :draw {
                     ray.text_ex(font, "WAVE PAUSED", 235, 400, FS*2, 0, ray.WHITE)
                 }

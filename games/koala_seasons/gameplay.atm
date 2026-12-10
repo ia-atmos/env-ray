@@ -572,7 +572,7 @@ func power_step () {
         if ray.gesture_detected(ray.GESTURE_TAP) && ray.check_collision_point_rec(ray.touch_x(0), ray.touch_y(0), pb.x, pb.y, pb.w, pb.h) && (G.state != FINALFORM) {
             final_form()
         }
-        if (ray.key_pressed(:ENTER) || (ray.check_collision_point_rec(ray.mouse_x(), ray.mouse_y(), pb.x, pb.y, pb.w, pb.h) && ray.mouse_pressed(0))) && (G.state != FINALFORM) {
+        if (ray.key_pressed(:Enter) || (ray.check_collision_point_rec(ray.mouse_x(), ray.mouse_y(), pb.x, pb.y, pb.w, pb.h) && ray.mouse_pressed(0))) && (G.state != FINALFORM) {
             final_form()
         }
     }
@@ -1036,12 +1036,12 @@ func koala_step () {
             } else {
                 set G.gravity = if G.on_ice => 4 => 1
             }
-            if ray.key_pressed(:SPACE) || click_in(G.right_button) {
+            if ray.key_pressed(:Space) || click_in(G.right_button) {
                 jump()
                 set G.this_koala = 0
                 ray.play_sound(co.fx_jump)
             }
-            if ray.key_pressed(:DOWN) || click_in(G.left_button) {
+            if ray.key_pressed(:Arrow.Down) || click_in(G.left_button) {
                 set G.gravity = kick_gravity()
                 ray.play_sound(co.fx_dash)
                 set G.state, G.grab, G.left_alpha, G.on_resin = KICK, 0, 1, false
@@ -1051,8 +1051,8 @@ func koala_step () {
         } else {
             if gesture_in(G.right_button) { resin_jump() }
             if gesture_in(G.left_button) { resin_drag() } else { set G.gravity = 0 }
-            if ray.key_pressed(:SPACE) || click_in(G.right_button) { resin_jump() }
-            if ray.key_pressed(:DOWN) || click_in(G.left_button) { resin_drag() } else { set G.gravity = 0 }
+            if ray.key_pressed(:Space) || click_in(G.right_button) { resin_jump() }
+            if ray.key_pressed(:Arrow.Down) || click_in(G.left_button) { resin_drag() } else { set G.gravity = 0 }
         }
     } else {
         if st == JUMPING {
@@ -1160,8 +1160,8 @@ func koala_step () {
                         }
                         if hold_in(G.left_button) { set P.y = P.y + 10 }
                         if hold_in(G.right_button) { set P.y = P.y - 10 }
-                        if ray.key_down(:DOWN) || down_in(G.left_button) { set P.y = P.y + 10 }
-                        if ray.key_down(:UP) || down_in(G.right_button) { set P.y = P.y - 10 }
+                        if ray.key_down(:Arrow.Down) || down_in(G.left_button) { set P.y = P.y + 10 }
+                        if ray.key_down(:Arrow.Up) || down_in(G.right_button) { set P.y = P.y - 10 }
                     }
                     set G.gravity = 0
                     set G.grab += 1

@@ -27,10 +27,10 @@ task Classic (Play) {
             pin play = spawn Play()
             spawn {
                 loop {
-                    await :key.dn [key=:P]
+                    await :key.dn [char='p']
                     mute <!:draw> play(true)
                     set state = :pause
-                    watching :key.dn [key=:P] {
+                    watching :key.dn [char='p'] {
                         val s = "GAME PAUSED"
                         loop on :draw {
                             ray.text(s, (ray.width()//2) - (ray.measure(s,40)//2), (ray.height()//2) - 40, 40, ray.GRAY)
@@ -43,7 +43,7 @@ task Classic (Play) {
             await play
         }
         set state = :over
-        watching :key.dn [key=:ENTER] {
+        watching :key.dn [key=:Enter] {
             val s = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
                 ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.GRAY)

@@ -286,7 +286,7 @@ task Title () {
         }
         await false
     } with {
-        await :frame -> filter \{ button_pressed(fxbutton) || ray.key_pressed(:ENTER) }
+        await :frame -> filter \{ button_pressed(fxbutton) || ray.key_pressed(:Enter) }
     }
     set tl, ml = 12, 7
     ray.stop_music(music)
@@ -361,7 +361,7 @@ task Mission () {
         false
     } with {
         ;; ENTER or the button, once the button shows, skips the rest
-        await :frame -> filter \{ show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) }
+        await :frame -> filter \{ show_button && (ray.key_pressed(:Enter) || button_pressed(fxbutton)) }
         set length = m.max
         true
     }
@@ -378,8 +378,8 @@ task Mission () {
         }
     }
     ;; (the C checks the button again in the frame the writing ends)
-    if skipped || !(show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton))) {
-        await :frame -> filter \{ show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) }
+    if skipped || !(show_button && (ray.key_pressed(:Enter) || button_pressed(fxbutton))) {
+        await :frame -> filter \{ show_button && (ray.key_pressed(:Enter) || button_pressed(fxbutton)) }
     }
     set show_button = false
     ray.stop_music(music)
@@ -496,7 +496,7 @@ task Gameplay () {
                 break
             }
         }
-        if can_send && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) {
+        if can_send && (ray.key_pressed(:Enter) || button_pressed(fxbutton)) {
             set pub = :ending
         }
     }
@@ -544,7 +544,7 @@ task Ending () {
                 set scale, ready = 1, true
             }
         }
-        until ready && (ray.key_pressed(:ENTER) || button_pressed(fxbutton))
+        until ready && (ray.key_pressed(:Enter) || button_pressed(fxbutton))
     }
     set mission += 1
     if mission >= MISSIONS {

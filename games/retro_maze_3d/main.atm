@@ -200,17 +200,17 @@ var frames     = 0                      ;; the counter of the seconds of play
 
 ;; The menus: DOWN and UP move the option (0 to 2); ENTER gives it.
 func menu () {
-    if ray.key_pressed(:DOWN) {
+    if ray.key_pressed(:Arrow.Down) {
         set option += 1
         ray.play_sound(fx_move)
     } else {
-        if ray.key_pressed(:UP) {
+        if ray.key_pressed(:Arrow.Up) {
             set option -= 1
             ray.play_sound(fx_move)
         }
     }
     set option = math.max(0, math.min(2, option))
-    if ray.key_pressed(:ENTER) {
+    if ray.key_pressed(:Enter) {
         set frames = 0
         ray.play_sound(fx_select)
         option
@@ -314,14 +314,14 @@ task Gameplay () {
     par :any {
         loop on :frame {
             ray.update_music(music_gameplay)
-            if ray.key_pressed(:SPACE) {
+            if ray.key_pressed(:Space) {
                 set paused = !paused
                 set option = 0                  ;; relaxed: its own option
                 ray.play_sound(fx_pause)
             }
-            if ray.key_pressed(:M) { set minimap = !minimap }
+            if ray.key_pressed('m') { set minimap = !minimap }
             if !paused {
-                if ray.key_pressed(:V) { ray.play_sound(VOICES@(ray.random(0, 3))) }
+                if ray.key_pressed('v') { ray.play_sound(VOICES@(ray.random(0, 3))) }
                 val out = `:boolean rm_move()`
                 set moving = `:boolean rm_moving`
                 if out {
@@ -398,7 +398,7 @@ task Credits () {
         loop on :frame {
             ray.update_music(music_credits)
             set credits_y = math.max(credits_y - 0.6, -H + 36)
-            until ray.key_pressed(:ENTER)
+            until ray.key_pressed(:Enter)
         }
     } with {
         val G2, G3 = GREEN2, GREEN3
@@ -429,7 +429,7 @@ task Credits () {
 ;; The end, found or lost, until ENTER.
 task Ending () {
     par :any {
-        await :frame -> filter \{ ray.key_pressed(:ENTER) }
+        await :frame -> filter \{ ray.key_pressed(:Enter) }
     } with {
         loop on :draw {
             center(if result == 1 => "YOU ARE FOUND!" => "YOU ARE LOST...", 100, SIZE * 2, GREEN3)
@@ -452,7 +452,7 @@ var screen  = :logo
 ;; the texture of 640x480 (a context), then it goes to the window
 spawn {
     loop on :frame {
-        if ray.key_pressed(:G) {
+        if ray.key_pressed('g') {
             set gpi = !gpi
             `rm_gpi(a_truthy($gpi), RL_I($W), RL_I($H));`
         }

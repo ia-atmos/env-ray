@@ -78,7 +78,7 @@ task Counts () {
         } else {
             set over = true
         }
-        if ray.key_pressed(:ENTER) {
+        if ray.key_pressed(:Enter) {
             set E.seasons, E.clock, E.frames, over = S.seasons, E.final_rot, 0, true
         }
         until over
@@ -108,7 +108,7 @@ task Counts () {
         } else {
             set over = true
         }
-        if ray.key_pressed(:ENTER) {
+        if ray.key_pressed(:Enter) {
             set E.leaves, E.frames, over = S.currentLeaves, 0, true
         }
         until over
@@ -135,7 +135,7 @@ task Counts () {
         } else {
             set over = true
         }
-        if ray.key_pressed(:ENTER) {
+        if ray.key_pressed(:Enter) {
             set E.score, E.frames, over = S.score, 0, true
             loop i in 128 { set E.active@i = true }
         }
@@ -158,7 +158,7 @@ task Ending () {
         }
         loop {
             set E.frames += 1
-            if ray.key_pressed(:ENTER) { set E.replaying = true }
+            if ray.key_pressed(:Enter) { set E.replaying = true }
             if E.replaying {
                 set E.replay += 1
                 if E.replay >= 30 {

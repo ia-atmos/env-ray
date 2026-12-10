@@ -91,7 +91,7 @@ task Title () {
     }
     loop on :frame {
         set title_alpha = math.min(title_alpha + 0.005, 1)
-        until ray.key_pressed(:ENTER) || ray.mouse_pressed(0)
+        until ray.key_pressed(:Enter) || ray.mouse_pressed(0)
     }
     ray.play_sound(start)
     ray.stop_music(music)
@@ -178,14 +178,14 @@ task Gameplay () {
         loop on :frame {
             set frames += 1
             ifs {
-                ray.key_down(:RIGHT) => { set p.x += 5 }
-                ray.key_down(:LEFT)  => { set p.x -= 5 }
+                ray.key_down(:Arrow.Right) => { set p.x += 5 }
+                ray.key_down(:Arrow.Left)  => { set p.x -= 5 }
             }
             ifs {
-                ray.key_down(:UP)   => { set p.y -= 5 }
-                ray.key_down(:DOWN) => { set p.y += 5 }
+                ray.key_down(:Arrow.Up)   => { set p.y -= 5 }
+                ray.key_down(:Arrow.Down) => { set p.y += 5 }
             }
-            if ray.key_pressed(:S) {
+            if ray.key_pressed('s') {
                 set stopped = !stopped
             }
             if ray.check_collision_circles(p.x, p.y, 20, W//2, H//2, 50) {
@@ -277,10 +277,10 @@ task Gameplay () {
     var paused = false
     spawn {
         loop {
-            await :key.dn [key=:P]
+            await :key.dn [char='p']
             set paused = true
             mute play(true)
-            await :key.dn [key=:P]
+            await :key.dn [char='p']
             set paused = false
             mute play(false)
         }
@@ -341,7 +341,7 @@ task Gameplay () {
                     center(tritual, 100)
                     ray.text_ex(font, string.format("BEST LIGHTING TIME: %02.2f", ritual_time), 320, 340, 50, 0, ray.WHITE)
                     ray.text_ex(font, "PRESS ENTER to START the RITUAL", 160, 480, 60, 0, ray.WHITE)
-                    if ray.key_pressed(:ENTER) && !ritual {
+                    if ray.key_pressed(:Enter) && !ritual {
                         set ritual = 0
                     }
                 }
@@ -351,7 +351,7 @@ task Gameplay () {
                 center(ttimeover, 140)
                 ray.text_ex(font, string.format("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
                 ray.text_ex(font, "PRESS ENTER to GO HOME...", 260, 480, 60, 0, ray.WHITE)
-                if ray.key_pressed(:ENTER) {
+                if ray.key_pressed(:Enter) {
                     set pub = :title
                 }
             }

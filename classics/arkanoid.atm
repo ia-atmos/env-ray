@@ -28,9 +28,9 @@ var bricks_left = 0             ;; for the trace
 task Player () {
     par {
         loop on :frame {
-            if ray.key_down(:LEFT) { set player.x -= 5 }
+            if ray.key_down(:Arrow.Left) { set player.x -= 5 }
             if (player.x - 40) <= 0 { set player.x = 40 }
-            if ray.key_down(:RIGHT) { set player.x += 5 }
+            if ray.key_down(:Arrow.Right) { set player.x += 5 }
             if (player.x + 40) >= W { set player.x = W - 40 }
         }
     } with {
@@ -48,7 +48,7 @@ task Player () {
 task Ball () {
     par :any {
         loop {
-            watching :key.dn [key=:SPACE] {
+            watching :key.dn [key=:Space] {
                 loop on :frame {
                     set ball.x, ball.y = player.x, (player.y - 10) - R
                 }
