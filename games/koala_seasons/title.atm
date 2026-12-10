@@ -334,7 +334,7 @@ func draw_rect (atlas, r, x, y, w, h, c) {
 ;; draws a second copy, one screen to the right.
 ;; a tree of the parallax, `n` of `layer`: the atlas names it as text
 func tree (n, layer) {
-    co.ATLAS02@(to.tag(string.format("gameplay_back_tree%02d_layer%02d", n, layer), true))
+    co.ATLAS02@(to.tag(string.format("gameplay_back_tree%02d_layer%02d", n, layer), :name))
 }
 
 func parallax_front (offset, scroll, c1, c2, again) {
