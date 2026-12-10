@@ -45,7 +45,7 @@ Each has the option recommended by this session.
 | # | Report |
 |---|--------|
 | #12 | The summary and conclusions of the port (all 23 games, identical on 55 runs; 96 of 134 control variables become structure, 38 stay; CPU 1.02 times the C; 1.4 against 0.75 µs per enemy in the stress) |
-| #13 | The last full regression: 59 checks (the 55 runs, rlt, env, import, test), none failed, plain and ASAN (2026-12-03, lang a0bfd76, without ray.atm) |
+| #13 | The last full regression: 59 checks (the 55 runs, rlt, env, import, test), none failed, plain and ASAN (2026-12-10, lang 1a494c65, atmos#210) |
 | #14 | The logo of `games/screens.atm` showed "raylib" whole for 12 frames before its first letter; fixed (TextSubtext, as the C) |
 | #15 | `raylib.atm` (now `ray.atm`) grew: `rl.poly`, shaders, gestures, the touch position; `Screens` keeps its state in its `pub`. Lessmilk was told |
 | #16 | The original of transmission aborts (`free` of a static buffer of raylib 6.2) on a wrong word; no run can use one |
@@ -55,6 +55,8 @@ Each has the option recommended by this session.
 ## D. Older
 
 Closed as won't do: #1 (the remotes still name the old addresses, which redirect; the author, 2026-11-22).
+Done: atmos#210 (2026-12-10, lang main 1a494c65): `step = [pre, pos]` in `env.atm`, keys as tags (`:RIGHT`, `:Shift.Left`, atmos-envs#21), `a_tagz`/`a_bytesz`, games with explicit imports, pipes for counts and `until`, ranges with exclusive end, pool loops `loop x in pool`, `?? :dead`; suite 59/59 plain and ASAN, every run identical (keys print with their colon in `env.out`, `test.out`).
+
 Done: #53 and #57 (2026-12-02, main 4196212 on lang 3dde3f4: `env.atm` ends with the environment table `[mode, sleep, step, finalize]`, no own C `main`; `sleep` ends the drawing and returns the time raylib measured (`GetTime`), so the scripted runs keep their fixed step; `RL_INPUT` parsed once, sorted by frame; suite 59/59, plain and ASAN, every run identical).
 Done: #52 (the include plan, 2026-12-02, main 4b979cb on lang 0023ae5: env.atm + env.cfg for `atmos --env`, no dedicated compiler; `:prelude.h` for modules, `tst/import`; names declared once; `set :out` of a task in 4 games; the 22 includes are 28 imports of closed modules (classic.atm, screens.atm, the 6 files of koala_seasons); the test rule of env-sdl (`ray.test`, `tst/test`); suite 59/59, plain and ASAN; `ray.atm` stays as a shim until `include` goes).
 Done: #49 and #48 (lang d0fe0ac, 2026-11-26: a context is a value bound with `in <P> X, cmd`, and `context { :enter :leave ... }`; platformer binds its pool from outside, with no `emit :taken`; retro_maze_3d clears in `:enter`; runs identical).
