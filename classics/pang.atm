@@ -11,6 +11,7 @@
 ;; Its pause, game over, and victory differ from the other classics (the
 ;; texts are LIGHTGRAY, a victory freezes the game), so it does not use
 ;; classic.atm.
+import string
 
 val W, H    = 800, 450
 val DEG2RAD = 3.14159265358979323846 / 180
@@ -93,14 +94,14 @@ task Ball (b, r, points, color, gravity, top) {
 ;; :won when the 14 balls are gone.
 task Logic (game, bigs, mediums, smalls) {
     pin touches = func (pool, c) {
-        loop _,t in pool {
+        loop t in pool {
             until t.pub.on && ray.check_collision_circles(c.x, c.y, 12, t.pub.x, t.pub.y, t.pub.r)
         }
     }
     ;; the shot against the first ball of a pool that it touches; it splits
     ;; in two of the next pool, if any
     pin hits = func (pool, smaller, r, points, color, gravity, vy) {
-        loop _,t in pool {
+        loop t in pool {
             val b = t.pub
             if b.on && ((b.x - b.r) <= shot.lx) && ((b.x + b.r) >= shot.lx) && ((b.y + b.r) >= shot.y) {
                 set shot = nil
@@ -120,14 +121,14 @@ task Logic (game, bigs, mediums, smalls) {
     }
     loop on :frame {
         ;; the player
-        if ray.key_down('LEFT')  { set player.x -= 5 }
-        if ray.key_down('RIGHT') { set player.x += 5 }
+        if ray.key_down(:LEFT)  { set player.x -= 5 }
+        if ray.key_down(:RIGHT) { set player.x += 5 }
         ifs {
             (player.x + 10) > W => { set player.x = W - 10 }
             (player.x - 10) < 0 => { set player.x = 10 }
         }
         ;; the shot: fired with SPACE, if none is out; lives 120 frames
-        if ray.key_pressed('SPACE') && !shot {
+        if ray.key_pressed(:SPACE) && !shot {
             set shot = [x=player.x, y=player.y - SHIP_H, lx=player.x, ly=player.y, life=0]
         }
         if shot {
@@ -201,10 +202,10 @@ task Play () {
         await logic
     } with {
         loop {
-            await :key.dn [key='P']
+            await :key.dn [key=:P]
             mute logic(true)
             set phase = :pause
-            watching :key.dn [key='P'] {
+            watching :key.dn [key=:P] {
                 val s = "GAME PAUSED"
                 loop on :draw {
                     ray.text(s, (W//2) - (ray.measure(s,40)//2), (H//2) - 40, 40, ray.LIGHTGRAY)
@@ -216,7 +217,7 @@ task Play () {
     }
     if r == :won {
         set phase = :won
-        watching :key.dn [key='ENTER'] {
+        watching :key.dn [key=:ENTER] {
             val s1 = "YOU WIN!"
             val s2 = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
@@ -255,7 +256,7 @@ loop {
     val r = await Play()
     if r == :over {
         set phase = :over
-        watching :key.dn [key='ENTER'] {
+        watching :key.dn [key=:ENTER] {
             val s = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
                 ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.LIGHTGRAY)

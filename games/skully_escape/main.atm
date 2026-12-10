@@ -13,6 +13,7 @@
 ;; monster, the animation of a monster, the death, and the screens are tasks
 ;; and awaits. The player is the module of the C (`player.c`): the rooms
 ;; call its update in their play only.
+import math, string
 
 val scr = import "../screens.atm"
 
@@ -76,15 +77,15 @@ func player_step () {                   ;; the frames of a walk
 
 func player_update () {
     if !P.out {
-        if ray.key_down('LEFT') || ray.key_down('RIGHT') {
+        if ray.key_down(:LEFT) || ray.key_down(:RIGHT) {
             set P.dir, P.moving = -1, false
         }
-        if ray.key_down('RIGHT') || (P.dir == 0) {
+        if ray.key_down(:RIGHT) || (P.dir == 0) {
             set P.seq = WALK_RIGHT
             player_step()
             set P.x += 4
         } else {
-            if ray.key_down('LEFT') || (P.dir == 1) {
+            if ray.key_down(:LEFT) || (P.dir == 1) {
                 set P.seq = WALK_LEFT
                 player_step()
                 set P.x -= 4
@@ -279,7 +280,7 @@ var game = nil                          ;; the room shown, for the trace (a task
 ;; after the last).
 task Spooky (m) {
     loop {
-        await(8, :frame)
+        await :frame -> drop(7)
         set m.cf += 1
         if m.cf > 3 { set m.cf = 1 }
     }
@@ -329,7 +330,7 @@ task Room (name) {
                 loop _,d in ds {
                     set d.selected = mouse_in(d.bound) || recs(P.bounds, d.bound)
                     if d.selected && recs(P.bounds, d.bound) {
-                        if (ray.mouse_pressed(0) && mouse_in(d.bound)) || ray.key_pressed('SPACE') {
+                        if (ray.mouse_pressed(0) && mouse_in(d.bound)) || ray.key_pressed(:SPACE) {
                             if d.locked {
                                 set d.fy, d.locked = 0, false
                                 ray.play_sound(door)
@@ -357,7 +358,7 @@ task Room (name) {
             loop i,m in ms {
                 if recs(P.bounds, m.bounds) && !m.active {
                     set m.selected = true
-                    if ray.key_pressed('SPACE') || (ray.mouse_pressed(0) && mouse_in(m.bounds)) {
+                    if ray.key_pressed(:SPACE) || (ray.mouse_pressed(0) && mouse_in(m.bounds)) {
                         player_search()
                         set spec.searching, R.frames, R.check = true, 0, i + 1
                     }
@@ -413,7 +414,7 @@ task Room (name) {
                 } else {
                     set R.buffer, R.letters, over = "", 0, true
                 }
-                until over || ray.key_pressed('ENTER')
+                until over || ray.key_pressed(:ENTER)
             }
         } with {
             loop on :draw {
@@ -425,7 +426,7 @@ task Room (name) {
         par :any {
             loop on :frame {
                 set R.mc += 1
-                until ray.key_pressed('ENTER') || ray.mouse_pressed(0)
+                until ray.key_pressed(:ENTER) || ray.mouse_pressed(0)
             }
         } with {
             loop on :draw {
@@ -472,7 +473,7 @@ task Room (name) {
     ;; the key M of the attic; the scroll
     spawn {
         loop on :frame {
-            if spec.cheat && ray.key_pressed('M') {
+            if spec.cheat && ray.key_pressed(:M) {
                 set pub = spec.cheat
             }
             if spec.scroll && (P.x > 200) {
@@ -496,7 +497,7 @@ task LogoScreen () {
     pin gray = ray.texture("resources/textures/skully_logo.png")
     do {
         pin l = spawn scr.Logo(true, nil, nil)
-        await :frame until l.pub
+        await :frame -> filter \{ l.pub }
     }
     ;; the frames the C counted since the last letter of "raylib"
     var count, a = 200, 1
@@ -517,7 +518,7 @@ task LogoScreen () {
         set alpha = alpha + 0.02
         until alpha >= 1
     }
-    await(361 - count, :frame)        ;; until the count of the C is over 360
+    await :frame -> drop(360 - count)   ;; until the count of the C is over 360
     loop {
         await :frame
         set alpha = alpha - 0.02
@@ -530,14 +531,14 @@ task LogoScreen () {
 
 ;; "PRESS ... " blinks after 200 frames: 40 on, 40 off.
 task Blink (s) {
-    await(200, :frame)
+    await :frame -> drop(199)
     loop {
-        watching 40, :frame {
+        watching :frame -> drop(39) {
             loop on :draw {
                 ray.text(s, 380, 545, 40, ray.BLACK)
             }
         }
-        await(40, :frame)
+        await :frame -> drop(39)
     }
 }
 
@@ -554,7 +555,7 @@ task Title () {
     spawn Blink("PRESS ENTER to START")
     loop on :frame {
         set title_alpha = math.min(title_alpha + 0.005, 1)
-        until ray.key_pressed('ENTER') || ray.mouse_pressed(0)
+        until ray.key_pressed(:ENTER) || ray.mouse_pressed(0)
     }
     set pub = :attic
     await false
@@ -574,7 +575,7 @@ task Ending () {
     spawn Blink("PRESS ENTER or CLICK")
     loop on :frame {
         set ending_alpha = math.min(ending_alpha + 0.005, 1)
-        until ray.key_pressed('ENTER') || ray.mouse_pressed(0)
+        until ray.key_pressed(:ENTER) || ray.mouse_pressed(0)
     }
     set pub = :title
     await false
@@ -582,13 +583,13 @@ task Ending () {
 
 ;; the rooms as screens: a room, until it asks another screen (the C asks
 ;; it at once, and the room goes on being drawn)
-task Attic () { pin r = spawn Room(:attic) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Aisle01 () { pin r = spawn Room(:aisle01) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Aisle02 () { pin r = spawn Room(:aisle02) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Bathroom () { pin r = spawn Room(:bathroom) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Livingroom () { pin r = spawn Room(:livingroom) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Kitchen () { pin r = spawn Room(:kitchen) ; await :frame until r.pub ; set pub = r.pub ; await false }
-task Armory () { pin r = spawn Room(:armory) ; await :frame until r.pub ; set pub = r.pub ; await false }
+task Attic () { pin r = spawn Room(:attic) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Aisle01 () { pin r = spawn Room(:aisle01) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Aisle02 () { pin r = spawn Room(:aisle02) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Bathroom () { pin r = spawn Room(:bathroom) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Livingroom () { pin r = spawn Room(:livingroom) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Kitchen () { pin r = spawn Room(:kitchen) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
+task Armory () { pin r = spawn Room(:armory) ; await :frame -> filter \{ r.pub } ; set pub = r.pub ; await false }
 
 ;; ---------------------------------------------------------------------------
 
@@ -602,8 +603,8 @@ spawn {
 ;; four lives again
 spawn {
     loop {
-        await :frame until P.dead
-        await(80, :frame)
+        await :frame -> filter \{ P.dead }
+        await :frame -> drop(79)
         set P.dead, P.lifes = false, 4
         set death = true
     }

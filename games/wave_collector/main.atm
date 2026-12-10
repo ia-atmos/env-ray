@@ -5,6 +5,7 @@
 ;; Ported to Atmos: an altered version of `wave_collector/src/*.c` of
 ;; raysan5/raylib-games. The game is the same; the screens, the transition,
 ;; the pause, the logo, and the blinking texts are tasks and awaits.
+import math, string
 
 val scr = import "../screens.atm"
 
@@ -66,20 +67,20 @@ func credits (logo) {
 ;; A text that blinks, 40 frames on and 40 off, from frame `from` of the
 ;; screen on.
 task Blink (from, s, x, y) {
-    await(from, :frame)
+    await :frame -> drop(from - 1)
     loop {
-        watching 40, :frame {
+        watching :frame -> drop(39) {
             loop on :draw {
                 ray.text_ex(font, s, x, y, FS, 0, ray.SKYBLUE)
             }
         }
-        await(40, :frame)
+        await :frame -> drop(39)
     }
 }
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, \{ ray.play_music(music) })
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     set pub = l.pub
     await false
 }
@@ -134,7 +135,7 @@ task Ending () {
         }
     }
     spawn Blink(120, "mouse click to return", 300, 464)
-    await :frame until ray.mouse_pressed(0)
+    await :frame -> filter \{ ray.mouse_pressed(0) }
     set pub = :title
     await false
 }
@@ -205,8 +206,8 @@ task Gameplay () {
         loop on :frame {
             set g.y = ray.mouse_y()
             ifs {
-                ray.key_down('W') => { set g.y -= 15 }
-                ray.key_down('S') => { set g.y += 15 }
+                ray.key_down(:W) => { set g.y -= 15 }
+                ray.key_down(:S) => { set g.y += 15 }
             }
             ifs {
                 g.y < 160 => { set g.y = 160 }
@@ -236,7 +237,7 @@ task Gameplay () {
                     }
                 }
             }
-            if ray.key_down('SPACE') && (g.warp > 0) {
+            if ray.key_down(:SPACE) && (g.warp > 0) {
                 set g.warp = math.max(g.warp - 1, 0)
                 set g.speed = math.max(g.speed - 0.1, 3)
             } else {

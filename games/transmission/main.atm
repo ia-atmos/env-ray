@@ -9,6 +9,7 @@
 ;; newspaper are tasks and awaits. What builds data from the files and the
 ;; images (the missions, the atlas of words, the layout of the message, the
 ;; headline) is the C of the original, in the prelude below.
+import math, string, vector
 
 val scr = import "../screens.atm"
 
@@ -89,8 +90,8 @@ static AVal tm_mission (int cur, AVal font) {
         else i++;
     }
     AVal t = a_tab();
-    rl_set(t, "brief", a_strz(tmMission[cur].brief));
-    rl_set(t, "key", a_strz(tmMission[cur].key));
+    rl_set(t, "brief", a_bytesz(tmMission[cur].brief));
+    rl_set(t, "key", a_bytesz(tmMission[cur].key));
     rl_set(t, "max", a_int(max));
     rl_set(t, "h", a_num(MeasureTextEx(rl_font(font), tmMission[cur].brief, 30, 0).y));
     return t;
@@ -157,7 +158,7 @@ static AVal tm_gameplay (int cur, AVal fnt) {
     }
     AVal t = a_tab();
     rl_set(t, "atlas", rl_box(&texWordsAtlas, sizeof(texWordsAtlas), rl_tex_fin, RL_KIND_TEX));
-    rl_set(t, "msg", a_strz(msg));
+    rl_set(t, "msg", a_bytesz(msg));
     rl_set(t, "count", a_int(tmGameplay[cur].wordsCount));
     return t;
 }
@@ -186,7 +187,7 @@ static AVal tm_ending (int cur) {
     Texture2D texNewspaper = LoadTextureFromImage(imNewspaper);
     UnloadImage(imNewspaper);
     AVal t = a_tab();
-    rl_set(t, "headline", a_strz(tmHeadline));
+    rl_set(t, "headline", a_bytesz(tmHeadline));
     rl_set(t, "paper", rl_box(&texNewspaper, sizeof(texNewspaper), rl_tex_fin, RL_KIND_TEX));
     rl_set(t, "font", rl_box(&fontNews, sizeof(fontNews), rl_fnt_fin, RL_KIND_FNT));
     return t;
@@ -236,7 +237,7 @@ task LogoScreen () {
     pin cw = ray.texture("resources/textures/cw_logo.png")
     do {
         pin l = spawn scr.Logo(:title, nil)
-        await :frame until l.pub
+        await :frame -> filter \{ l.pub }
     }
     var alpha = 0
     spawn {
@@ -274,18 +275,18 @@ task Title () {
     }
     par :any {
         loop in 12 {
-            await(15, :frame)
+            await :frame -> drop(14)
             set tl += 1
             ray.play_sound(typing)
         }
         loop in 7 {
-            await(15, :frame)
+            await :frame -> drop(14)
             set ml += 1
             ray.play_sound(typing)
         }
         await false
     } with {
-        await :frame until button_pressed(fxbutton) || ray.key_pressed('ENTER')
+        await :frame -> filter \{ button_pressed(fxbutton) || ray.key_pressed(:ENTER) }
     }
     set tl, ml = 12, 7
     ray.stop_music(music)
@@ -360,7 +361,7 @@ task Mission () {
         false
     } with {
         ;; ENTER or the button, once the button shows, skips the rest
-        await :frame until show_button && (ray.key_pressed('ENTER') || button_pressed(fxbutton))
+        await :frame -> filter \{ show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) }
         set length = m.max
         true
     }
@@ -377,8 +378,8 @@ task Mission () {
         }
     }
     ;; (the C checks the button again in the frame the writing ends)
-    if skipped || !(show_button && (ray.key_pressed('ENTER') || button_pressed(fxbutton))) {
-        await :frame until show_button && (ray.key_pressed('ENTER') || button_pressed(fxbutton))
+    if skipped || !(show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton))) {
+        await :frame -> filter \{ show_button && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) }
     }
     set show_button = false
     ray.stop_music(music)
@@ -495,7 +496,7 @@ task Gameplay () {
                 break
             }
         }
-        if can_send && (ray.key_pressed('ENTER') || button_pressed(fxbutton)) {
+        if can_send && (ray.key_pressed(:ENTER) || button_pressed(fxbutton)) {
             set pub = :ending
         }
     }
@@ -523,7 +524,7 @@ task Ending () {
             loop i in n {
                 val id = `:number messageWords[RL_I($i)].id`
                 val sol = `:number tmEnding[RL_I($mission)].sols[RL_I($i)]`
-                ray.text(`:string codingWords[RL_I($id)]`, 10, 60 + (30*i), 20, if id == sol => ray.GREEN => ray.RED)
+                ray.text(`:bytes codingWords[RL_I($id)]`, 10, 60 + (30*i), 20, if id == sol => ray.GREEN => ray.RED)
             }
             if ready {
                 draw_button("continuar")
@@ -531,7 +532,7 @@ task Ending () {
         }
     }
     spawn {
-        await(10, :frame)
+        await :frame -> drop(9)
         ray.play_sound(fxnews)
     }
     ;; it spins and grows; once whole, the button, from that same frame
@@ -543,7 +544,7 @@ task Ending () {
                 set scale, ready = 1, true
             }
         }
-        until ready && (ray.key_pressed('ENTER') || button_pressed(fxbutton))
+        until ready && (ray.key_pressed(:ENTER) || button_pressed(fxbutton))
     }
     set mission += 1
     if mission >= MISSIONS {
@@ -566,11 +567,11 @@ spawn {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            pin ids = []
+            var ids = ""
             loop j in 8 {
-                vector.insert(ids, `:number messageWords[RL_I($j)].id`)
+                set ids = ids ++ string.format(" %d", `:number messageWords[$j:int].id`)
             }
-            print(string.format("%d %d %s", ray.frame(), mission, string.join(ids, " ")))
+            print(string.format("%d %d%s", ray.frame(), mission, ids))
         }
     }
 }

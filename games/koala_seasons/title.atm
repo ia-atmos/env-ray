@@ -4,6 +4,7 @@
 ;; The statics of the C are the table `T`. A particle system is a table
 ;; with its particles (a list), as the C has it; the systems go in the order
 ;; of the C, which draws from the random generator particle by particle.
+import math, string
 
 val co = import "common.atm"
 val S  = co.S
@@ -442,7 +443,7 @@ task Title () {
     }
     loop on :frame {
         title_update()
-        until ray.key_pressed('ENTER') && (T.frames >= 120)
+        until ray.key_pressed(:ENTER) && (T.frames >= 120)
     }
     set pub = :gameplay
     await false

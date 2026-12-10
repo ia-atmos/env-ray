@@ -7,6 +7,7 @@
 ;; the logo, the blinking question mark, and the buttons that can be used
 ;; once are tasks and awaits. The buttons are immediate, as in the C: they
 ;; act while they are drawn, in :draw.
+import math, string
 
 val scr = import "../screens.atm"
 
@@ -88,7 +89,7 @@ func button (x, y, w, h, text, forced) {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     ray.play_music(music)
     set pub = l.pub
     await false
@@ -107,7 +108,7 @@ task Title () {
     spawn {
         ;; every 6 frames, one part of the player changes
         loop {
-            await(6, :frame)
+            await :frame -> drop(5)
             match ray.random(0, 4) {
                 0 => {
                     set player.head = ray.random(0, (ray.texture_width(thead)//HEAD) - 1)
@@ -127,7 +128,7 @@ task Title () {
         loop on :frame {
             set y = math.min(y + 3, 40)
             set title_frames += 1
-            if ray.key_pressed('ENTER') {
+            if ray.key_pressed(:ENTER) {
                 set pub = :gameplay
             }
         }
@@ -165,11 +166,11 @@ task Gameplay () {
     set dating_base = dating ++ []
     spawn {
         loop on :frame {
-            if ray.key_pressed('SPACE') {
+            if ray.key_pressed(:SPACE) {
                 set player = generate()
                 set player_base = player ++ []
             }
-            if ray.key_pressed('ENTER') {
+            if ray.key_pressed(:ENTER) {
                 set pub = :ending
             }
         }
@@ -208,7 +209,7 @@ task Ending () {
     pin tmatch = ray.texture("resources/match.png")
     customize(dating)
     spawn {
-        await :key.dn [key='ENTER']
+        await :key.dn [key=:ENTER]
         set pub = :title
         ray.play_sound(coin)
     }
@@ -221,16 +222,16 @@ task Ending () {
     }
     ;; the question mark blinks, 15 frames off and 15 on, for 200 frames
     par :any {
-        await(201, :frame)
+        await :frame -> drop(200)
     } with {
-        await(15, :frame)
+        await :frame -> drop(14)
         loop {
-            watching 15, :frame {
+            watching :frame -> drop(14) {
                 loop on :draw {
                     ray.draw_texture(tqmark, (W//2) - (ray.texture_width(tqmark)//2), 180, ray.WHITE)
                 }
             }
-            await(15, :frame)
+            await :frame -> drop(14)
         }
     }
     ;; the likes of the date, before and after the re-touch

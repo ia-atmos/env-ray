@@ -7,6 +7,7 @@
 ;; of raysan5/raylib-games. The game is the same; `gameOver`, `pause`, and
 ;; the `active` flags of the missiles, the interceptors and the explosions
 ;; became tasks. Relaxed (doc/fidelity.md): the slots of the C are gone.
+import math, string, vector
 
 val classic = import "classic.atm"
 
@@ -27,7 +28,7 @@ func toward (ox, oy, tx, ty, speed) {
 ;; drawn by `Play`.
 task Explosion (x, y) {
     set pub = [x=x, y=y, mult=0]
-    loop f in (1, 210) {
+    loop f in (1, 211) {
         await :grow
         set pub.mult = if f <= 90 => (f/90) => (1 - ((f - 90)/210))
     }
@@ -73,7 +74,7 @@ task Missile (g, booms) {
             val b = loop _,c in g.buildings {
                 if c.on && ray.check_collision_point_rec(x, y, c.x - 30, c.y - 30, 60, 60) { break c }
             }
-            val e = loop _,c in booms {
+            val e = loop c in booms {
                 if ray.check_collision_point_circle(x, y, c.pub.x, c.pub.y, 40*c.pub.mult) { break c }
             }
             if l { set l.on, hit = false, true }
@@ -137,7 +138,7 @@ task Play () {
     }
     spawn {
         loop on :draw {
-            loop _,e in booms {
+            loop e in booms {
                 ray.circle(e.pub.x, e.pub.y, 40*e.pub.mult, EXPLOSION_COLOR)
             }
             loop _,l in g.launchers {

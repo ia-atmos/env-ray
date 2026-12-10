@@ -8,6 +8,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `win`, `isJumping`, and the `visible` flags of the coins of the
 ;; C became tasks and awaits.
+import math, string
 
 val TILE    = 16
 val MW, MH  = 20, 12            ;; the map, in tiles
@@ -66,12 +67,12 @@ task Physics (game) {
     val W2, H1 = 4, 16          ;; half the width, the height
     loop on :frame {
         val delta = ray.frame_time()
-        val right = ray.key_down('D') || ray.key_down('RIGHT')
-        val left  = ray.key_down('A') || ray.key_down('LEFT')
-        if ray.key_pressed('SPACE') {
+        val right = ray.key_down(:D) || ray.key_down(:RIGHT)
+        val left  = ray.key_down(:A) || ray.key_down(:LEFT)
+        if ray.key_pressed(:SPACE) {
             set jump = true
         } else {
-            if ray.key_released('SPACE') { set jump = false }
+            if ray.key_released(:SPACE) { set jump = false }
         }
         ;; on the ground: below the center, or below one of the sides
         val x, y = math.floor(player.x), math.floor(player.y) + 1
@@ -139,9 +140,9 @@ task Physics (game) {
 ;; cuts its speed).
 task Jumper () {
     loop {
-        await :gravity until it.grounded && jump
+        await :gravity -> filter \{ it.grounded && jump }
         set player.vy = IMPULSE
-        val e = await :gravity until it.grounded || !jump
+        val e = await :gravity -> filter \{ it.grounded || !jump }
         if e.grounded {
             set jump = false
         } else {
@@ -154,7 +155,7 @@ task Jumper () {
 
 ;; A coin: taken when the player touches it.
 task Coin (x, y) {
-    watching :frame until ray.check_collision_recs(player.x - 4, (player.y - 16) + 1, 8, 16, x, y, 4, 4) {
+    watching :frame -> filter \{ ray.check_collision_recs(player.x - 4, (player.y - 16) + 1, 8, 16, x, y, 4, 4) } {
         loop on :draw {
             ray.rectangle(x, y, 4, 4, ray.GOLD)
         }
@@ -202,7 +203,7 @@ task Play () {
             ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.GRAY)
         }
     }
-    await :key.dn [key='ENTER']
+    await :key.dn [key=:ENTER]
     await :frame         ;; the player still moves in the frame of ENTER
 }
 

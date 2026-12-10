@@ -2,6 +2,7 @@
 ;; window, the font, the atlases and their rectangles, the sounds and the
 ;; music, the helpers, and the C globals in the table `S`. The first import
 ;; opens the window.
+import math
 
 val atlas = import "atlas.atm"
 

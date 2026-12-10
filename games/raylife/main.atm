@@ -8,6 +8,7 @@
 ;; over 250000 cells.
 ;;
 ;;      raylife [max generations]       (500 by default)
+import math, string, to
 
 ```:prelude.c
 #define LIFE_ROWS 500
@@ -73,7 +74,7 @@ val W, H    = 1000, 900
 val SPACING = 50
 val MAX     = do {
     pin args = [...]
-    val n = tonumber(args@0)
+    val n = to.number(args@0)
     if n && (n >= 1) => n => 500
 }
 
@@ -125,15 +126,15 @@ spawn {
             }
             set camera.zoom = math.max(0.125, math.min(camera.zoom * k, 64))
         }
-        if ray.key_pressed('R') {
+        if ray.key_pressed(:R) {
             set gens, alive, interval = 0, 0, 0.2
             `life_clear();`
             emit @:global :to.draw
         }
-        if ray.key_pressed('UP') {
+        if ray.key_pressed(:UP) {
             set interval = math.min(interval + 0.1, MAX)
         }
-        if ray.key_pressed('DOWN') {
+        if ray.key_pressed(:DOWN) {
             set interval = math.max(interval - 0.1, 0)
         }
     }
@@ -154,7 +155,7 @@ task Draw () {
             if alive == 0 {
                 set gens = 0
             }
-            if ray.key_pressed('SPACE') && (alive > 0) && (gens < MAX) {
+            if ray.key_pressed(:SPACE) && (alive > 0) && (gens < MAX) {
                 emit @:global :to.play
             }
         }
@@ -164,7 +165,7 @@ task Draw () {
                 val x, y = ray.screen_to_world2d(ray.mouse_x(), ray.mouse_y(), camera.ox, camera.oy, camera.tx, camera.ty, 0, camera.zoom)
                 set alive += `:number life_toggle((int)(RL_F($x)/50), (int)(RL_F($y)/50))`
             }
-            if ray.key_pressed('SPACE') {
+            if ray.key_pressed(:SPACE) {
                 generation()
             }
         }
@@ -179,7 +180,7 @@ task Play () {
                 set gens = 0
                 emit @:global :to.draw
             }
-            if ray.key_pressed('SPACE') && (alive > 0) && (gens < MAX) {
+            if ray.key_pressed(:SPACE) && (alive > 0) && (gens < MAX) {
                 emit @:global :to.draw
             }
         }

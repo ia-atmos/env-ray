@@ -7,6 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: the counter of frames, `gameOver`, `pause`, `allowMove`, and
 ;; `fruit.active` of the C became awaits and tasks.
+import string, vector
 
 val classic = import "classic.atm"
 
@@ -54,37 +55,39 @@ task Logic (g) {
             val tail = vector.remove(snake)
             val h = snake@0
             val wall = (h.x > (W-OX)) || (h.y > (H-OY)) || (h.x < 0) || (h.y < 0)
-            val self = loop i in (1, #snake - 1) {
+            val self = loop i in (1, #snake) {
                 until same(h, snake@i)
             }
             until wall || self
             emit :moved [tail=tail]
-            await(5, :frame)
+            await :frame -> drop(4)
         }
     } with {
         ;; the fruit: when eaten, the last segment comes back, and the next
         ;; fruit is placed
         loop {
             set g.fruit = place(snake)
-            val e = await :moved until same(snake@0, g.fruit)
+            val e = await :moved -> filter \{ same(snake@0, g.fruit) }
             vector.insert(snake, e.tail)
         }
     } with {
         ;; the turns: at most one per step, never back
         loop {
             await :moved
-            val e = await :key.dn until (match it.key {
-                'RIGHT' => g.speed.x == 0
-                'LEFT'  => g.speed.x == 0
-                'UP'    => g.speed.y == 0
-                'DOWN'  => g.speed.y == 0
-                else    => false
-            })
+            val e = await :key.dn -> filter \{
+                match it.key {
+                    :RIGHT => g.speed.x == 0
+                    :LEFT  => g.speed.x == 0
+                    :UP    => g.speed.y == 0
+                    :DOWN  => g.speed.y == 0
+                    else   => false
+                }
+            }
             set g.speed = match e.key {
-                'RIGHT' => [x= SQUARE, y=0]
-                'LEFT'  => [x=-SQUARE, y=0]
-                'UP'    => [x=0, y=-SQUARE]
-                'DOWN'  => [x=0, y= SQUARE]
+                :RIGHT => [x= SQUARE, y=0]
+                :LEFT  => [x=-SQUARE, y=0]
+                :UP    => [x=0, y=-SQUARE]
+                :DOWN  => [x=0, y= SQUARE]
             }
         }
     }
@@ -96,10 +99,10 @@ task Play () {
     pin g = [snake=[[x=OX/2, y=OY/2]], fruit=nil, speed=[x=SQUARE, y=0]]
     spawn {
         loop on :draw {
-            loop i in (0, W//SQUARE) {
+            loop i in (0, (W//SQUARE) + 1) {
                 ray.line_v((SQUARE*i)+(OX/2), OY/2, (SQUARE*i)+(OX/2), H-(OY/2), ray.LIGHTGRAY)
             }
-            loop i in (0, H//SQUARE) {
+            loop i in (0, (H//SQUARE) + 1) {
                 ray.line_v(OX/2, (SQUARE*i)+(OY/2), W-(OX/2), (SQUARE*i)+(OY/2), ray.LIGHTGRAY)
             }
             loop i,s in g.snake {

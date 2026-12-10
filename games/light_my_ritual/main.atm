@@ -7,6 +7,7 @@
 ;; blinking texts, the pause, the end of the ritual (by light or by time),
 ;; and the fade of the ritual are tasks and awaits. The lights and the
 ;; enemies keep the loops of the C, which couple them in each frame.
+import math, string, vector
 
 val scr = import "../screens.atm"
 
@@ -60,7 +61,7 @@ var energy = 0
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     set pub = l.pub
     await false
 }
@@ -78,19 +79,19 @@ task Title () {
         }
     }
     spawn {
-        await(200, :frame)
+        await :frame -> drop(199)
         loop {
-            watching 40, :frame {
+            watching :frame -> drop(39) {
                 loop on :draw {
                     ray.text_ex(font, "PRESS ENTER to START LIGHTING", 230, 450, FS, -2, ray.WHITE)
                 }
             }
-            await(40, :frame)
+            await :frame -> drop(39)
         }
     }
     loop on :frame {
         set title_alpha = math.min(title_alpha + 0.005, 1)
-        until ray.key_pressed('ENTER') || ray.mouse_pressed(0)
+        until ray.key_pressed(:ENTER) || ray.mouse_pressed(0)
     }
     ray.play_sound(start)
     ray.stop_music(music)
@@ -177,14 +178,14 @@ task Gameplay () {
         loop on :frame {
             set frames += 1
             ifs {
-                ray.key_down('RIGHT') => { set p.x += 5 }
-                ray.key_down('LEFT')  => { set p.x -= 5 }
+                ray.key_down(:RIGHT) => { set p.x += 5 }
+                ray.key_down(:LEFT)  => { set p.x -= 5 }
             }
             ifs {
-                ray.key_down('UP')   => { set p.y -= 5 }
-                ray.key_down('DOWN') => { set p.y += 5 }
+                ray.key_down(:UP)   => { set p.y -= 5 }
+                ray.key_down(:DOWN) => { set p.y += 5 }
             }
-            if ray.key_pressed('S') {
+            if ray.key_pressed(:S) {
                 set stopped = !stopped
             }
             if ray.check_collision_circles(p.x, p.y, 20, W//2, H//2, 50) {
@@ -276,10 +277,10 @@ task Gameplay () {
     var paused = false
     spawn {
         loop {
-            await :key.dn [key='P']
+            await :key.dn [key=:P]
             set paused = true
             mute play(true)
-            await :key.dn [key='P']
+            await :key.dn [key=:P]
             set paused = false
             mute play(false)
         }
@@ -300,7 +301,7 @@ task Gameplay () {
                 1 => { center(c2off, cy(c2off)) ; center(c1on, cy(c1on)) }
                 0 => { center(c1off, cy(c1off)) }
             }
-            loop k in (0, math.min(level, 2)) {
+            loop k in (0, math.min(level, 2) + 1) {
                 val ls = lights@(math.min(level, 2) - k)
                 loop _,lt in ls {
                     ray.draw_texture_rec(tlight, lt.rx, 0, 64, 64, lt.x - 32, lt.y - 32, ray.WHITE)
@@ -340,7 +341,7 @@ task Gameplay () {
                     center(tritual, 100)
                     ray.text_ex(font, string.format("BEST LIGHTING TIME: %02.2f", ritual_time), 320, 340, 50, 0, ray.WHITE)
                     ray.text_ex(font, "PRESS ENTER to START the RITUAL", 160, 480, 60, 0, ray.WHITE)
-                    if ray.key_pressed('ENTER') && !ritual {
+                    if ray.key_pressed(:ENTER) && !ritual {
                         set ritual = 0
                     }
                 }
@@ -350,7 +351,7 @@ task Gameplay () {
                 center(ttimeover, 140)
                 ray.text_ex(font, string.format("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
                 ray.text_ex(font, "PRESS ENTER to GO HOME...", 260, 480, 60, 0, ray.WHITE)
-                if ray.key_pressed('ENTER') {
+                if ray.key_pressed(:ENTER) {
                     set pub = :title
                 }
             }

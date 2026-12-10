@@ -9,6 +9,7 @@
 ;; transition is the one of the C, which inits the next screen when it is
 ;; asked, under the old one, which goes on being drawn (the ending loses
 ;; its kills under the fade, as the gameplay resets them).
+import string
 
 val scr = import "../screens.atm"
 val co = import "common.atm"          ;; opens the window, loads the resources
@@ -25,7 +26,7 @@ val W, H = co.W, co.H
 var current, trans, alpha, to = 0, false, 0, -1
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, nil)
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     set pub = true
     await false
 }
@@ -82,7 +83,7 @@ pin screens = spawn {
             set alpha, trans, to = 0, false, -1
             mute s(false)
         }
-        await :frame until s.pub
+        await :frame -> filter \{ s.pub }
         if current == 0 {
             set current = 1                 ;; ChangeToScreen(TITLE): at once
         } else {

@@ -7,6 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `wave`, `smooth`, `victory`, `shootRate`,
 ;; and the `active` flags of the C became tasks, awaits, and a mute.
+import string, vector
 
 val classic = import "classic.atm"
 
@@ -27,7 +28,7 @@ func respawn (e) {
 ;; game when it touches the player (who moved, and is not yet back inside
 ;; the screen), moves left, and comes back from the right.
 task Enemy (g, game, i, e) {
-    await :frame until #g.enemies > i
+    await :frame -> filter \{ #g.enemies > i }
     par {
         loop {
             if overlap(g.player, 20, 20, e, 10, 10) {
@@ -54,7 +55,7 @@ task Shot (g, game) {
     par {
         loop {
             set pub = nil
-            await :frame until g.fire
+            await :frame -> filter \{ g.fire }
             set pub = g.fire
             set g.fire = nil
             loop {
@@ -121,7 +122,7 @@ task Play () {
         loop _,w in [[10,"FIRST WAVE"], [20,"SECOND WAVE"], [50,"THIRD WAVE"]] {
             val n = w@0
             set title, alpha, kills = w@1, 0, 0
-            loop i in (#g.enemies, n-1) {
+            loop i in (#g.enemies, n) {
                 vector.insert(g.enemies, g.all@i)
             }
             par :any {
@@ -134,7 +135,7 @@ task Play () {
                     set alpha = alpha - 0.02
                 }
             } with {
-                await :frame until kills >= n
+                await :frame -> filter \{ kills >= n }
                 if n == 50 {
                     emit :victory
                     await false
@@ -144,10 +145,10 @@ task Play () {
     }
     spawn {
         loop on :frame {
-            if ray.key_down('RIGHT') { set g.player.x += 5 }
-            if ray.key_down('LEFT')  { set g.player.x -= 5 }
-            if ray.key_down('UP')    { set g.player.y -= 5 }
-            if ray.key_down('DOWN')  { set g.player.y += 5 }
+            if ray.key_down(:RIGHT) { set g.player.x += 5 }
+            if ray.key_down(:LEFT)  { set g.player.x -= 5 }
+            if ray.key_down(:UP)    { set g.player.y -= 5 }
+            if ray.key_down(:DOWN)  { set g.player.y += 5 }
         }
     }
     pin ens = tasks()
@@ -170,7 +171,7 @@ task Play () {
             watching :rearm {
                 loop {
                     loop in 4 {
-                        await :frame until ray.key_down('SPACE')
+                        await :frame -> filter \{ ray.key_down(:SPACE) }
                     }
                     set g.fire = [x=g.player.x, y=g.player.y + 5]
                 }

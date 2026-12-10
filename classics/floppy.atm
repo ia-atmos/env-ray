@@ -7,6 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `superfx`, and `tubes[].active` of the C
 ;; became tasks, awaits, and a mute.
+import math, string
 
 val classic = import "classic.atm"
 
@@ -61,7 +62,7 @@ task Play () {
     spawn {
         par {
             loop on :frame {
-                if ray.key_down('SPACE') {
+                if ray.key_down(:SPACE) {
                     set floppy.y -= 3
                 } else {
                     set floppy.y += 1

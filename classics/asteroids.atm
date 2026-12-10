@@ -7,6 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `victory`, the `active` flags, and
 ;; `lifeSpawn` of the C became tasks, awaits, and a mute.
+import math, string
 
 val classic = import "classic.atm"
 
@@ -34,12 +35,12 @@ func collider () {
 task Ship () {
     par {
         loop on :frame {
-            if ray.key_down('LEFT')  { set ship.rot -= 5 }
-            if ray.key_down('RIGHT') { set ship.rot += 5 }
+            if ray.key_down(:LEFT)  { set ship.rot -= 5 }
+            if ray.key_down(:RIGHT) { set ship.rot += 5 }
             val a  = ship.rot * DEG2RAD
             val sx = math.sin(a) * SPEED
             val sy = math.cos(a) * SPEED
-            if ray.key_down('UP') {
+            if ray.key_down(:UP) {
                 if ship.acc < 1 { set ship.acc = ship.acc + 0.04 }
             } else {
                 ifs {
@@ -47,7 +48,7 @@ task Ship () {
                     ship.acc < 0 => { set ship.acc = 0 }
                 }
             }
-            if ray.key_down('DOWN') {
+            if ray.key_down(:DOWN) {
                 ifs {
                     ship.acc > 0 => { set ship.acc = ship.acc - 0.04 }
                     ship.acc < 0 => { set ship.acc = 0 }
@@ -64,7 +65,7 @@ task Ship () {
                 ship.y < -SHIP_H => { set ship.y = HY }
             }
             collider()
-            if ray.key_pressed('SPACE') {
+            if ray.key_pressed(:SPACE) {
                 set fire = [x=ship.x + (math.sin(a)*SHIP_H), y=ship.y - (math.cos(a)*SHIP_H),
                             sx=(1.5*math.sin(a))*SPEED, sy=(1.5*math.cos(a))*SPEED, rot=ship.rot]
             }
@@ -122,11 +123,11 @@ task Meteor (game, m, r, color) {
 task Shot () {
     loop {
         set pub = nil
-        await :frame until fire
+        await :frame -> filter \{ fire }
         set pub = fire
         set fire = nil
         watching :hit {
-            loop n in (1, 60) {
+            loop n in (1, 61) {
                 set pub.x = pub.x + pub.sx
                 set pub.y = pub.y - pub.sy
                 until (pub.x > (W + 2)) || (pub.x < -2) || (pub.y > (H + 2)) || (pub.y < -2) || (n == 60)
@@ -210,11 +211,11 @@ task Play () {
     }
     spawn {
         loop on :frame {
-            loop _,s in shots {
+            loop s in shots {
                 val p = s.pub
                 if p {
                     var hit = false
-                    loop _,m in bigs {
+                    loop m in bigs {
                         if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 40) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
@@ -222,7 +223,7 @@ task Play () {
                             break
                         }
                     }
-                    loop _,m in mediums {
+                    loop m in mediums {
                         if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 20) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
@@ -230,7 +231,7 @@ task Play () {
                             break
                         }
                     }
-                    loop _,m in smalls {
+                    loop m in smalls {
                         if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 10) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
@@ -246,7 +247,7 @@ task Play () {
     }
     spawn {
         loop on :draw {
-            loop _,s in shots {
+            loop s in shots {
                 if s.pub {
                     ray.circle_v(s.pub.x, s.pub.y, 2, ray.BLACK)
                 }

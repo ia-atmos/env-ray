@@ -7,6 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `ball.active`, and `brick[][].active` of
 ;; the C became tasks, awaits, and a mute.
+import math, string
 
 val classic = import "classic.atm"
 
@@ -27,9 +28,9 @@ var bricks_left = 0             ;; for the trace
 task Player () {
     par {
         loop on :frame {
-            if ray.key_down('LEFT') { set player.x -= 5 }
+            if ray.key_down(:LEFT) { set player.x -= 5 }
             if (player.x - 40) <= 0 { set player.x = 40 }
-            if ray.key_down('RIGHT') { set player.x += 5 }
+            if ray.key_down(:RIGHT) { set player.x += 5 }
             if (player.x + 40) >= W { set player.x = W - 40 }
         }
     } with {
@@ -47,7 +48,7 @@ task Player () {
 task Ball () {
     par :any {
         loop {
-            watching :key.dn [key='SPACE'] {
+            watching :key.dn [key=:SPACE] {
                 loop on :frame {
                     set ball.x, ball.y = player.x, (player.y - 10) - R
                 }

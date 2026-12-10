@@ -11,6 +11,7 @@
 ;; that jump to a level. What a level keeps is as in the C: its statics
 ;; live in a table, which its `init` resets in part, and which a second
 ;; visit finds as the first one left it (a level done stays done).
+import math, string
 
 val scr = import "../screens.atm"
 
@@ -510,7 +511,7 @@ task Level (n) {
         await false
     } with {
         if L.done {
-            await(v.again, :frame)
+            await :frame -> drop(v.again - 1)
         } else {
             loop on :frame {
                 set L.frames += 1
@@ -519,9 +520,9 @@ task Level (n) {
             }
             ray.play_sound(win)
             set L.secs = L.frames // 60
-            await(v.first, :frame)
+            await :frame -> drop(v.first - 1)
         }
-        await :frame until pressed()
+        await :frame -> filter \{ pressed() }
         set pub = true
         await false
     } with {
@@ -585,7 +586,7 @@ spawn {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, \{ ray.play_sound(win) })
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     set pub = true
     await false
 }
@@ -594,7 +595,7 @@ task LogoScreen () {
 func bit (x) { if x => 1 => 0 }
 func bs (t, n) {
     var s = ""
-    loop i in n { set s = s ++ tostring(bit(t@i)) }
+    loop i in n { set s = s ++ string.format("%d", bit(t@i)) }
     s
 }
 pin TRACES = [
@@ -606,13 +607,13 @@ pin TRACES = [
     \{ string.format(" %.0f %.0f %d %d %d %d", L03.piece.x, L03.piece.y, bit(L03.show), bit(L03.selected), bit(L03.done), L03.secs) },
     \{ string.format(" %.0f %.0f %d %d", L04.inner, L04.outer, bit(L04.done), L04.secs) },
     \{ var s = " "
-       loop _,c in L05.color { set s = s ++ tostring(bit(c == ray.GRAY)) }
+       loop _,c in L05.color { set s = s ++ string.format("%d", bit(c == ray.GRAY)) }
        s ++ string.format(" %d %d", bit(L05.done), L05.secs) },
     \{ val r = L06.recs
        string.format(" %.0f %.0f %.0f %.0f %s %d %d %d %d %d %d %d", (r@0).x, (r@1).x, (r@2).x, (r@3).x, bs(L06.stopped, 4),
                      L06.speed@0, L06.speed@1, L06.speed@2, L06.speed@3, L06.over, bit(L06.done), L06.secs) },
     \{ var c = ""
-       loop _,x in L07.color { set c = c ++ tostring(bit(x == ray.LIGHTGRAY)) }
+       loop _,x in L07.color { set c = c ++ string.format("%d", bit(x == ray.LIGHTGRAY)) }
        string.format(" %s %s %d %d", bs(L07.active, 3), c, bit(L07.done), L07.secs) },
     \{ string.format(" %.0f %d %s %d %d", L08.box.x, L08.speed, bs(L08.active, 3), bit(L08.done), L08.secs) },
     \{ var c = ""
@@ -649,7 +650,7 @@ loop {
         set alpha, trans, to = 0, false, -1
         mute s(false)
     }
-    await :frame until s.pub || trans
+    await :frame -> filter \{ s.pub || trans }
     if s.pub {
         if current == 0 {
             request(1)

@@ -8,6 +8,7 @@
 ;; sequences: `gameOver`, `pause`, `ballOnAir`, `ball.active`, and the
 ;; `active` flags of the explosions of the C became tasks, awaits, and a
 ;; mute.
+import math, string, vector
 
 val classic = import "classic.atm"
 

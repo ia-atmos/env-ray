@@ -6,6 +6,7 @@
 ;; raysan5/raylib-games. The game is the same; the screens, the transition,
 ;; the logo, the title, the objective, the timer, and the cat are tasks and
 ;; awaits. The tiles of dirt keep the loops of the C.
+import math, string, vector, io, iter, to
 
 val scr = import "../screens.atm"
 
@@ -39,7 +40,7 @@ func scroll (x) {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame until l.pub
+    await :frame -> filter \{ l.pub }
     set pub = l.pub
     await false
 }
@@ -81,17 +82,17 @@ task Title () {
             set vs.scale = math.max(vs.scale - 0.1, 1)
             set vs.alpha = math.min(vs.alpha + 0.01, 1)
         }
-        await(30, :frame)
+        await :frame -> drop(29)
         loop {
-            watching 30, :frame {
+            watching :frame -> drop(29) {
                 loop on :draw {
                     ray.text_ex(font2, "PRESS ENTER to START", 340, 550, FS2, 2, ray.WHITE)
                 }
             }
-            await(30, :frame)
+            await :frame -> drop(29)
         }
     }
-    await :frame until ray.key_pressed('ENTER') || ray.gesture_detected(ray.GESTURE_TAP)
+    await :frame -> filter \{ ray.key_pressed(:ENTER) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
     set pub = :gameplay
     await false
@@ -117,17 +118,17 @@ task Ending () {
         }
     }
     spawn {
-        await(30, :frame)
+        await :frame -> drop(29)
         loop {
-            watching 30, :frame {
+            watching :frame -> drop(29) {
                 loop on :draw {
                     ray.text_ex(font2, "PRESS ENTER to TITLE", 340, 550, FS2, 2, ray.WHITE)
                 }
             }
-            await(30, :frame)
+            await :frame -> drop(29)
         }
     }
-    await :frame until ray.key_pressed('ENTER') || ray.gesture_detected(ray.GESTURE_TAP)
+    await :frame -> filter \{ ray.key_pressed(:ENTER) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
     set pub = :title
     await false
@@ -159,9 +160,9 @@ pin COLMAP = [
 func furniture_file (path) {
     val out = []
     loop l in io.lines(path) {
-        if string.sub(l, 0, 0) == "f" {
-            pin p = string.split(l)
-            vector.insert(out, [tonumber(p@1), tonumber(p@2), tonumber(p@3), tonumber(p@4), tonumber(p@5)])
+        if (#l > 0) && (l@0 == 'f') {
+            pin p = (l, " ") -> iter.slices -> filter \{ #it > 0 } -> iter.vector -> run
+            vector.insert(out, [to.number(p@1), to.number(p@2), to.number(p@3), to.number(p@4), to.number(p@5)])
         }
     }
     out
@@ -280,14 +281,14 @@ task Gameplay () {
     }
 
     ;; the objective, until ENTER
-    await :frame until ray.key_pressed('ENTER')
+    await :frame -> filter \{ ray.key_pressed(:ENTER) }
     ray.play_sound(coin)
     set objective = false
 
     ;; the timer: a second every 60 frames, first in each frame
     spawn {
         loop in 180 {
-            await(60, :frame)
+            await :frame -> drop(59)
             set g.time -= 1
         }
         ray.play_sound(coin)
@@ -305,12 +306,12 @@ task Gameplay () {
         set g.my = math.floor((my - OY) / TILE)
         val px, py = g.rx, g.ry
         ifs {
-            ray.key_down('D') => { set g.rx += 4 }
-            ray.key_down('A') => { set g.rx -= 4 }
+            ray.key_down(:D) => { set g.rx += 4 }
+            ray.key_down(:A) => { set g.rx -= 4 }
         }
         ifs {
-            ray.key_down('W') => { set g.ry -= 4 }
-            ray.key_down('S') => { set g.ry += 4 }
+            ray.key_down(:W) => { set g.ry -= 4 }
+            ray.key_down(:S) => { set g.ry += 4 }
         }
         val rw, rh = ray.texture_width(troomba), ray.texture_height(troomba)
         val rtx, rty = math.floor(math.floor(g.rx - OX) / TILE), math.floor(math.floor(g.ry - OY) / TILE)
@@ -359,7 +360,7 @@ task Gameplay () {
         if ray.mouse_pressed(1) {
             ray.play_sound(if ray.random(0, 1) == 0 => fxcat1 => fxcat2)
         }
-        if ray.key_pressed('SPACE') {
+        if ray.key_pressed(:SPACE) {
             val r = ray.random(0, 2)
             ray.play_sound(ifs {
                 r == 0 => fxrobot1
@@ -374,8 +375,8 @@ task Gameplay () {
                 val ctx = math.floor(((g.cx - (ray.texture_width(tcat)//2)) - OX) / TILE) + 1
                 val cty = math.floor((((g.cy - (ray.texture_height(tcat)//2)) - 10) - OY) / TILE) + 1
                 if COLMAP@((g.my*TX) + g.mx) == 3 {
-                    loop y in (cty - 2, cty + 2) {
-                        loop x in (ctx - 2, ctx + 2) {
+                    loop y in (cty - 2, cty + 3) {
+                        loop x in (ctx - 2, ctx + 3) {
                             if (y >= 0) && (y < TY) && (x >= 0) && (x < TX) {
                                 val t = tiles@((y*TX) + x)
                                 val cc = COLMAP@((y*TX) + x)

@@ -13,6 +13,7 @@
 ;; which fades in one frame (as the C does: `(int)transAlpha <= 0` holds as
 ;; soon as the alpha leaves 1). A new screen updates from the second frame
 ;; after it starts, as in the C.
+import math
 
 ;; The logo of raylib: a blinking corner, two bars, two bars, the letters,
 ;; "powered by", and a fade; then the screen `after`. `bars` is called when
@@ -22,16 +23,16 @@ task Logo (after, bars, written) {
     var top, left, bottom, right = 16, 16, 16, 16
     ;; the corner blinks: off in the frames 1..9, on in 10..19, and so on
     par :any {
-        await(80, :frame)
+        await :frame -> drop(79)
     } with {
-        await(10, :frame)
+        await :frame -> drop(9)
         loop {
-            watching 10, :frame {
+            watching :frame -> drop(9) {
                 loop on :draw {
                     ray.rectangle(x, y, 16, 16, ray.BLACK)
                 }
             }
-            await(10, :frame)
+            await :frame -> drop(9)
         }
     }
     if bars { bars() }
@@ -65,17 +66,17 @@ task Logo (after, bars, written) {
     var letters, alpha, powered = 0, 1, false
     par :any {
         loop in 10 {
-            await(12, :frame)
+            await :frame -> drop(11)
             set letters += 1
         }
         par :any {
-            await(20, :frame)
+            await :frame -> drop(19)
             if written { written() }
             await :frame
             set powered = true
             await false
         } with {
-            await(201, :frame)
+            await :frame -> drop(200)
             loop {
                 set alpha = alpha - 0.02
                 if alpha <= 0 {
@@ -147,7 +148,7 @@ task Screens (screens, first, fade) {
             set pub.trans, pub.alpha = false, 0
             mute s(false)
         }
-        await :frame until s.pub
+        await :frame -> filter \{ s.pub }
         if s.pub ?? :table {
             ;; [to=, now=true]: the next screen at once, with no fade, as the
             ;; ChangeToScreen of the C; it updates from the next frame

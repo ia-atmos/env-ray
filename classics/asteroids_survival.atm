@@ -6,6 +6,7 @@
 ;; Ported to Atmos: an altered version of `classics/src/asteroids_survival.c`
 ;; of raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver` and `pause` of the C became tasks and a mute.
+import math, string
 
 val classic = import "classic.atm"
 
@@ -32,12 +33,12 @@ func collider () {
 task Ship () {
     par {
         loop on :frame {
-            if ray.key_down('LEFT')  { set ship.rot -= 5 }
-            if ray.key_down('RIGHT') { set ship.rot += 5 }
+            if ray.key_down(:LEFT)  { set ship.rot -= 5 }
+            if ray.key_down(:RIGHT) { set ship.rot += 5 }
             val a  = ship.rot * DEG2RAD
             val sx = math.sin(a) * SPEED
             val sy = math.cos(a) * SPEED
-            if ray.key_down('UP') {
+            if ray.key_down(:UP) {
                 if ship.acc < 1 { set ship.acc = ship.acc + 0.04 }
             } else {
                 ifs {
@@ -45,7 +46,7 @@ task Ship () {
                     ship.acc < 0 => { set ship.acc = 0 }
                 }
             }
-            if ray.key_down('DOWN') {
+            if ray.key_down(:DOWN) {
                 ifs {
                     ship.acc > 0 => { set ship.acc = ship.acc - 0.04 }
                     ship.acc < 0 => { set ship.acc = 0 }
