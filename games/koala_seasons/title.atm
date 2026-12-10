@@ -4,7 +4,7 @@
 ;; The statics of the C are the table `T`. A particle system is a table
 ;; with its particles (a list), as the C has it; the systems go in the order
 ;; of the C, which draws from the random generator particle by particle.
-import math, string
+import math, string, to
 
 val co = import "common.atm"
 val S  = co.S
@@ -332,13 +332,18 @@ func draw_rect (atlas, r, x, y, w, h, c) {
 ;; The parallax of the title and of the gameplay: three layers of trees
 ;; and ground; `scroll` is that of the gameplay (0 in the title), and `again`
 ;; draws a second copy, one screen to the right.
+;; a tree of the parallax, `n` of `layer`: the atlas names it as text
+func tree (n, layer) {
+    co.ATLAS02@(to.tag(string.format("gameplay_back_tree%02d_layer%02d", n, layer), true))
+}
+
 func parallax_front (offset, scroll, c1, c2, again) {
     val g = co.ATLAS02.gameplay_back_ground01
     pin YS = [60, 60, 55, 60, 60, 55, 60, 60]
     loop k in (if again => 2 => 1) {
         val dx = co.int(scroll) + (k * co.W)
         loop i in 8 {
-            val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer01", i + 1))
+            val t = tree(i + 1, 1)
             val size = if (i == 2) && (k == 0) => co.ATLAS02.gameplay_back_tree02_layer01 => t
             draw_rect(co.atlas2, t, dx + offset + (140 * i), YS@i, size.w * 2, size.h * 2, c2)
         }
@@ -350,15 +355,15 @@ func parallax_middle (scroll, c1, c2, again) {
     val g = co.ATLAS02.gameplay_back_ground02
     val dx = co.int(scroll)
     loop i in 8 {
-        val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 1))
+        val t = tree(i + 1, 2)
         draw_rect(co.atlas2, t, dx + (140 * i), 67, t.w * 2, t.h * 2, c2)
     }
     draw_rect(co.atlas2, g, dx, 509, g.w * 2, g.h * 2, c1)
     ray.draw_texture_pro(co.atlas2, g.x, g.y + g.h, g.w, -g.h, dx, 19, g.w * 2, g.h * 2, 0, 0, 0, c1)
     if again {
         loop i in 7 {
-            val tree = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer02", i + 2))
-            draw_rect(co.atlas2, tree, dx + co.W + (140 * (i + 1)), 67, tree.w * 2, tree.h * 2, c2)
+            val u = tree(i + 2, 2)
+            draw_rect(co.atlas2, u, dx + co.W + (140 * (i + 1)), 67, u.w * 2, u.h * 2, c2)
         }
         val t = co.ATLAS02.gameplay_back_tree01_layer02
         draw_rect(co.atlas2, t, dx + co.W, 67, t.w * 2, t.h * 2, c2)
@@ -371,7 +376,7 @@ func parallax_back (offset, scroll, c1, c2, again) {
     loop k in (if again => 2 => 1) {
         val dx = co.int(scroll) + (k * co.W)
         loop i in 8 {
-            val t = co.ATLAS02@(string.format("gameplay_back_tree%02d_layer03", i + 1))
+            val t = tree(i + 1, 3)
             draw_rect(co.atlas2, t, dx + offset + (140 * i), 67, t.w * 2, t.h * 2, c2)
         }
         draw_rect(co.atlas2, g, dx, 469, g.w * 2, g.h * 2, c1)

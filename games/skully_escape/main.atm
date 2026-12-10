@@ -640,7 +640,7 @@ spawn {
             if sc.name == :ending {
                 set s = s ++ string.format(" %.4f", ending_alpha)
             }
-            if game && !(game ?? :xtask.dead) {
+            if game && !(game ?? :dead) {
                 val R = game.pub.R
                 set s = s ++ string.format(" %d %d %d %d %d %d %d", R.phase, R.mc, R.letters, R.frames,
                     bit(game.pub.spec.searching), R.check, bit(R.hover))
