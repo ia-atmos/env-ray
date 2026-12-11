@@ -171,7 +171,7 @@ task Play () {
     spawn Jumper()
     ;; the world, in the 2D mode of the camera: the tiles, the coins, the player
     val world = ray.ctx.mode2d(0, 0, 0, 0, 0, SCALE)
-    in <:draw> world, spawn {
+    context <:draw> world, spawn {
         loop on :draw {
             ray.clear(ray.RAYWHITE)
             loop i,t in tiles {
@@ -181,11 +181,11 @@ task Play () {
             }
         }
     }
-    pin coins = in <:draw> world, tasks()
+    pin coins = context <:draw> world, tasks()
     loop _,c in [[1,7],[3,5],[4,5],[5,5],[8,3],[9,3],[10,3],[13,4],[14,4],[15,4]] {
         spawn @coins Coin(((c@0)*16) + 6, ((c@1)*16) + 6)
     }
-    in <:draw> world, spawn {
+    context <:draw> world, spawn {
         loop on :draw {
             ray.rectangle(player.x - 4, (player.y - 16) + 1, 8, 16, ray.RED)
         }
