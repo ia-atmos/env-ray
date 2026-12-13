@@ -7,7 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: the counter of frames, `gameOver`, `pause`, `allowMove`, and
 ;; `fruit.active` of the C became awaits and tasks.
-import string, vector
+import string, vector, to
 
 val classic = import "classic.atm"
 
@@ -116,7 +116,7 @@ task Play () {
         if ray.frame() > 0 {
             loop on :draw {
                 val h = g.snake@0
-                print(string.format("%d %s %d %.1f %.1f %.1f %.1f",
+                print(to.stringf("%d %s %d %.1f %.1f %.1f %.1f",
                     ray.frame(), classic.phase(), #g.snake, h.x, h.y, g.fruit.x, g.fruit.y))
             }
         }
@@ -130,7 +130,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if classic.phase() == :over {
-                print(string.format("%d %s", ray.frame(), classic.phase()))
+                print(to.stringf("%d %s", ray.frame(), classic.phase()))
             }
         }
     }

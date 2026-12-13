@@ -9,7 +9,7 @@
 ;; newspaper are tasks and awaits. What builds data from the files and the
 ;; images (the missions, the atlas of words, the layout of the message, the
 ;; headline) is the C of the original, in the prelude below.
-import math, string, vector
+import math, string, vector, to
 
 val scr = import "../screens.atm"
 
@@ -319,7 +319,7 @@ task Mission () {
             ray.draw_texture(back, 0, 0, ray.WHITE)
             ray.draw_texture_pro(backline, 0, 0, W, ray.texture_height(backline), 0, 0, W, ray.texture_height(backline), 0, 0, 0, ray.fade(ray.WHITE, fade))
             if number {
-                ray.text_ex(font_mission, string.format("Filtración #%02d ", mission + 1), 150, 185, 40, 0, ray.RAYWHITE)
+                ray.text_ex(font_mission, to.stringf("Filtración #%02d ", mission + 1), 150, 185, 40, 0, ray.RAYWHITE)
             }
             ray.text_ex(font_mission, ray.text_subtext(m.brief, 0, length), 150, 245, 30, 0, ray.LIGHTGRAY)
             if keyword && blink {
@@ -427,7 +427,7 @@ task Gameplay () {
                 if mw_hover(i) {
                     ray.rectangle_v(x, y, w, h, ray.fade(ray.RED, 0.30))
                 }
-                ray.text(string.format("%d", mw_id(i)), i*25, 0, 30, ray.RED)
+                ray.text(to.stringf("%d", mw_id(i)), i*25, 0, 30, ray.RED)
             }
             loop i,wd in words {
                 ray.draw_texture_rec(atlas, 0, i*35, 140, 35, wd.rec.x, wd.rec.y,
@@ -569,9 +569,9 @@ spawn {
         loop on :draw {
             var ids = ""
             loop j in 8 {
-                set ids = ids ++ string.format(" %d", `:number messageWords[$j:int].id`)
+                set ids = ids ++ to.stringf(" %d", `:number messageWords[$j:int].id`)
             }
-            print(string.format("%d %d%s", ray.frame(), mission, ids))
+            print(to.stringf("%d %d%s", ray.frame(), mission, ids))
         }
     }
 }

@@ -114,7 +114,7 @@ task Ending () {
             } else {
                 ray.text_ex(font, "YOU WIN!!!", 380, 200, FS*2, 2, ray.WHITE)
             }
-            ray.text_ex(font, string.format("FINAL SCORE: %d", score), 400, 360, FS2, 2, ray.WHITE)
+            ray.text_ex(font, to.stringf("FINAL SCORE: %d", score), 400, 360, FS2, 2, ray.WHITE)
         }
     }
     spawn {
@@ -191,9 +191,9 @@ task Gameplay () {
     loop _,f in furset {
         set f@1, f@2, f@3, f@4 = (f@1)*TILE, (f@2)*TILE, (f@3)*TILE, (f@4)*TILE
     }
-    print(string.format("Furniture SET elements read: %d", #furset))
+    print(to.stringf("Furniture SET elements read: %d", #furset))
     pin furmap = furniture_file("resources/furmap.txt")
-    print(string.format("Furniture MAP elements read: %d", #furmap))
+    print(to.stringf("Furniture MAP elements read: %d", #furmap))
     pin tiles = []
     loop y in TY {
         loop x in TX {
@@ -258,18 +258,18 @@ task Gameplay () {
                 ray.draw_texture_rec(tfur, f@1, f@2, f@3, f@4, x, y, ray.fade(ray.WHITE, if near => 0.5 => 1))
             }
             ray.text_ex(font2, "SCORE:", 80, 10, FS2, 2, ray.WHITE)
-            ray.text_ex(font, string.format("%d", score), 260, 10, FS, 2, ray.WHITE)
+            ray.text_ex(font, to.stringf("%d", score), 260, 10, FS, 2, ray.WHITE)
             ray.text_ex(font2, "CLEAN:", 500, 10, FS2, 2, ray.WHITE)
-            ray.text_ex(font, string.format("%.2f%%", percent()), 690, 10, FS, 2, ray.WHITE)
+            ray.text_ex(font, to.stringf("%.2f%%", percent()), 690, 10, FS, 2, ray.WHITE)
             ray.text_ex(font2, "TIME:", 950, 10, FS2, 2, ray.WHITE)
-            ray.text_ex(font, string.format("%d:%02ds", g.time//60, g.time%60), 1100, 10, FS, 2, ray.WHITE)
+            ray.text_ex(font, to.stringf("%d:%02ds", g.time//60, g.time%60), 1100, 10, FS, 2, ray.WHITE)
             if (g.my >= 0) && (g.my < TY) && (g.mx >= 0) && (g.mx < TX) {
                 val t = tiles@((g.my*TX) + g.mx)
                 ray.rectangle_lines_ex(t.x, t.y, TILE, TILE, 2, ray.RED)
             }
             loop _,p in popups {
                 if p.on {
-                    ray.text(string.format("+%d", p.value), p.x, p.y, 20, ray.fade(ray.RED, p.alpha))
+                    ray.text(to.stringf("+%d", p.value), p.x, p.y, 20, ray.fade(ray.RED, p.alpha))
                 }
             }
             if objective {
@@ -417,9 +417,9 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(string.format("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.pub.time, game.pub.rx, game.pub.ry, game.pub.cx, game.pub.cy))
+                print(to.stringf("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.pub.time, game.pub.rx, game.pub.ry, game.pub.cx, game.pub.cy))
             } else {
-                print(string.format("%d %d %d", ray.frame(), score, result))
+                print(to.stringf("%d %d %d", ray.frame(), score, result))
             }
         }
     }

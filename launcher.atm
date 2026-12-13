@@ -6,7 +6,7 @@
 ;;
 ;; A port runs as a program of its own, from the directory of its assets,
 ;; as the original does; the launcher waits for it to end.
-import math, string
+import math, string, to
 
 ```:prelude.c
 #include <stdlib.h>
@@ -57,7 +57,7 @@ spawn {
             if i == sel {
                 ray.rectangle(10, y - 2, W - 20, 24, ray.SKYBLUE)
             }
-            ray.text(string.format("%2d  %s", i + 1, g@0), 20, y, 20, if i == sel => ray.DARKBLUE => ray.BLACK)
+            ray.text(to.stringf("%2d  %s", i + 1, g@0), 20, y, 20, if i == sel => ray.DARKBLUE => ray.BLACK)
             ray.text(g@1, W - 110, y, 20, ray.GRAY)
         }
         ray.text("UP/DOWN or mouse: choose    ENTER or click: play    ESC: quit", 20, H - 30, 10, ray.GRAY)

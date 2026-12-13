@@ -8,7 +8,7 @@
 ;; `beginPlay`, `lineToDelete`, `detection`, and the counters of frames of
 ;; the C became tasks, awaits, and a mute. The functions over the grid are
 ;; the ones of the C.
-import string
+import string, to
 
 val classic = import "classic.atm"
 
@@ -313,7 +313,7 @@ task Play () {
                 set y += SQ
             }
             ray.text("INCOMING:", x, y - 100, 10, ray.GRAY)
-            ray.text(string.format("LINES:      %04d", lines), x, y + 20, 10, ray.GRAY)
+            ray.text(to.stringf("LINES:      %04d", lines), x, y + 20, 10, ray.GRAY)
         }
     }
 
@@ -362,7 +362,7 @@ spawn {
                 if v == FULL { set nf += 1 }
                 if v == MOVING { set nm += 1 }
             }
-            print(string.format("%d %s %d %d %d %d %d", ray.frame(), classic.phase(), px, py, lines, nf, nm))
+            print(to.stringf("%d %s %d %d %d %d %d", ray.frame(), classic.phase(), px, py, lines, nf, nm))
         }
     }
 }

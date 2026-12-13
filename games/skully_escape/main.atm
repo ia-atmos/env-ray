@@ -13,7 +13,7 @@
 ;; monster, the animation of a monster, the death, and the screens are tasks
 ;; and awaits. The player is the module of the C (`player.c`): the rooms
 ;; call its update in their play only.
-import math, string
+import math, string, to
 
 val scr = import "../screens.atm"
 
@@ -632,26 +632,26 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             val sc = screens.pub
-            var s = string.format("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER@(sc.name), bit(sc.trans), sc.alpha,
+            var s = to.stringf("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER@(sc.name), bit(sc.trans), sc.alpha,
                 P.x, P.seq, P.cf, P.fx, bit(P.key), P.lifes, bit(P.dead))
             if sc.name == :title {
-                set s = s ++ string.format(" %.4f", title_alpha)
+                set s = s ++ to.stringf(" %.4f", title_alpha)
             }
             if sc.name == :ending {
-                set s = s ++ string.format(" %.4f", ending_alpha)
+                set s = s ++ to.stringf(" %.4f", ending_alpha)
             }
             if game && !(game ?? :dead) {
                 val R = game.pub.R
-                set s = s ++ string.format(" %d %d %d %d %d %d %d", R.phase, R.mc, R.letters, R.frames,
+                set s = s ++ to.stringf(" %d %d %d %d %d %d %d", R.phase, R.mc, R.letters, R.frames,
                     bit(game.pub.spec.searching), R.check, bit(R.hover))
                 loop _,d in game.pub.ds {
-                    set s = s ++ string.format(" D%d%d", bit(d.locked), bit(d.selected))
+                    set s = s ++ to.stringf(" D%d%d", bit(d.locked), bit(d.selected))
                 }
                 loop _,m in game.pub.ms {
-                    set s = s ++ string.format(" M%d%d%d", bit(m.active), bit(m.selected), m.cf)
+                    set s = s ++ to.stringf(" M%d%d%d", bit(m.active), bit(m.selected), m.cf)
                 }
                 if game.pub.spec.scroll {
-                    set s = s ++ string.format(" %d", R.scroll)
+                    set s = s ++ to.stringf(" %d", R.scroll)
                 }
             }
             print(s)

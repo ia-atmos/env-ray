@@ -9,7 +9,7 @@
 ;; the C, which spawns an enemy every 41 frames and blinks the texts, is a
 ;; pair of awaits. The enemies keep the slots of the C: an enemy takes the
 ;; first free slot, and its rail is never that of the slot before it.
-import math, string
+import math, string, to
 
 val W, H = 1280, 720
 val N    = 10                           ;; MAX_ENEMIES
@@ -208,8 +208,8 @@ task Gameplay () {
             ray.rectangle(20, 20, 400, 40, ray.fade(ray.GRAY, 0.4))
             ray.rectangle(20, 20, game.food, 40, ray.ORANGE)
             ray.rectangle_lines(20, 20, 400, 40, ray.BLACK)
-            ray.text_ex(font, string.format("SCORE: %04d", game.score), W - 300, 20, SIZE, -2, ray.ORANGE)
-            ray.text_ex(font, string.format("DISTANCE: %04d", int(game.distance)), 550, 20, SIZE, -2, ray.ORANGE)
+            ray.text_ex(font, to.stringf("SCORE: %04d", game.score), W - 300, 20, SIZE, -2, ray.ORANGE)
+            ray.text_ex(font, to.stringf("DISTANCE: %04d", int(game.distance)), 550, 20, SIZE, -2, ray.ORANGE)
             if gameraMode {
                 ray.text("GAMERA MODE", 60, 22, 40, ray.GRAY)
                 ray.draw_texture(gframe, 0, 0, ray.fade(ray.WHITE, 0.5))
@@ -226,10 +226,10 @@ task Ending () {
         loop on :draw {
             ray.rectangle(0, 0, W, H, ray.fade(ray.BLACK, 0.4))
             ray.text_ex(font, "GAME OVER", 300, 160, SIZE * 3, -2, ray.MAROON)
-            ray.text_ex(font, string.format("SCORE: %04d", game.score), 680, 350, SIZE, -2, ray.GOLD)
-            ray.text_ex(font, string.format("DISTANCE: %04d", int(game.distance)), 290, 350, SIZE, -2, ray.GOLD)
-            ray.text_ex(font, string.format("HISCORE: %04d", hiscore), 665, 400, SIZE, -2, ray.ORANGE)
-            ray.text_ex(font, string.format("HIDISTANCE: %04d", int(hidistance)), 270, 400, SIZE, -2, ray.ORANGE)
+            ray.text_ex(font, to.stringf("SCORE: %04d", game.score), 680, 350, SIZE, -2, ray.GOLD)
+            ray.text_ex(font, to.stringf("DISTANCE: %04d", int(game.distance)), 290, 350, SIZE, -2, ray.GOLD)
+            ray.text_ex(font, to.stringf("HISCORE: %04d", hiscore), 665, 400, SIZE, -2, ray.ORANGE)
+            ray.text_ex(font, to.stringf("HIDISTANCE: %04d", int(hidistance)), 270, 400, SIZE, -2, ray.ORANGE)
         }
     } with {
         await Blink("PRESS ENTER to REPLAY", (W//2) - 250, 520, -2, ray.LIGHTGRAY)
@@ -263,15 +263,15 @@ var screen = 0                          ;; for the trace
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            var s = string.format("%d %d %d %d %.1f %d %d %.4f %d %d %d", ray.frame(), screen, game.rail, game.score,
+            var s = to.stringf("%d %d %d %d %.1f %d %d %.4f %d %d %d", ray.frame(), screen, game.rail, game.score,
                 game.distance, game.food, if gameraMode => 1 => 0, game.speed, front, back, blue)
             loop i in N {
                 val e = game.enemies@i
                 if e && e.active {
-                    set s = s ++ string.format(" %d:%d:%d:%.4f", i, e.type, e.rail, e.x)
+                    set s = s ++ to.stringf(" %d:%d:%d:%.4f", i, e.type, e.rail, e.x)
                 }
             }
-            print(s ++ string.format(" | %d %.1f", hiscore, hidistance))
+            print(s ++ to.stringf(" | %d %.1f", hiscore, hidistance))
         }
     }
 }

@@ -7,7 +7,7 @@
 ;; blinking texts, the pause, the end of the ritual (by light or by time),
 ;; and the fade of the ritual are tasks and awaits. The lights and the
 ;; enemies keep the loops of the C, which couple them in each frame.
-import math, string, vector
+import math, string, vector, to
 
 val scr = import "../screens.atm"
 
@@ -312,7 +312,7 @@ task Gameplay () {
                     }
                 }
                 loop _,lt in ls {
-                    ray.text(string.format("%02d", lt.energy), lt.x - 10, lt.y + 14, 20, if lt.on => ray.GRAY => ray.YELLOW)
+                    ray.text(to.stringf("%02d", lt.energy), lt.x - 10, lt.y + 14, 20, if lt.on => ray.GRAY => ray.YELLOW)
                 }
             }
             ray.draw_texture(book, (W//2) - (ray.texture_width(book)//2), H//2, ray.WHITE)
@@ -324,11 +324,11 @@ task Gameplay () {
                         ray.draw_texture_rec(tenemy, 0, 0, 64, 64, e.x - 32, e.y - 32, ray.WHITE)
                     }
                 }
-                ray.text_ex(font, string.format("%02.2f", 99 - ritual_time), 560, 20, FS, 0, ray.WHITE)
+                ray.text_ex(font, to.stringf("%02.2f", 99 - ritual_time), 560, 20, FS, 0, ray.WHITE)
                 ray.rectangle(20, 30, 400, 20, ray.GRAY)
                 ray.rectangle(20, 30, (400*energy) / 40, 20, ray.GOLD)
                 ray.rectangle_lines(20, 30, 400, 20, ray.LIGHTGRAY)
-                ray.text(string.format("%03.0f", energy), 430, 30, 20, ray.WHITE)
+                ray.text(to.stringf("%03.0f", energy), 430, 30, 20, ray.WHITE)
                 ray.rectangle(W - 40, 30, 20, 660, ray.GRAY)
                 ray.rectangle(W - 40, (30 + 660) - ((660*lit)//total), 20, (660*lit)//total, ray.YELLOW)
                 ray.rectangle_lines(W - 40, 30, 20, 660, ray.LIGHTGRAY)
@@ -339,7 +339,7 @@ task Gameplay () {
                 if over != :time {
                     ray.rectangle(0, 0, W, H, ray.fade(ray.BLACK, 0.4))
                     center(tritual, 100)
-                    ray.text_ex(font, string.format("BEST LIGHTING TIME: %02.2f", ritual_time), 320, 340, 50, 0, ray.WHITE)
+                    ray.text_ex(font, to.stringf("BEST LIGHTING TIME: %02.2f", ritual_time), 320, 340, 50, 0, ray.WHITE)
                     ray.text_ex(font, "PRESS ENTER to START the RITUAL", 160, 480, 60, 0, ray.WHITE)
                     if ray.key_pressed(:Enter) && !ritual {
                         set ritual = 0
@@ -349,7 +349,7 @@ task Gameplay () {
             if over == :time {
                 ray.rectangle(0, 0, W, H, ray.fade(ray.BLACK, 0.4))
                 center(ttimeover, 140)
-                ray.text_ex(font, string.format("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
+                ray.text_ex(font, to.stringf("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
                 ray.text_ex(font, "PRESS ENTER to GO HOME...", 260, 480, 60, 0, ray.WHITE)
                 if ray.key_pressed(:Enter) {
                     set pub = :title
@@ -398,9 +398,9 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(string.format("%d %d %d %.6f %d", ray.frame(), game.pub.p.x, game.pub.p.y, energy, game.pub.level))
+                print(to.stringf("%d %d %d %.6f %d", ray.frame(), game.pub.p.x, game.pub.p.y, energy, game.pub.level))
             } else {
-                print(string.format("%d", ray.frame()))
+                print(to.stringf("%d", ray.frame()))
             }
         }
     }

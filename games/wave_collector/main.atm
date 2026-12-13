@@ -5,7 +5,7 @@
 ;; Ported to Atmos: an altered version of `wave_collector/src/*.c` of
 ;; raysan5/raylib-games. The game is the same; the screens, the transition,
 ;; the pause, the logo, and the blinking texts are tasks and awaits.
-import math, string
+import math, string, to
 
 val scr = import "../screens.atm"
 
@@ -279,8 +279,8 @@ task Gameplay () {
     ;; the looks after the pause text
     spawn {
         loop on :draw {
-            ray.text_ex(font, string.format("%05d / %05d", g.collected, total), 810, 170, FS, -2, ray.SKYBLUE)
-            ray.text_ex(font, string.format("Combo: %02d [max: %02d]", g.combo, g.max), 200, 170, FS//2, -2, ray.SKYBLUE)
+            ray.text_ex(font, to.stringf("%05d / %05d", g.collected, total), 810, 170, FS, -2, ray.SKYBLUE)
+            ray.text_ex(font, to.stringf("Combo: %02d [max: %02d]", g.combo, g.max), 200, 170, FS//2, -2, ray.SKYBLUE)
             ray.rectangle(99, 622, 395, 32, ray.fade(ray.RAYWHITE, 0.8))
             val c = ifs {
                 g.synchro <= 0.3 => ray.fade(ray.RED, 0.8)
@@ -290,12 +290,12 @@ task Gameplay () {
             }
             ray.rectangle(99, 622, g.synchro*395, 32, c)
             ray.rectangle_lines(99, 622, 395, 32, ray.MAROON)
-            ray.text_ex(font, string.format("%02d%%", math.floor(g.synchro*100)), 99 + 390, 600, FS, -2,
+            ray.text_ex(font, to.stringf("%02d%%", math.floor(g.synchro*100)), 99 + 390, 600, FS, -2,
                 if g.synchro == 1 => ray.GREEN => ray.SKYBLUE)
             ray.rectangle(754, 622, 395, 32, ray.fade(ray.RAYWHITE, 0.8))
             ray.rectangle(754, 622, g.warp, 32, ray.fade(ray.SKYBLUE, 0.8))
             ray.rectangle_lines(754, 622, 395, 32, ray.DARKGRAY)
-            ray.text_ex(font, string.format("%02d%%", math.floor((g.warp/395)*100)), 754 + 390, 600, FS, -2, ray.SKYBLUE)
+            ray.text_ex(font, to.stringf("%02d%%", math.floor((g.warp/395)*100)), 754 + 390, 600, FS, -2, ray.SKYBLUE)
             ;; the map of the wave, in a texture
             ray.begin_texture_mode(target)
             ray.clear(ray.BLANK)
@@ -330,10 +330,10 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(string.format("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.pub.y, game.pub.collected,
+                print(to.stringf("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.pub.y, game.pub.collected,
                     game.pub.combo, game.pub.current, game.pub.synchro, game.pub.speed, game.pub.warp))
             } else {
-                print(string.format("%d %d", ray.frame(), ending))
+                print(to.stringf("%d %d", ray.frame(), ending))
             }
         }
     }

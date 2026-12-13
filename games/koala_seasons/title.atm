@@ -334,7 +334,7 @@ func draw_rect (atlas, r, x, y, w, h, c) {
 ;; draws a second copy, one screen to the right.
 ;; a tree of the parallax, `n` of `layer`: the atlas names it as text
 func tree (n, layer) {
-    co.ATLAS02@(to.tag(string.format("gameplay_back_tree%02d_layer%02d", n, layer), :name))
+    co.ATLAS02@(to.tag(to.stringf("gameplay_back_tree%02d_layer%02d", n, layer), :name))
 }
 
 func parallax_front (offset, scroll, c1, c2, again) {
@@ -464,7 +464,7 @@ func trace_system (s, n) {
             set sx, sy, sr, sa = sx + p.x, sy + p.y, sr + p.rot, sa + p.alpha
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
+    to.stringf(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sy, sr, sa)
 }
 func trace_rays (s) {
     var c, sx, sa, ss, sd = 0, 0, 0, 0, 0
@@ -474,10 +474,10 @@ func trace_rays (s) {
             set sx, sa, ss, sd = sx + r.x, sa + r.alpha, ss + r.size, sd + (r.delay + (100 * co.bit(r.fading)))
         }
     }
-    string.format(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
+    to.stringf(" %d:%d:%d:%d:%.3f:%.3f:%.3f:%.3f", co.bit(s.active), s.spawn, s.max, c, sx, sa, ss, sd)
 }
 func title_trace () {
-    var s = string.format(" %d %d %d %d %.4f %.4f %d %d %d %d", T.frames, T.global, T.frame, T.this, T.value1, T.value2,
+    var s = to.stringf(" %d %d %d %d %.4f %.4f %d %d %d %d", T.frames, T.global, T.frame, T.this, T.value1, T.value2,
         S.initSeason, S.rainChance, T.back_offset, T.front_offset)
     loop _,k in [:snow, :back_snow, :planetree, :back_planetree, :dandelion, :dandelion_back, :flower, :back_flower, :rain, :back_rain] {
         set s = s ++ trace_system(T@k, 128)

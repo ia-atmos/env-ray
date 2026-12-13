@@ -8,7 +8,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `win`, `isJumping`, and the `visible` flags of the coins of the
 ;; C became tasks and awaits.
-import math, string
+import math, string, to
 
 val TILE    = 16
 val MW, MH  = 20, 12            ;; the map, in tiles
@@ -192,7 +192,7 @@ task Play () {
     }
     spawn {
         loop on :draw {
-            val s = string.format("SCORE: %d", score)
+            val s = to.stringf("SCORE: %d", score)
             ray.text(s, (ray.width()//2) - (ray.measure(s,40)//2), 50, 40, ray.BLACK)
         }
     }
@@ -211,7 +211,7 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(string.format("%d %.6f %.6f %.6f %.6f %.6f %.6f %d %d", ray.frame(),
+            print(to.stringf("%d %.6f %.6f %.6f %.6f %.6f %.6f %d %d", ray.frame(),
                 player.x, player.y, player.vx, player.vy, player.hsp, player.vsp, if jump => 1 => 0, score))
         }
     }

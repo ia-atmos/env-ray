@@ -212,9 +212,9 @@ spawn {
         ray.clear(ray.BLACK)
         ray.rectangle(5, 5, 300, 110, ray.fade(ray.RAYWHITE, 0.9))
         ray.text(if mode == :play => "Play mode" => "Draw mode", 10, 10, 20, ray.BLACK)
-        ray.text(string.format("Generation: %d (Max: %d)", gens, MAX), 10, 35, 20, ray.BLACK)
-        ray.text(string.format("Cells: %d", alive), 10, 60, 20, ray.BLACK)
-        ray.text(string.format("Generation interval: %.1fs", interval), 10, 85, 20, ray.BLACK)
+        ray.text(to.stringf("Generation: %d (Max: %d)", gens, MAX), 10, 35, 20, ray.BLACK)
+        ray.text(to.stringf("Cells: %d", alive), 10, 60, 20, ray.BLACK)
+        ray.text(to.stringf("Generation interval: %.1fs", interval), 10, 85, 20, ray.BLACK)
         ray.begin_mode2d(camera.ox, camera.oy, camera.tx, camera.ty, 0, camera.zoom)
         `life_draw();`
         ray.end_mode2d()
@@ -225,7 +225,7 @@ spawn {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(string.format("%d %s %d %d %.6f %.6f %.6f %.6f %.6f %.6f", ray.frame(), mode, gens, alive, interval,
+            print(to.stringf("%d %s %d %d %.6f %.6f %.6f %.6f %.6f %.6f", ray.frame(), mode, gens, alive, interval,
                 camera.zoom, camera.ox, camera.oy, camera.tx, camera.ty))
         }
     }

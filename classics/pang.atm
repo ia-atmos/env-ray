@@ -11,7 +11,7 @@
 ;; Its pause, game over, and victory differ from the other classics (the
 ;; texts are LIGHTGRAY, a victory freezes the game), so it does not use
 ;; classic.atm.
-import string
+import string, to
 
 val W, H    = 800, 450
 val DEG2RAD = 3.14159265358979323846 / 180
@@ -191,10 +191,10 @@ task Play () {
             }
             loop _,p in popups {
                 if p.alpha > 0 {
-                    ray.text(string.format("+%02d", p.value), p.x, p.y, 20, ray.fade(ray.BLUE, p.alpha))
+                    ray.text(to.stringf("+%02d", p.value), p.x, p.y, 20, ray.fade(ray.BLUE, p.alpha))
                 }
             }
-            ray.text(string.format("SCORE: %d", score), 10, 10, 20, ray.LIGHTGRAY)
+            ray.text(to.stringf("SCORE: %d", score), 10, 10, 20, ray.LIGHTGRAY)
         }
     }
     pin logic = spawn Logic(task, bigs, mediums, smalls)
@@ -241,10 +241,10 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if phase == :over {
-                print(string.format("%d %s", ray.frame(), phase))
+                print(to.stringf("%d %s", ray.frame(), phase))
             } else {
-                print(string.format("%d %s %.1f %d %d %s", ray.frame(), phase, player.x, score, destroyed,
-                    if shot => string.format("%.1f", shot.y) => "-"))
+                print(to.stringf("%d %s %.1f %d %d %s", ray.frame(), phase, player.x, score, destroyed,
+                    if shot => to.stringf("%.1f", shot.y) => "-"))
             }
         }
     }

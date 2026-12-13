@@ -8,7 +8,7 @@
 ;; sequences: `gameOver`, `pause`, `ballOnAir`, `ball.active`, and the
 ;; `active` flags of the explosions of the C became tasks, awaits, and a
 ;; mute.
-import math, string, vector
+import math, string, vector, to
 
 val classic = import "classic.atm"
 
@@ -129,7 +129,7 @@ task Play () {
         if ray.frame() > 0 {
             loop on :draw {
                 val p0, p1 = g.players@0, g.players@1
-                print(string.format("%d %s %d %.4f %.4f %d %d %d %d", ray.frame(), classic.phase(), turn,
+                print(to.stringf("%d %s %d %.4f %.4f %d %d %d %d", ray.frame(), classic.phase(), turn,
                     g.ball.x, g.ball.y, p0.power, p0.angle, p1.power, p1.angle))
             }
         }
@@ -182,7 +182,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if classic.phase() == :over {
-                print(string.format("%d %s %d", ray.frame(), classic.phase(), turn))
+                print(to.stringf("%d %s %d", ray.frame(), classic.phase(), turn))
             }
         }
     }

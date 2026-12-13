@@ -7,7 +7,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `ball.active`, and `brick[][].active` of
 ;; the C became tasks, awaits, and a mute.
-import math, string
+import math, string, to
 
 val classic = import "classic.atm"
 
@@ -136,7 +136,7 @@ task Play () {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(string.format("%d %s %.1f %.5f %.1f %.5f %.1f %d %d", ray.frame(), classic.phase(),
+            print(to.stringf("%d %s %.1f %.5f %.1f %.5f %.1f %d %d", ray.frame(), classic.phase(),
                 player.x, ball.x, ball.y, ball.sx, ball.sy, life, bricks_left))
         }
     }

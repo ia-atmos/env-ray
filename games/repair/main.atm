@@ -7,7 +7,7 @@
 ;; the logo, the blinking question mark, and the buttons that can be used
 ;; once are tasks and awaits. The buttons are immediate, as in the C: they
 ;; act while they are drawn, in :draw.
-import math, string
+import math, string, to
 
 val scr = import "../screens.atm"
 
@@ -251,7 +251,7 @@ task Ending () {
     loop _,k in parts { set match_value += likes@k }
     val m = match_value
     loop on :draw {
-        ray.text_ex(font, string.format("MATCH: %d%%", math.floor((m/500)*100)), 420, 40, FS*2, 1, ray.SKYBLUE)
+        ray.text_ex(font, to.stringf("MATCH: %d%%", math.floor((m/500)*100)), 420, 40, FS*2, 1, ray.SKYBLUE)
         val mh = ray.texture_height(tmatch)
         ray.draw_texture_rec(tmatch, 0, if m > 250 => 0 => (mh//2), ray.texture_width(tmatch), mh//2,
             (W//2) - (ray.texture_width(tmatch)//2), 240, ray.WHITE)
@@ -286,10 +286,10 @@ spawn {
 spawn {
     if ray.frame() > 0 {
         pin f = func (c) {
-            if c.colHead => string.format("%d %d %d %d %d %d %d", c.head, c.colHead, c.hair, c.colHair, c.eyes, c.nose, c.mouth) => "-"
+            if c.colHead => to.stringf("%d %d %d %d %d %d %d", c.head, c.colHead, c.hair, c.colHair, c.eyes, c.nose, c.mouth) => "-"
         }
         loop on :draw {
-            print(string.format("%d %s %s %d", ray.frame(), f(player), f(dating), match_value))
+            print(to.stringf("%d %s %s %d", ray.frame(), f(player), f(dating), match_value))
         }
     }
 }

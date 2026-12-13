@@ -9,7 +9,7 @@
 ;; transition is the one of the C, which inits the next screen when it is
 ;; asked, under the old one, which goes on being drawn (the ending loses
 ;; its kills under the fade, as the gameplay resets them).
-import string
+import string, to
 
 val scr = import "../screens.atm"
 val co = import "common.atm"          ;; opens the window, loads the resources
@@ -23,7 +23,7 @@ val W, H = co.W, co.H
 ;; C numbers them. The logo changes to the title at once; the others ask a
 ;; transition, which inits the next screen at once (`INITS`).
 
-var current, trans, alpha, to = 0, false, 0, -1
+var current, trans, alpha, dst = 0, false, 0, -1
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, nil)
     await :frame -> filter \{ l.pub }
@@ -52,7 +52,7 @@ spawn {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            var s = string.format("%d %d %d %.4f %d |", ray.frame(), current, if trans => 1 => 0, alpha, to)
+            var s = to.stringf("%d %d %d %.4f %d |", ray.frame(), current, if trans => 1 => 0, alpha, dst)
             if current == 1 { set s = s ++ title.title_trace() }
             if current == 3 { set s = s ++ gameplay.gameplay_trace() }
             if current == 4 { set s = s ++ ending.ending_trace() }
@@ -80,15 +80,15 @@ pin screens = spawn {
                 set alpha = alpha - 0.05
                 until alpha <= 0
             }
-            set alpha, trans, to = 0, false, -1
+            set alpha, trans, dst = 0, false, -1
             mute s(false)
         }
         await :frame -> filter \{ s.pub }
         if current == 0 {
             set current = 1                 ;; ChangeToScreen(TITLE): at once
         } else {
-            set to = NEXT@(s.pub)
-            screen_init(to)
+            set dst = NEXT@(s.pub)
+            screen_init(dst)
             set trans = true
             ;; the fade in, over the old screen, drawn but not updated
             mute <!:draw> s(true)
@@ -97,7 +97,7 @@ pin screens = spawn {
                 set alpha = alpha + 0.05
                 until alpha >= 1
             }
-            set alpha, current = 1, to
+            set alpha, current = 1, dst
         }
     }
 }
