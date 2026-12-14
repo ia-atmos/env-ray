@@ -5,7 +5,7 @@
 ;; The phases (`endingCounter` of the C, kept for the trace) are a
 ;; sequence; the counter of frames of the C stays, as the easings of the
 ;; counts are functions of it.
-import string, to
+import string, to, bit
 
 val co = import "common.atm"
 val S  = co.S
@@ -291,7 +291,7 @@ func ending_trace () {
     var k = 0
     loop i in 128 { if E.active@i { set k += 1 } }
     val pc = E.play_color                 ;; as the bytes of the Color in memory
-    val le = ((pc >> 24) & 0xFF) | (((pc >> 16) & 0xFF) << 8) | (((pc >> 8) & 0xFF) << 16) | ((pc & 0xFF) << 24)
+    val le = bit.or(bit.or(bit.or(bit.and(bit.shr(pc, 24), 0xFF), bit.shl(bit.and(bit.shr(pc, 16), 0xFF), 8)), bit.shl(bit.and(bit.shr(pc, 8), 0xFF), 16)), bit.shl(bit.and(pc, 0xFF), 24))
     to.stringf(" %d %d %d %d %d %.4f %d %d %d %d %08x %d:%.3f:%.3f:%.3f:%.3f:%.3f", E.counter, E.frames, E.seasons, E.leaves, E.score, E.clock,
         co.bit(E.replaying), E.replay, E.kills_frames, k, le, c, sx, sy, sr, sa, ss)
 }

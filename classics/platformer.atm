@@ -8,7 +8,7 @@
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `win`, `isJumping`, and the `visible` flags of the coins of the
 ;; C became tasks and awaits.
-import math, string, to
+import math, string, to, bit
 
 val TILE    = 16
 val MW, MH  = 20, 12            ;; the map, in tiles
@@ -109,7 +109,7 @@ task Physics (game) {
                 val px, py = math.floor(player.x), math.floor(player.y)
                 val tx = (px + side) + dx
                 if solid(tx, py) || solid(tx, py - 8) || solid(tx, (py - H1) + 1) {
-                    set player.x = if dx > 0 => (((tx & ~15) - 1) - side) => (((tx & ~15) + TILE) - side)
+                    set player.x = if dx > 0 => ((bit.and(tx, bit.not(15)) - 1) - side) => ((bit.and(tx, bit.not(15)) + TILE) - side)
                     set player.vx, player.hsp = 0, 0
                 }
             }
@@ -121,7 +121,7 @@ task Physics (game) {
                 val px, py = math.floor(player.x), math.floor(player.y)
                 val ty = (py + side) + dy
                 if solid(px, ty) || solid(px - W2, ty) || solid((px + W2) - 1, ty) {
-                    set player.y = if dy > 0 => (((ty & ~15) - 1) - side) => (((ty & ~15) + TILE) - side)
+                    set player.y = if dy > 0 => ((bit.and(ty, bit.not(15)) - 1) - side) => ((bit.and(ty, bit.not(15)) + TILE) - side)
                     set player.vy, player.vsp = 0, 0
                 }
             }

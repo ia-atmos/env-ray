@@ -8,7 +8,7 @@
 ;; countdown, the play, the fall of the koala) are a sequence in the task
 ;; `Gameplay`; the state of the koala (`state`), read and changed all over
 ;; the frame, stays.
-import math, string, to, os
+import math, string, to, os, bit
 
 val co = import "common.atm"
 val ti = import "title.atm"
@@ -83,13 +83,13 @@ pin G = [
 ]
 
 ;; ColorTransition of the C: from one color to another in 200 frames
-func channel (c, k) { (c >> (24 - (8 * k))) & 0xFF }
+func channel (c, k) { bit.and(bit.shr(c, 24 - (8 * k)), 0xFF) }
 func color_transition (a, b, t) {
     var c = 0xFF
     loop k in 3 {
         val ca, cb = channel(a, k), channel(b, k)
-        val v = co.int((((cb - ca) * t) / SEASONTRANSITION) + ca) & 0xFF
-        set c = c | (v << (24 - (8 * k)))
+        val v = bit.and(co.int((((cb - ca) * t) / SEASONTRANSITION) + ca), 0xFF)
+        set c = bit.or(c, bit.shl(v, 24 - (8 * k)))
     }
     c
 }
@@ -149,7 +149,7 @@ func gameplay_init () {
         val r = ray.random(0, 255)
         val g = ray.random(0, 255)
         val b = ray.random(0, 255)
-        set G.final_color = (r << 24) | (g << 16) | (b << 8) | 0xFF
+        set G.final_color = bit.or(bit.or(bit.or(bit.shl(r, 24), bit.shl(g, 16)), bit.shl(b, 8)), 0xFF)
     }
     val fs = co.ATLAS01.gameplay_props_fire_spritesheet
     set G.fire_anim = rect(fs.x, fs.y, fs.w / 4, fs.h)
@@ -575,7 +575,7 @@ func power_step () {
         val r = ray.random(0, 255)
         val g = ray.random(0, 255)
         val b = ray.random(0, 255)
-        set G.final_color = (r << 24) | (g << 16) | (b << 8) | (G.final_color & 0xFF)
+        set G.final_color = bit.or(bit.or(bit.or(bit.shl(r, 24), bit.shl(g, 16)), bit.shl(b, 8)), bit.and(G.final_color, 0xFF))
         set G.color_timer = 0
     }
 }
@@ -1793,7 +1793,7 @@ func color_trace (c) { to.stringf("%08x", c) }
 func trace_rects (rs, actives, n) {
     var m, sx, sy = 0, 0, 0
     loop i in n {
-        if actives@i { set m = m | (1 << i) }
+        if actives@i { set m = bit.or(m, bit.shl(1, i)) }
         set sx, sy = sx + (rs@i).x, sy + (rs@i).y
     }
     to.stringf(" %x:%.3f:%.3f", m, sx, sy)
@@ -1830,7 +1830,7 @@ func gameplay_trace () {
     set s = s ++ trace_rects(G.wind, G.wind_active, NW)
     var h = 0
     loop i in NE {
-        set h = h | (co.bit(G.hit_snake@i) << i) | (co.bit(G.hit_dingo@i) << (i + 16))
+        set h = bit.or(bit.or(h, bit.shl(co.bit(G.hit_snake@i), i)), bit.shl(co.bit(G.hit_dingo@i), i + 16))
     }
     set s = s ++ to.stringf(" %x", h)
     set s = s ++ to.stringf(" B%d%d%d:%.3f:%.3f E%d%d%d%d:%.3f:%.3f A%.3f:%.3f:%.3f:%.3f:%.3f:%.3f", co.bit(G.bee_active), co.bit(G.hit_bee), co.bit(G.alert_bee_active), G.bee.x, G.bee.y,
