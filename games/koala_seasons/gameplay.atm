@@ -8,24 +8,12 @@
 ;; countdown, the play, the fall of the koala) are a sequence in the task
 ;; `Gameplay`; the state of the koala (`state`), read and changed all over
 ;; the frame, stays.
-import math, string, to
+import math, string, to, os
 
 val co = import "common.atm"
 val ti = import "title.atm"
 val S  = co.S
 
-```:prelude.c
-#include <time.h>
-// The year and the month of now (the test mode fixes the date, as in the
-// original patched for the trace)
-static int ks_date (int test, int month) {
-    time_t rawtime;
-    if (test) rawtime = 1700000000;
-    else time(&rawtime);
-    struct tm *ptm = gmtime(&rawtime);
-    return month ? ptm->tm_mon : ptm->tm_year;
-}
-```
 
 val JUMPING, KICK, FINALFORM, GRABED, ONWIND = 0, 1, 2, 3, 4       ;; KoalaState
 val WINTER, SPRING, SUMMER, FALL, TRANSITION = 0, 1, 2, 3, 4       ;; SeasonState
@@ -110,10 +98,12 @@ func color_transition (a, b, t) {
 ;; Reset (and InitGameplayScreen)
 
 func gameplay_init () {
-    val testing = ray.frame() > 0
-    set G.month = `:number ks_date(a_truthy($testing), 1)`
+    ;; the date of now (the test mode fixes it, as in the original patched for
+    ;; the trace); the month from 0, as tm_mon
+    val now = os.date("!*t", if ray.frame() > 0 => 1700000000 => os.time())
+    set G.month = now.month - 1
     set G.init_month = G.month
-    set S.years = 1900 + `:number ks_date(a_truthy($testing), 0)`
+    set S.years = now.year
     val year = S.years
     set G.frames, G.finish, G.grab, G.bamboo_timer, G.bamboo_spawn = 0, 0, 10, 0, 0
     set G.gravity, G.speed = 5, 3
