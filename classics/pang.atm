@@ -57,9 +57,8 @@ func popup (x, y, value) {
 ;; hit (`:hit`); then stays drawn, faded, where it was, in its place in the
 ;; drawing order.
 task Ball (b, r, points, color, gravity, top) {
-    set pub = b
-    set pub.on = true
-    set pub.r, pub.points = r, points
+    set task.ball = b
+    set b.on, b.r, b.points = true, r, points
     par :any {
         loop on :move {
             set b.x = b.x + b.vx
@@ -83,7 +82,7 @@ task Ball (b, r, points, color, gravity, top) {
     } with {
         await :hit
     }
-    set pub.on = false
+    set b.on = false
     val faded = ray.fade(ray.LIGHTGRAY, 0.3)
     loop on :draw {
         ray.circle_v(b.x, b.y, r, faded)
@@ -95,14 +94,14 @@ task Ball (b, r, points, color, gravity, top) {
 task Logic (game, bigs, mediums, smalls) {
     pin touches = func (pool, c) {
         loop t in pool {
-            until t.pub.on && ray.check_collision_circles(c.x, c.y, 12, t.pub.x, t.pub.y, t.pub.r)
+            until t.ball.on && ray.check_collision_circles(c.x, c.y, 12, t.ball.x, t.ball.y, t.ball.r)
         }
     }
     ;; the shot against the first ball of a pool that it touches; it splits
     ;; in two of the next pool, if any
     pin hits = func (pool, smaller, r, points, color, gravity, vy) {
         loop t in pool {
-            val b = t.pub
+            val b = t.ball
             if b.on && ((b.x - b.r) <= shot.lx) && ((b.x + b.r) >= shot.lx) && ((b.y + b.r) >= shot.y) {
                 set shot = nil
                 emit @t :hit

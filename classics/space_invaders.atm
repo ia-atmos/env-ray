@@ -54,15 +54,15 @@ task Enemy (g, game, i, e) {
 task Shot (g, game) {
     par {
         loop {
-            set pub = nil
+            set task.shot = nil
             await :frame -> filter \{ g.fire }
-            set pub = g.fire
-            set g.fire = nil
+            val f = g.fire
+            set task.shot, g.fire = f, nil
             loop {
-                set pub.x += 7
-                var done = (pub.x + 10) >= W
+                set f.x += 7
+                var done = (f.x + 10) >= W
                 loop _,en in g.enemies {
-                    if overlap(pub, 10, 5, en, 10, 10) {
+                    if overlap(f, 10, 5, en, 10, 10) {
                         respawn(en)
                         set g.score += 100
                         emit @game :killed
@@ -78,8 +78,8 @@ task Shot (g, game) {
         }
     } with {
         loop on :draw {
-            if pub {
-                ray.rectangle_v(pub.x, pub.y, 10, 5, ray.MAROON)
+            if task.shot {
+                ray.rectangle_v(task.shot.x, task.shot.y, 10, 5, ray.MAROON)
             }
         }
     }

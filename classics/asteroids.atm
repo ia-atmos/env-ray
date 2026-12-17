@@ -85,8 +85,7 @@ task Ship () {
 ;; moved before it, and moves across the borders; once destroyed (`:hit`),
 ;; stays drawn, faded, where it was, in its place in the drawing order.
 task Meteor (game, m, r, color) {
-    set pub = m
-    set pub.on = true
+    set task.rock, task.on = m, true
     par :any {
         loop on :frame {
             if ray.check_collision_circles(ship.cx, ship.cy, 12, m.x, m.y, r) {
@@ -110,7 +109,7 @@ task Meteor (game, m, r, color) {
     } with {
         await :hit
     }
-    set pub.on = false
+    set task.on = false
     val faded = ray.fade(ray.LIGHTGRAY, 0.3)
     loop on :draw {
         ray.circle_v(m.x, m.y, r, faded)
@@ -122,15 +121,15 @@ task Meteor (game, m, r, color) {
 ;; first free slot takes the request of the ship, in the same frame.
 task Shot () {
     loop {
-        set pub = nil
+        set task.shot = nil
         await :frame -> filter \{ fire }
-        set pub = fire
-        set fire = nil
+        val f = fire
+        set task.shot, fire = f, nil
         watching :hit {
             loop n in (1, 61) {
-                set pub.x = pub.x + pub.sx
-                set pub.y = pub.y - pub.sy
-                until (pub.x > (W + 2)) || (pub.x < -2) || (pub.y > (H + 2)) || (pub.y < -2) || (n == 60)
+                set f.x = f.x + f.sx
+                set f.y = f.y - f.sy
+                until (f.x > (W + 2)) || (f.x < -2) || (f.y > (H + 2)) || (f.y < -2) || (n == 60)
                 await :frame
             }
         }
@@ -212,27 +211,27 @@ task Play () {
     spawn {
         loop on :frame {
             loop s in shots {
-                val p = s.pub
+                val p = s.shot
                 if p {
                     var hit = false
                     loop m in bigs {
-                        if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 40) {
+                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 40) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
-                            split(mediums, m.pub, p.rot, 20)
+                            split(mediums, m.rock, p.rot, 20)
                             break
                         }
                     }
                     loop m in mediums {
-                        if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 20) {
+                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 20) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
-                            split(smalls, m.pub, p.rot, 10)
+                            split(smalls, m.rock, p.rot, 10)
                             break
                         }
                     }
                     loop m in smalls {
-                        if m.pub.on && ray.check_collision_circles(p.x, p.y, 2, m.pub.x, m.pub.y, 10) {
+                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 10) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
                             break
@@ -248,8 +247,8 @@ task Play () {
     spawn {
         loop on :draw {
             loop s in shots {
-                if s.pub {
-                    ray.circle_v(s.pub.x, s.pub.y, 2, ray.BLACK)
+                if s.shot {
+                    ray.circle_v(s.shot.x, s.shot.y, 2, ray.BLACK)
                 }
             }
             if kills == 28 {
