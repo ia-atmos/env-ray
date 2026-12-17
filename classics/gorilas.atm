@@ -50,33 +50,30 @@ func fly (g) {
     val ball = g.ball
     set ball.x, ball.y = ball.x + ball.sx, ball.y + ball.sy
     set ball.sy = ball.sy + GRAVITY
-    ifs {
-        (ball.x + 10) < 0 => :miss
-        (ball.x - 10) > W => :miss
-        else => do :fly {
-            loop i,p in g.players {
-                if ray.check_collision_circle_rec(ball.x, ball.y, 10, p.x - 20, p.y - 20, 40, 40) {
-                    if i == turn {
-                        escape :fly, nil
-                    }
-                    set p.alive = false
-                    escape :fly, :hit
-                }
+    if ((ball.x + 10) < 0) || ((ball.x - 10) > W) {
+        return :miss
+    }
+    loop i,p in g.players {
+        if ray.check_collision_circle_rec(ball.x, ball.y, 10, p.x - 20, p.y - 20, 40, 40) {
+            if i == turn {
+                return nil
             }
-            loop _,e in g.explosions {
-                if ray.check_collision_circles(ball.x, ball.y, 10, e.x, e.y, 20) {
-                    escape :fly, nil
-                }
-            }
-            loop _,b in g.buildings {
-                if ray.check_collision_circle_rec(ball.x, ball.y, 10, b.x, b.y, b.w, b.h) {
-                    vector.insert(g.explosions, [x=ball.x, y=ball.y + 10])
-                    escape :fly, :boom
-                }
-            }
-            nil
+            set p.alive = false
+            return :hit
         }
     }
+    loop _,e in g.explosions {
+        if ray.check_collision_circles(ball.x, ball.y, 10, e.x, e.y, 20) {
+            return nil
+        }
+    }
+    loop _,b in g.buildings {
+        if ray.check_collision_circle_rec(ball.x, ball.y, 10, b.x, b.y, b.w, b.h) {
+            vector.insert(g.explosions, [x=ball.x, y=ball.y + 10])
+            return :boom
+        }
+    }
+    nil
 }
 
 ;; One game: turns until a team is gone. Its state is made anew.
