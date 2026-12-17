@@ -41,7 +41,7 @@ func scroll (x) {
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
     await :frame -> filter \{ l.next }
-    set task.next = l.next
+    set pub.next = l.next
     await false
 }
 
@@ -94,7 +94,7 @@ task Title () {
     }
     await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
-    set task.next = :gameplay
+    set pub.next = :gameplay
     await false
 }
 
@@ -130,7 +130,7 @@ task Ending () {
     }
     await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
-    set task.next = :title
+    set pub.next = :title
     await false
 }
 
@@ -293,7 +293,7 @@ task Gameplay () {
         if percent() >= 80 {
             set result = 1
         }
-        set task.next = :ending
+        set pub.next = :ending
     }
     ;; the roomba, the tiles, the popups, the clicks, the sounds
     var walking = false

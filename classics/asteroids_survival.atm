@@ -154,10 +154,10 @@ task Play () {
     spawn Ship()
     pin meteors = tasks()
     loop in 8 {
-        spawn @meteors Meteor(task, meteor(), 20, ray.GRAY)
+        spawn @meteors Meteor(pub, meteor(), 20, ray.GRAY)
     }
     loop in 16 {
-        spawn @meteors Meteor(task, meteor(), 10, ray.DARKGRAY)
+        spawn @meteors Meteor(pub, meteor(), 10, ray.DARKGRAY)
     }
     spawn {
         loop on :draw {

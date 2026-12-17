@@ -27,10 +27,10 @@ func toward (ox, oy, tx, ty, speed) {
 ;; grows on `:grow`, which comes after the missiles in each frame; it is
 ;; drawn by `Play`.
 task Explosion (x, y) {
-    set task.x, task.y, task.mult = x, y, 0
+    set pub.x, pub.y, pub.mult = x, y, 0
     loop f in (1, 211) {
         await :grow
-        set task.mult = if f <= 90 => (f/90) => (1 - ((f - 90)/210))
+        set pub.mult = if f <= 90 => (f/90) => (1 - ((f - 90)/210))
     }
     await :grow
 }

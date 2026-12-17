@@ -85,7 +85,7 @@ task Ship () {
 ;; moved before it, and moves across the borders; once destroyed (`:hit`),
 ;; stays drawn, faded, where it was, in its place in the drawing order.
 task Meteor (game, m, r, color) {
-    set task.rock, task.on = m, true
+    set pub.rock, pub.on = m, true
     par :any {
         loop on :frame {
             if ray.check_collision_circles(ship.cx, ship.cy, 12, m.x, m.y, r) {
@@ -109,7 +109,7 @@ task Meteor (game, m, r, color) {
     } with {
         await :hit
     }
-    set task.on = false
+    set pub.on = false
     val faded = ray.fade(ray.LIGHTGRAY, 0.3)
     loop on :draw {
         ray.circle_v(m.x, m.y, r, faded)
@@ -121,10 +121,10 @@ task Meteor (game, m, r, color) {
 ;; first free slot takes the request of the ship, in the same frame.
 task Shot () {
     loop {
-        set task.shot = nil
+        set pub.shot = nil
         await :frame -> filter \{ fire }
         val f = fire
-        set task.shot, fire = f, nil
+        set pub.shot, fire = f, nil
         watching :hit {
             loop n in (1, 61) {
                 set f.x = f.x + f.sx
@@ -191,7 +191,7 @@ task Play () {
     }
     pin bigs = tasks()
     loop in 4 {
-        spawn @bigs Meteor(task, meteor(), 40, ray.DARKGRAY)
+        spawn @bigs Meteor(pub, meteor(), 40, ray.DARKGRAY)
     }
     pin mediums = tasks()
     pin smalls  = tasks()
@@ -200,7 +200,7 @@ task Play () {
     ;; the first medium, and the first small meteor that it touches, even
     ;; after a hit, as in the C; a big one splits in two medium ones, a medium
     ;; one in two small ones, in the direction of the shot
-    val game = task
+    val game = pub
     pin split = func (pool, m, rot, r) {
         loop in 2 {
             val a = rot * DEG2RAD

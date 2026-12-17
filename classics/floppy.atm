@@ -76,7 +76,7 @@ task Play () {
     }
     pin tubes = tasks()
     loop i in NTUBES {
-        spawn @tubes Tube(task, 400 + (280*i), -ray.random(0, 120))
+        spawn @tubes Tube(pub, 400 + (280*i), -ray.random(0, 120))
     }
     spawn {
         ;; the flash: one frame of white when floppy scores

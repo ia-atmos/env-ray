@@ -57,7 +57,7 @@ func popup (x, y, value) {
 ;; hit (`:hit`); then stays drawn, faded, where it was, in its place in the
 ;; drawing order.
 task Ball (b, r, points, color, gravity, top) {
-    set task.ball = b
+    set pub.ball = b
     set b.on, b.r, b.points = true, r, points
     par :any {
         loop on :move {
@@ -196,7 +196,7 @@ task Play () {
             ray.text(to.stringf("SCORE: %d", score), 10, 10, 20, ray.LIGHTGRAY)
         }
     }
-    pin logic = spawn Logic(task, bigs, mediums, smalls)
+    pin logic = spawn Logic(pub, bigs, mediums, smalls)
     val r = par :any {
         await logic
     } with {

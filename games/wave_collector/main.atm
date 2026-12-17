@@ -81,7 +81,7 @@ task Blink (from, s, x, y) {
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, \{ ray.play_music(music) })
     await :frame -> filter \{ l.next }
-    set task.next = l.next
+    set pub.next = l.next
     await false
 }
 
@@ -111,7 +111,7 @@ task Title () {
             break
         }
     }
-    set task.next = :gameplay
+    set pub.next = :gameplay
     await false
 }
 
@@ -136,7 +136,7 @@ task Ending () {
     }
     spawn Blink(120, "mouse click to return", 300, 464)
     await :frame -> filter \{ ray.mouse_pressed(0) }
-    set task.next = :title
+    set pub.next = :title
     await false
 }
 
@@ -310,7 +310,7 @@ task Gameplay () {
     }
 
     await logic
-    set task.next = :ending
+    set pub.next = :ending
     await false
 }
 

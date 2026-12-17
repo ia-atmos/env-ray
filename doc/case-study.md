@@ -148,10 +148,10 @@ fired, flies, and is free again.
 task Shot (game) {
     par {
         loop {
-            set task.shot = nil
+            set pub.shot = nil
             await :frame -> filter \{ fire }
             val f = fire
-            set task.shot, fire = f, nil
+            set pub.shot, fire = f, nil
             loop {
                 set f.x += 7
                 var done = (f.x + 10) >= W

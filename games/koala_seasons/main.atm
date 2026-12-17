@@ -27,7 +27,7 @@ var current, trans, alpha, dst = 0, false, 0, -1
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, nil)
     await :frame -> filter \{ l.next }
-    set task.next = true
+    set pub.next = true
     await false
 }
 pin SCREENS = [[0, LogoScreen], [1, title.Title], [3, gameplay.Gameplay], [4, ending.Ending]]

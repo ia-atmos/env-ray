@@ -54,10 +54,10 @@ task Enemy (g, game, i, e) {
 task Shot (g, game) {
     par {
         loop {
-            set task.shot = nil
+            set pub.shot = nil
             await :frame -> filter \{ g.fire }
             val f = g.fire
-            set task.shot, g.fire = f, nil
+            set pub.shot, g.fire = f, nil
             loop {
                 set f.x += 7
                 var done = (f.x + 10) >= W
@@ -78,8 +78,8 @@ task Shot (g, game) {
         }
     } with {
         loop on :draw {
-            if task.shot {
-                ray.rectangle_v(task.shot.x, task.shot.y, 10, 5, ray.MAROON)
+            if pub.shot {
+                ray.rectangle_v(pub.shot.x, pub.shot.y, 10, 5, ray.MAROON)
             }
         }
     }
@@ -153,7 +153,7 @@ task Play () {
     }
     pin ens = tasks()
     loop i in 50 {
-        spawn @ens Enemy(g, task, i, g.all@i)
+        spawn @ens Enemy(g, pub, i, g.all@i)
     }
     spawn {
         ;; the player back inside the screen, after the g.enemies
@@ -180,7 +180,7 @@ task Play () {
     }
     pin shots = tasks(50)
     loop in 50 {
-        spawn @shots Shot(g, task)
+        spawn @shots Shot(g, pub)
     }
     spawn {
         par {

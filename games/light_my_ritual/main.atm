@@ -62,7 +62,7 @@ var energy = 0
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
     await :frame -> filter \{ l.next }
-    set task.next = l.next
+    set pub.next = l.next
     await false
 }
 
@@ -95,7 +95,7 @@ task Title () {
     }
     ray.play_sound(start)
     ray.stop_music(music)
-    set task.next = :gameplay
+    set pub.next = :gameplay
     await false
 }
 
@@ -350,7 +350,7 @@ task Gameplay () {
                 ray.text_ex(font, to.stringf("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
                 ray.text_ex(font, "PRESS ENTER to GO HOME...", 260, 480, 60, 0, ray.WHITE)
                 if ray.key_pressed(:Enter) {
-                    set task.next = :title
+                    set pub.next = :title
                 }
             }
             if ritual {
@@ -368,7 +368,7 @@ task Gameplay () {
                 set ritual = ritual + 0.02
                 ray.music_volume(tmusic, 1 - ritual)
                 if ritual > 1 {
-                    set task.next = [to=:logo, now=true]
+                    set pub.next = [to=:logo, now=true]
                 }
             }
         }

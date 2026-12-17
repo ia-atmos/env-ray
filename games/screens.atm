@@ -81,7 +81,7 @@ task Logo (after, bars, written) {
                 set alpha = alpha - 0.02
                 if alpha <= 0 {
                     set alpha = 0
-                    set task.next = after
+                    set pub.next = after
                     await false
                 }
                 await :frame
@@ -123,21 +123,21 @@ task Screens (screens, first, fade) {
     val f = if fade => fade => FADE_WHITE
     var name = first
     var fresh = false
-    set task.name, task.trans, task.alpha = first, false, 0
+    set pub.name, pub.trans, pub.alpha = first, false, 0
     loop {
-        set task.name = name
+        set pub.name = name
         pin s = spawn (screens@name)()
         if fresh {
             ;; under the fade, which goes back; the screen is drawn, and
             ;; updates from the frame after the fade is gone
             mute <!:draw> s(true)
             var alpha = 1
-            set task.alpha = 1
+            set pub.alpha = 1
             par :any {
                 loop {
                     await :frame
                     set alpha = alpha - f.dec
-                    set task.alpha = alpha
+                    set pub.alpha = alpha
                     until f.back(alpha)
                 }
             } with {
@@ -145,7 +145,7 @@ task Screens (screens, first, fade) {
                     ray.rectangle(0, 0, ray.width(), ray.height(), ray.fade(f.color, alpha))
                 }
             }
-            set task.trans, task.alpha = false, 0
+            set pub.trans, pub.alpha = false, 0
             mute s(false)
         }
         await :frame -> filter \{ s.next }
@@ -157,7 +157,7 @@ task Screens (screens, first, fade) {
         ;; the fade, over the screen, which is drawn but no more updated
         mute <!:draw> s(true)
         var alpha = 0
-        set task.trans = true
+        set pub.trans = true
         spawn {
             loop on :draw {
                 ray.rectangle(0, 0, ray.width(), ray.height(), ray.fade(f.color, alpha))
@@ -166,7 +166,7 @@ task Screens (screens, first, fade) {
         loop {
             await :frame
             set alpha = alpha + f.inc
-            set task.alpha = alpha
+            set pub.alpha = alpha
             until f.into(alpha)
         }
         set name, fresh = s.next, true

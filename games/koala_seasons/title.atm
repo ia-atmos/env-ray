@@ -450,7 +450,7 @@ task Title () {
         title_update()
         until ray.key_pressed(:Enter) && (T.frames >= 120)
     }
-    set task.next = :gameplay
+    set pub.next = :gameplay
     await false
 }
 

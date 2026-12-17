@@ -5,15 +5,15 @@
 ray.window [title="test", width=40, height=20, fps=60]
 
 task Game () {
-    set task.x = 0
+    set pub.x = 0
     par {
         loop on :frame {
-            if ray.key_down(:Arrow.Right) { set task.x += 4 }
+            if ray.key_down(:Arrow.Right) { set pub.x += 4 }
         }
     } with {
         loop on :draw {
             ray.clear(ray.BLACK)
-            ray.rectangle(task.x, 8, 4, 4, ray.RED)
+            ray.rectangle(pub.x, 8, 4, 4, ray.RED)
         }
     }
 }

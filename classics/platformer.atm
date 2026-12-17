@@ -167,7 +167,7 @@ task Coin (x, y) {
 task Play () {
     set player = [x=(TILE*MW)*0.5, y=((MH*TILE) - 16) - 1, vx=0, vy=0, hsp=0, vsp=0]
     set score, jump = 0, false        ;; relaxed: the C never resets the button
-    spawn Physics(task)
+    spawn Physics(pub)
     spawn Jumper()
     ;; the world, in the 2D mode of the camera: the tiles, the coins, the player
     val world = ray.ctx.mode2d(0, 0, 0, 0, 0, SCALE)
