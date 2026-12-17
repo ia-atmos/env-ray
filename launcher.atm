@@ -13,14 +13,14 @@ import math, string, to
 ```
 
 pin GAMES = [
-    ["snake", "classic"], ["floppy", "classic"], ["gold_fever", "classic"],
-    ["arkanoid", "classic"], ["asteroids_survival", "classic"], ["space_invaders", "classic"],
-    ["missile_commander", "classic"], ["gorilas", "classic"], ["asteroids", "classic"],
-    ["pang", "classic"], ["platformer", "classic"], ["tetris", "classic"],
-    ["raylife", "game"], ["wave_collector", "game"], ["repair", "game"],
-    ["cat_vs_roomba", "game"], ["light_my_ritual", "game"], ["transmission", "game"],
-    ["drturtle", "game"], ["just_do", "game"], ["skully_escape", "game"],
-    ["retro_maze_3d", "game"], ["koala_seasons", "game"],
+    ["snake", :classic], ["floppy", :classic], ["gold_fever", :classic],
+    ["arkanoid", :classic], ["asteroids_survival", :classic], ["space_invaders", :classic],
+    ["missile_commander", :classic], ["gorilas", :classic], ["asteroids", :classic],
+    ["pang", :classic], ["platformer", :classic], ["tetris", :classic],
+    ["raylife", :game], ["wave_collector", :game], ["repair", :game],
+    ["cat_vs_roomba", :game], ["light_my_ritual", :game], ["transmission", :game],
+    ["drturtle", :game], ["just_do", :game], ["skully_escape", :game],
+    ["retro_maze_3d", :game], ["koala_seasons", :game],
 ]
 val N = #GAMES
 val W, H = 640, 40 + (N * 24) + 40
@@ -30,7 +30,7 @@ ray.window [title="raylib games in Atmos", width=W, height=H, fps=60]
 ;; runs a port: the classics from build/port, the others from their assets
 func run (g) {
     val name = g@0
-    val cmd = if g@1 == "classic" =>
+    val cmd = if g@1 == :classic =>
         "cd build/port && ./" ++ name =>
         "cd games/" ++ name ++ " && ../../build/port/" ++ name
     `system(rl_s($cmd));`

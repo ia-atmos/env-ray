@@ -148,15 +148,15 @@ fired, flies, and is free again.
 task Shot (game) {
     par {
         loop {
-            set pub = nil
+            set task.shot = nil
             await :frame -> filter \{ fire }
-            set pub = fire
-            set fire = nil
+            val f = fire
+            set task.shot, fire = f, nil
             loop {
-                set pub.x += 7
-                var done = (pub.x + 10) >= W
+                set f.x += 7
+                var done = (f.x + 10) >= W
                 loop _,en in enemies {
-                    if overlap(pub, 10, 5, en, 10, 10) {
+                    if overlap(f, 10, 5, en, 10, 10) {
                         respawn(en)
                         set score += 100
                         emit @game :killed
@@ -253,7 +253,7 @@ loop {
 Each screen draws itself while it lives, so the second switch (in the
 drawing) is gone too. The games with many screens (from wave_collector
 on) share `games/screens.atm`: `Screens(screens, first, fade)` runs a
-screen until it names the next one in its `pub`, and fades between them.
+screen until it names the next one in its field `next`, and fades between them.
 
 ## 6. The transition becomes two loops
 

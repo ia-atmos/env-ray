@@ -130,7 +130,7 @@ Left in the port for the trace only: `phase`.
 | `activeEnemies` | data: how many enemies are in play | `#enemies`, which the waves extend |
 | `alpha` | drawn | `alpha` |
 | `score` | score | `g.score`, the state of the game, made in each game (`Play`) |
-| `player.rec`, `enemy[].rec`, `shoot[].rec` | drawn | `g.player`, `g.enemies`, the `pub` of each `Shot` |
+| `player.rec`, `enemy[].rec`, `shoot[].rec` | drawn | `g.player`, `g.enemies`, the field `shot` of each `Shot` |
 | `.speed`, `.color` | constant | literals |
 
 The port adds `g.fire`: the request of the gun, which the first free shot
@@ -152,7 +152,7 @@ takes in the same frame. Left in the port for the trace only: `phase`.
 | `interceptor[]` `.origin`, `.position`, `.objective`, `.speed` | drawn, and data | locals of `Interceptor` |
 | `explosion[].frame` | control: 90 frames up, 120 down | `loop f in (1, 210)` in the task `Explosion` |
 | `explosion[].active` | control | the task `Explosion` |
-| `explosion[].position`, `.radiusMultiplier` | drawn | the `pub` of `Explosion` |
+| `explosion[].position`, `.radiusMultiplier` | drawn | the fields `x`, `y`, `mult` of `Explosion` |
 | `explosionIndex` | control: the next slot, never reset; a new explosion keeps the multiplier its slot had | gone: the explosions are a pool, and a new one starts at 0 |
 | `launcher[]`, `building[]` | drawn: what is left of the city | `g.launchers`, `g.buildings`, with `on`, made in each game |
 | `score` | score | `g.score` |
@@ -192,9 +192,9 @@ Left in the port for the trace only: `phase`.
 | `player` | drawn, and data | `ship`, as in `asteroids_survival` |
 | `shoot[].active` | control | the phase of each `Shot`: waits to be fired, then flies |
 | `shoot[].lifeSpawn` | control: 60 frames of life | `loop n in (1, 60)` |
-| `shoot[]` `.position`, `.speed`, `.rotation` | drawn, and data | the `pub` of each `Shot` |
-| `bigMeteor[]`, `mediumMeteor[]`, `smallMeteor[]` `.active` | control: alive, or a faded ghost | the two phases of `Meteor`; **left**: `pub.on`, which the rules read to skip the ghosts |
-| `...Meteor[]` `.position`, `.speed` | drawn, and data | the `pub` of each `Meteor` |
+| `shoot[]` `.position`, `.speed`, `.rotation` | drawn, and data | the field `shot` of each `Shot` |
+| `bigMeteor[]`, `mediumMeteor[]`, `smallMeteor[]` `.active` | control: alive, or a faded ghost | the two phases of `Meteor`; **left**: the field `on`, which the rules read to skip the ghosts |
+| `...Meteor[]` `.position`, `.speed` | drawn, and data | the field `rock` of each `Meteor` |
 | `midMeteorsCount`, `smallMeteorsCount` | control: the next slot, whose parity gives the direction | gone: `#mediums`, `#smalls` |
 | `destroyedMeteorsCount` | score | `kills` |
 | `.radius`, `.color` | constant | literals |
@@ -215,7 +215,7 @@ the game), so it does not use `Classic`.
 | `framesCounter`, `lose`, `awake` | control, never read | gone |
 | `shoot[].active` | control: one shot at a time | `shot`, nil when there is none |
 | `shoot[].lifeSpawn` | control: 120 frames of life | **left**: `shot.life` |
-| `bigBalls[]`, `mediumBalls[]`, `smallBalls[]` `.active` | control: alive, or a faded ghost | the two phases of `Ball`; **left**: `pub.on`, which the logic reads |
+| `bigBalls[]`, `mediumBalls[]`, `smallBalls[]` `.active` | control: alive, or a faded ghost | the two phases of `Ball`; **left**: `ball.on`, which the logic reads |
 | `countmediumBallss`, `countsmallBallss` | control: the next slot, whose parity gives the direction | gone: `#next` |
 | `meteorsDestroyed` | data: the balls gone, 14 for a victory | `destroyed` |
 | `points[]` | drawn: the popups, 5 slots | `popups`, 5 slots, updated after the logic of each frame even in a pause or after the game, as in the C |
@@ -293,7 +293,7 @@ awaits and loops there.
 |---|------|------|
 | `currentScreen`, `onTransition`, `transFadeOut`, `transFromScreen`, `transToScreen` | control | `Screens` |
 | `transAlpha` | drawn | `alpha`, local to `Screens` |
-| `finishScreen` (each screen) | control | the screen sets its `pub` to the next one |
+| `finishScreen` (each screen) | control | the screen sets its field `next` to the next one |
 | `framesCounter` (title, ending) | control: a text that blinks from a frame on | `Blink`: an await, then 40 frames on and 40 off |
 | `framesCounter` (gameplay) | control, never read | gone |
 | `pause` | control | `mute logic(true)`; "WAVE PAUSED" is a task that lives while paused |
@@ -319,7 +319,7 @@ in the C: they act while they are drawn.
 | `titleCounter` | control: the button after 180 frames; never reset, so a second visit shows it at once | **left**: `title_frames`, outside the screen |
 | `titlePositionY` | drawn | `y` |
 | `framesCounter`, `state` (ending) | control: the question mark blinks for 200 frames, then the likes | an await of 201 frames with a blink of 15 and 15, then the likes in sequence |
-| `finishScreen` | control | the screen's `pub` |
+| `finishScreen` | control | the screen's field `next` |
 | `player`, `playerBase`, `dating`, `datingBase`, `playerLikes`, `playerBaseLikes`, `matchValue` | data, and drawn | `player`, `player_base`, `dating`, `dating_base`, `likes`, `base`, `m` |
 | `npInfo.source.x` | data: set from the state of each button just before it is drawn | an argument of the drawing |
 
@@ -415,7 +415,7 @@ reset under the fade).
 | `currentScreen` | control | the loop of the screens: `pin s = spawn ...` per screen; **left**: `current`, the number of the screen, which the keys and the trace read |
 | `onTransition`, `transFadeOut`, `transAlpha`, `transToScreen`, `transFromScreen` | control: a fade in, the change, a fade out | two loops in sequence, the old screen toggled off but drawn, then the new one; **left**: `trans` and `to` (the keys are ignored during a transition, and the trace prints them), `alpha` |
 | `framesCounter` (global) | unused | gone |
-| `finishScreen` (each screen) | control: the screen is over | `pub` of the screen |
+| `finishScreen` (each screen) | control: the screen is over | the field `next` of the screen |
 | `done`, `levelFinished` (each level) | control: the level is solved; never reset, so a level done stays done | the task `Level`: the play phase, then the wait; **left**: `L.done`, in the statics of the level, which a second visit reads to skip the play |
 | `framesCounter` (each level) | data: the time to solve (`levelTimeSec`); control: the wait of 30 or 90 frames before a click goes on (counted twice per frame but in level 00) | `L.frames` for the time (init resets it, as the C); the wait is `await(..., :frame)` |
 | `levelTimeSec` | drawn | `L.secs` |
@@ -433,9 +433,9 @@ goes over them, which differ from room to room).
 
 | C | Kind | Port |
 |---|------|------|
-| `currentScreen`, `onTransition`, `transFadeOut`, `transAlpha`, `transToScreen`, `transFromScreen` | control | `Screens`; a room is a screen through a small task that passes on its `pub` |
+| `currentScreen`, `onTransition`, `transFadeOut`, `transAlpha`, `transToScreen`, `transFromScreen` | control | `Screens`; a room is a screen through a small task that passes on its field `next` |
 | `framesCounter` (main) | control: 80 frames after the death, then the title | a task: `await :frame until P.dead`, `await(80, :frame)`; it asks the title through `death`, which the room reads first in its frame, as the C does |
-| `finishScreen` (each screen) | control | `pub` of the screen (the room it leads to) |
+| `finishScreen` (each screen) | control | the field `next` of the screen (the room it leads to) |
 | logo: `state`, `framesCounter`, `lettersCount`, `alpha`, `logoAlpha` | control | `Logo` of `screens.atm`, then a sequence for the logo of the team; the frames that the C counts from the letters of raylib into the logo of the team are counted once, in `count` |
 | title, ending: `framesCounter` | control: the blink after 200 frames | the task `Blink` |
 | `titleAlpha` | drawn; never reset | `title_alpha` |
@@ -481,7 +481,7 @@ next screen is initialized when the transition is asked).
 | C | Kind | Port |
 |---|------|------|
 | `currentScreen`, `onTransition`, `transFadeOut`, `transAlpha`, `transToScreen` | control | the loop of the screens, with a fade in and a fade out; **left**: `current`, `trans`, `alpha`, `to`, which the trace prints |
-| `finishScreen` (each screen) | control | `pub` of the screen |
+| `finishScreen` (each screen) | control | the field `next` of the screen |
 | `currentValue1/2`, `color00..03`, the particle systems (title) | data, drawn | `T`, tables as the structs of the C |
 | `framesCounter`, `thisFrame`, `currentFrame`, `globalFrameCounter` (title) | control and data: the bounce (120 frames), the blink, the koala of the menu, the sway of the dandelions | **left**: `T.frames`, `T.this`, `T.frame`, `T.global` (functions of them are drawn; the trace prints them) |
 | `play`, `playerActive`, `startCounter`, `finishScreen` (gameplay) | control: the countdown, the play, the fall of the dead koala | three loops in sequence in `Gameplay`; **left**: `G.play`, `G.player_active` (the drawing and the logic read them), `G.start_counter` (the countdown, eased) |
