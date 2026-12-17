@@ -26,8 +26,8 @@ val W, H = co.W, co.H
 var current, trans, alpha, dst = 0, false, 0, -1
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, nil)
-    await :frame -> filter \{ l.pub }
-    set pub = true
+    await :frame -> filter \{ l.next }
+    set task.next = true
     await false
 }
 pin SCREENS = [[0, LogoScreen], [1, title.Title], [3, gameplay.Gameplay], [4, ending.Ending]]
@@ -83,11 +83,11 @@ pin screens = spawn {
             set alpha, trans, dst = 0, false, -1
             mute s(false)
         }
-        await :frame -> filter \{ s.pub }
+        await :frame -> filter \{ s.next }
         if current == 0 {
             set current = 1                 ;; ChangeToScreen(TITLE): at once
         } else {
-            set dst = NEXT@(s.pub)
+            set dst = NEXT@(s.next)
             screen_init(dst)
             set trans = true
             ;; the fade in, over the old screen, drawn but not updated

@@ -61,8 +61,8 @@ var energy = 0
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame -> filter \{ l.pub }
-    set pub = l.pub
+    await :frame -> filter \{ l.next }
+    set task.next = l.next
     await false
 }
 
@@ -95,7 +95,7 @@ task Title () {
     }
     ray.play_sound(start)
     ray.stop_music(music)
-    set pub = :gameplay
+    set task.next = :gameplay
     await false
 }
 
@@ -167,10 +167,8 @@ task Gameplay () {
     var stopped = false
     pin tmusic = ray.music("resources/audio/ritual.ogg")
     ray.play_music(tmusic)
-    pin shown = spawn {                 ;; [trace]: the level as the C prints it, while shown
-        set pub = [p=p, level=level]
-        await false
-    }
+    pin shown = spawn { await false }   ;; [trace]: the level as the C prints it, while shown
+    set shown.p, shown.level = p, level
     set :out game = shown
 
     ;; the game, until the lights are lit or the time is over
@@ -264,7 +262,7 @@ task Gameplay () {
             if level != prev {
                 loop _,e in enemies { reset(e) }
             }
-            set shown.pub.level = level
+            set shown.level = level
             set ritual_time = frames / 60
             if (99 - ritual_time) <= 0 {
                 set ritual_time = 99
@@ -352,7 +350,7 @@ task Gameplay () {
                 ray.text_ex(font, to.stringf("NEXT STARS ALIGNMENT IN %d YEARS", stars), 200, 360, 50, 0, ray.WHITE)
                 ray.text_ex(font, "PRESS ENTER to GO HOME...", 260, 480, 60, 0, ray.WHITE)
                 if ray.key_pressed(:Enter) {
-                    set pub = :title
+                    set task.next = :title
                 }
             }
             if ritual {
@@ -370,7 +368,7 @@ task Gameplay () {
                 set ritual = ritual + 0.02
                 ray.music_volume(tmusic, 1 - ritual)
                 if ritual > 1 {
-                    set pub = [to=:logo, now=true]
+                    set task.next = [to=:logo, now=true]
                 }
             }
         }
@@ -398,7 +396,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(to.stringf("%d %d %d %.6f %d", ray.frame(), game.pub.p.x, game.pub.p.y, energy, game.pub.level))
+                print(to.stringf("%d %d %d %.6f %d", ray.frame(), game.p.x, game.p.y, energy, game.level))
             } else {
                 print(to.stringf("%d", ray.frame()))
             }

@@ -80,8 +80,8 @@ task Blink (from, s, x, y) {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, \{ ray.play_music(music) })
-    await :frame -> filter \{ l.pub }
-    set pub = l.pub
+    await :frame -> filter \{ l.next }
+    set task.next = l.next
     await false
 }
 
@@ -111,7 +111,7 @@ task Title () {
             break
         }
     }
-    set pub = :gameplay
+    set task.next = :gameplay
     await false
 }
 
@@ -136,7 +136,7 @@ task Ending () {
     }
     spawn Blink(120, "mouse click to return", 300, 464)
     await :frame -> filter \{ ray.mouse_pressed(0) }
-    set pub = :title
+    set task.next = :title
     await false
 }
 
@@ -161,10 +161,8 @@ task Gameplay () {
         warp = 395, synchro = 0.2, combo = 0, max = 0,
         collected = 0, current = 0, speed = 7, paused = false,
     ]
-    pin shown = spawn {                 ;; [trace]: the gameplay, while it is shown
-        set pub = g
-        await false
-    }
+    pin shown = spawn { await false }   ;; [trace]: the gameplay, while it is shown
+    set shown.state = g
     set :out game = shown
     val gx = g.x
     pin samples = `:value wc_samples(RL_F($gx), GetScreenHeight())`
@@ -312,7 +310,7 @@ task Gameplay () {
     }
 
     await logic
-    set pub = :ending
+    set task.next = :ending
     await false
 }
 
@@ -330,8 +328,8 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(to.stringf("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.pub.y, game.pub.collected,
-                    game.pub.combo, game.pub.current, game.pub.synchro, game.pub.speed, game.pub.warp))
+                print(to.stringf("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.state.y, game.state.collected,
+                    game.state.combo, game.state.current, game.state.synchro, game.state.speed, game.state.warp))
             } else {
                 print(to.stringf("%d %d", ray.frame(), ending))
             }

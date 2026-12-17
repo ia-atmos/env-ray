@@ -523,7 +523,7 @@ task Level (n) {
             await :frame -> drop(v.first - 1)
         }
         await :frame -> filter \{ pressed() }
-        set pub = true
+        set task.done = true
         await false
     } with {
         val name = to.stringf("LEVEL %02d", n)
@@ -586,8 +586,8 @@ spawn {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, \{ ray.play_sound(win) })
-    await :frame -> filter \{ l.pub }
-    set pub = true
+    await :frame -> filter \{ l.next }
+    set task.done = true
     await false
 }
 
@@ -650,8 +650,8 @@ loop {
         set alpha, trans, dst = 0, false, -1
         mute s(false)
     }
-    await :frame -> filter \{ s.pub || trans }
-    if s.pub {
+    await :frame -> filter \{ s.done || trans }
+    if s.done {
         if current == 0 {
             request(1)
             init(0)

@@ -1494,7 +1494,7 @@ task Gameplay () {
         fall_step()
         until G.finish == 1
     }
-    set pub = :ending
+    set task.next = :ending
     await false
 }
 

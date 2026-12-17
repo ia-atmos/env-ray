@@ -89,9 +89,9 @@ func button (x, y, w, h, text, forced) {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame -> filter \{ l.pub }
+    await :frame -> filter \{ l.next }
     ray.play_music(music)
-    set pub = l.pub
+    set task.next = l.next
     await false
 }
 
@@ -129,7 +129,7 @@ task Title () {
             set y = math.min(y + 3, 40)
             set title_frames += 1
             if ray.key_pressed(:Enter) {
-                set pub = :gameplay
+                set task.next = :gameplay
             }
         }
     }
@@ -139,7 +139,7 @@ task Title () {
         ray.draw_texture(ttitle, (W//2) - (ray.texture_width(ttitle)//2), y, ray.WHITE)
         if title_frames > 180 {
             if button((W//2) - (440//2), 580, 440, 80, "START DATE!", -1) {
-                set pub = :gameplay
+                set task.next = :gameplay
             }
         }
         ray.text("powered by", 20, (H - ray.texture_height(tlogo)) - 35, 10, ray.BLACK)
@@ -171,7 +171,7 @@ task Gameplay () {
                 set player_base = player ++ []
             }
             if ray.key_pressed(:Enter) {
-                set pub = :ending
+                set task.next = :ending
             }
         }
     }
@@ -197,7 +197,7 @@ task Gameplay () {
         ray.end_texture_mode()
         ray.draw_texture_pro(target, 0, 0, 720, -720, 970, 40 + 70, 260, 260, 0, 0, 0, ray.WHITE)
         if button(970, 580, 260, 90, "GO DATE!", -1) {
-            set pub = :ending
+            set task.next = :ending
         }
     }
 }
@@ -210,7 +210,7 @@ task Ending () {
     customize(dating)
     spawn {
         await :key.dn [key=:Enter]
-        set pub = :title
+        set task.next = :title
         ray.play_sound(coin)
     }
     spawn {
@@ -270,7 +270,7 @@ task Ending () {
             }
         }
         if button(W - 280, 60, 260, 80, "AGAIN!", -1) {
-            set pub = :title
+            set task.next = :title
         }
     }
 }

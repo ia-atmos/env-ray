@@ -237,7 +237,7 @@ task LogoScreen () {
     pin cw = ray.texture("resources/textures/cw_logo.png")
     do {
         pin l = spawn scr.Logo(:title, nil)
-        await :frame -> filter \{ l.pub }
+        await :frame -> filter \{ l.next }
     }
     var alpha = 0
     spawn {
@@ -253,7 +253,7 @@ task LogoScreen () {
         await :frame
         set alpha = alpha - 0.02
     }
-    set pub = :title
+    set task.next = :title
     await false
 }
 
@@ -290,7 +290,7 @@ task Title () {
     }
     set tl, ml = 12, 7
     ray.stop_music(music)
-    set pub = :mission
+    set task.next = :mission
     await false
 }
 
@@ -383,7 +383,7 @@ task Mission () {
     }
     set show_button = false
     ray.stop_music(music)
-    set pub = :gameplay
+    set task.next = :gameplay
     await false
 }
 
@@ -497,7 +497,7 @@ task Gameplay () {
             }
         }
         if can_send && (ray.key_pressed(:Enter) || button_pressed(fxbutton)) {
-            set pub = :ending
+            set task.next = :ending
         }
     }
 }
@@ -550,9 +550,9 @@ task Ending () {
     if mission >= MISSIONS {
         set mission = 0
         ray.play_music(music)
-        set pub = :title
+        set task.next = :title
     } else {
-        set pub = :mission
+        set task.next = :mission
     }
     await false
 }

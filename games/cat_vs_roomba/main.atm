@@ -40,8 +40,8 @@ func scroll (x) {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(:title, nil)
-    await :frame -> filter \{ l.pub }
-    set pub = l.pub
+    await :frame -> filter \{ l.next }
+    set task.next = l.next
     await false
 }
 
@@ -94,7 +94,7 @@ task Title () {
     }
     await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
-    set pub = :gameplay
+    set task.next = :gameplay
     await false
 }
 
@@ -130,7 +130,7 @@ task Ending () {
     }
     await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
     ray.play_sound(coin)
-    set pub = :title
+    set task.next = :title
     await false
 }
 
@@ -220,10 +220,8 @@ task Gameplay () {
     }
     set result = 0
     pin g = [time=180, rx=100, ry=100, cx=(30*TILE) + OX, cy=TILE + OY, mx=-1, my=-1]
-    pin shown = spawn {                 ;; [trace]: the game, while it is shown
-        set pub = g
-        await false
-    }
+    pin shown = spawn { await false }   ;; [trace]: the game, while it is shown
+    set shown.state = g
     set :out game = shown
 
     pin percent = func () {
@@ -295,7 +293,7 @@ task Gameplay () {
         if percent() >= 80 {
             set result = 1
         }
-        set pub = :ending
+        set task.next = :ending
     }
     ;; the roomba, the tiles, the popups, the clicks, the sounds
     var walking = false
@@ -417,7 +415,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             if game && !(game ?? :dead) {
-                print(to.stringf("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.pub.time, game.pub.rx, game.pub.ry, game.pub.cx, game.pub.cy))
+                print(to.stringf("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.state.time, game.state.rx, game.state.ry, game.state.cx, game.state.cy))
             } else {
                 print(to.stringf("%d %d %d", ray.frame(), score, result))
             }
