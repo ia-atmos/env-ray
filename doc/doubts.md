@@ -80,3 +80,21 @@ options, the choice, why. The author checks at the end.
 - `mute` does not stop the reaction that is running: the screens rely on
   it (screens-labels.md). Not in the manual, as far as I found; worth a
   sentence there.
+
+## Idioms (`make test-idioms`, lang tst/idioms.sh)
+
+MUST: one hit, fixed (platformer: `grounded` in the pattern). Now none.
+
+SHOULD, by their signals:
+
+| id | hits | choice |
+|---|---|---|
+| `predicate-parens` | 13 | fixed |
+| `step-on-clock` | 79 | kept: the ports step by frame, as their C does, and the traces are per frame; a step on `:clock` would change every run |
+| `function-by-name` | 3 | kept: `pressed`, `popup` and `speed_particle` take no argument, and the stage would pass `it` |
+| `library-clamp-random` | 1 | kept: platformer's `sign` has a dead zone (`< 0.0001` is 0), which no library function has |
+
+The SHOULD entries with no signal (review only) were read; none asked for
+a change that the PORTS rewrite above did not already make, but for
+`draw-spawn-first` and `end-par-branch`, which are the drawing flags kept
+above (a proposal for the author).
