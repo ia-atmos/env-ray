@@ -84,7 +84,6 @@ pin camera = [ox=W/2, oy=H/2, tx=(500*SPACING)/2, ty=(500*SPACING)/2, zoom=1]
 var alive, gens = 0, 0
 var interval = 0.2
 var last = 0                    ;; the time of the last generation
-var mode = :draw                ;; (for the trace)
 
 ;; One generation, if the interval has passed since the last one.
 func generation () {
@@ -149,7 +148,6 @@ spawn {
 ;; in the middle of a frame acts in the parts that are left of it.
 
 task Draw () {
-    set mode = :draw
     par {
         loop on :f1 {
             if alive == 0 {
@@ -173,7 +171,6 @@ task Draw () {
 }
 
 task Play () {
-    set mode = :play
     par {
         loop on :f1 {
             if alive == 0 {
@@ -196,22 +193,27 @@ task Play () {
     }
 }
 
-spawn {
+pin modes = spawn {
     loop {
+        ::drawing::
         watching :to.play {
             await Draw()
         }
+        ::playing::
         watching :to.draw {
             await Play()
         }
     }
+}
+func mode () {
+    if modes ?? ::playing:: => :play => :draw
 }
 
 spawn {
     loop on :draw {
         ray.clear(ray.BLACK)
         ray.rectangle(5, 5, 300, 110, ray.fade(ray.RAYWHITE, 0.9))
-        ray.text(if mode == :play => "Play mode" => "Draw mode", 10, 10, 20, ray.BLACK)
+        ray.text(if mode() == :play => "Play mode" => "Draw mode", 10, 10, 20, ray.BLACK)
         ray.text(to.stringf("Generation: %d (Max: %d)", gens, MAX), 10, 35, 20, ray.BLACK)
         ray.text(to.stringf("Cells: %d", alive), 10, 60, 20, ray.BLACK)
         ray.text(to.stringf("Generation interval: %.1fs", interval), 10, 85, 20, ray.BLACK)
@@ -225,7 +227,7 @@ spawn {
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            print(to.stringf("%d %s %d %d %.6f %.6f %.6f %.6f %.6f %.6f", ray.frame(), mode, gens, alive, interval,
+            print(to.stringf("%d %s %d %d %.6f %.6f %.6f %.6f %.6f %.6f", ray.frame(), mode(), gens, alive, interval,
                 camera.zoom, camera.ox, camera.oy, camera.tx, camera.ty))
         }
     }
