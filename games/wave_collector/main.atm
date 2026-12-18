@@ -327,7 +327,7 @@ pin screens = spawn scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if game && !(game ?? :dead) {
+            if game && !(game ?? ::dead::) {
                 print(to.stringf("%d %d %.4f %d %d %d %.6f %.4f %d", ray.frame(), ending, game.state.y, game.state.collected,
                     game.state.combo, game.state.current, game.state.synchro, game.state.speed, game.state.warp))
             } else {
