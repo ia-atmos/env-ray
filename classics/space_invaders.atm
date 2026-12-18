@@ -47,18 +47,24 @@ task Enemy (g, game, i, e) {
     }
 }
 
-;; A shot: a slot that waits to be fired, flies, and is free again. The
-;; first free slot takes the request of the gun, and moves at once, in the
-;; order of the slots, as in the C. In each frame it checks every enemy in
-;; order, even after a hit: one shot may take more than one enemy.
+;; A shot: a slot that waits to be fired (`::idle::`, until `:fire` from
+;; the dispatcher of the game), flies (`::flying::`), and is free again. A
+;; flying shot moves when the game says (`:step`), in the order of the
+;; slots, as in the C, from the frame that fires it. In each step it checks
+;; every enemy in order, even after a hit: one shot may take more than one
+;; enemy (doc/space_invaders-labels.md).
 task Shot (g, game) {
     par {
         loop {
-            set pub.shot = nil
-            await :frame -> filter \{ g.fire }
-            val f = g.fire
-            set pub.shot, g.fire = f, nil
+            ::idle::
+            do {
+                val _, f = await :fire
+                set pub.shot = f
+            }
+            ::flying::
             loop {
+                await :step
+                val f = pub.shot
                 set f.x += 7
                 var done = (f.x + 10) >= W
                 loop _,en in g.enemies {
@@ -73,12 +79,11 @@ task Shot (g, game) {
                     emit @game :rearm
                 }
                 until done
-                await :frame
             }
         }
     } with {
         loop on :draw {
-            if pub.shot {
+            if pub ?? ::flying:: {
                 ray.rectangle_v(pub.shot.x, pub.shot.y, 10, 5, ray.MAROON)
             }
         }
@@ -94,8 +99,8 @@ task Shot (g, game) {
 task Play () {
     ;; its state: the player (20x20), the 50 enemies of the game, which its
     ;; waves take in order, the enemies in play, in order ([x=,y=], 10x10),
-    ;; the score, and the shot that the gun asks of the first free slot
-    pin g = [player=[x=20, y=50], all=[], enemies=[], score=0, fire=nil]
+    ;; and the score
+    pin g = [player=[x=20, y=50], all=[], enemies=[], score=0]
     loop i in 50 {
         val x = ray.random(W, W + 1000)
         val y = ray.random(0, H - 10)
@@ -173,14 +178,36 @@ task Play () {
                     loop in 4 {
                         await :frame -> filter \{ ray.key_down(:Space) }
                     }
-                    set g.fire = [x=g.player.x, y=g.player.y + 5]
+                    emit @pub :shoot, [x=g.player.x, y=g.player.y + 5]
                 }
             }
         }
     }
     pin shots = tasks(50)
+    spawn {
+        ;; the dispatcher: a request of the gun goes to the first free slot
+        loop {
+            val _, f = await :shoot
+            loop s in shots {
+                if s ?? ::idle:: {
+                    emit @s :fire, f
+                    break
+                }
+            }
+        }
+    }
     loop in 50 {
         spawn @shots Shot(g, pub)
+    }
+    spawn {
+        ;; the flying shots move, in the order of the slots, after the gun
+        loop on :frame {
+            loop s in shots {
+                if s ?? ::flying:: {
+                    emit @s :step
+                }
+            }
+        }
     }
     spawn {
         par {
