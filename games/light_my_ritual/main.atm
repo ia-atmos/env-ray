@@ -91,7 +91,7 @@ task Title () {
     }
     loop on :frame {
         set title_alpha = math.min(title_alpha + 0.005, 1)
-        until ray.key_pressed(:Enter) || ray.mouse_pressed(0)
+        until (ray.key_pressed(:Enter) || ray.mouse_pressed(0))
     }
     ray.play_sound(start)
     ray.stop_music(music)

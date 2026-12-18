@@ -58,7 +58,7 @@ task Logic (g) {
             val self = loop i in (1, #snake) {
                 until same(h, snake@i)
             }
-            until wall || self
+            until (wall || self)
             emit :moved [tail=tail]
             await :frame -> drop(4)
         }

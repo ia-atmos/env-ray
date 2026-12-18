@@ -1257,12 +1257,12 @@ func leaf_spawn () {
             } else {
                 if counter == 1 {
                     loop {
-                        until !((lp == pl@0) || check_pos(lp))
+                        until (!((lp == pl@0) || check_pos(lp)))
                         set lp = ray.random(0, 4)
                     }
                 } else {
                     loop {
-                        until !(((lp == pl@1) || (lp == pl@0)) || check_pos(lp))
+                        until (!(((lp == pl@1) || (lp == pl@0)) || check_pos(lp)))
                         set lp = ray.random(0, 4)
                     }
                 }
@@ -1482,7 +1482,7 @@ task Gameplay () {
     loop on :frame {
         countdown_step()
         if G.play { play_step() }
-        until G.play || !G.player_active
+        until (G.play || !G.player_active)
     }
     if G.player_active {
         loop on :frame {

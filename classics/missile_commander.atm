@@ -162,7 +162,7 @@ task Play () {
     loop on :frame {
         val l = loop _,x in g.launchers { until x.on }
         val b = loop _,x in g.buildings { until x.on }
-        until !l || !b
+        until (!l || !b)
     }
 }
 

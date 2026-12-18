@@ -544,7 +544,7 @@ task Ending () {
                 set scale, ready = 1, true
             }
         }
-        until ready && (ray.key_pressed(:Enter) || button_pressed(fxbutton))
+        until (ready && (ray.key_pressed(:Enter) || button_pressed(fxbutton)))
     }
     set mission += 1
     if mission >= MISSIONS {

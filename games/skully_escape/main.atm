@@ -412,7 +412,7 @@ task Room (name) {
                 } else {
                     set R.buffer, R.letters, over = "", 0, true
                 }
-                until over || ray.key_pressed(:Enter)
+                until (over || ray.key_pressed(:Enter))
             }
         } with {
             loop on :draw {
@@ -424,7 +424,7 @@ task Room (name) {
         par :any {
             loop on :frame {
                 set R.mc += 1
-                until ray.key_pressed(:Enter) || ray.mouse_pressed(0)
+                until (ray.key_pressed(:Enter) || ray.mouse_pressed(0))
             }
         } with {
             loop on :draw {
@@ -553,7 +553,7 @@ task Title () {
     spawn Blink("PRESS ENTER to START")
     loop on :frame {
         set title_alpha = math.min(title_alpha + 0.005, 1)
-        until ray.key_pressed(:Enter) || ray.mouse_pressed(0)
+        until (ray.key_pressed(:Enter) || ray.mouse_pressed(0))
     }
     emit @pub :next, :attic
     await false
@@ -573,7 +573,7 @@ task Ending () {
     spawn Blink("PRESS ENTER or CLICK")
     loop on :frame {
         set ending_alpha = math.min(ending_alpha + 0.005, 1)
-        until ray.key_pressed(:Enter) || ray.mouse_pressed(0)
+        until (ray.key_pressed(:Enter) || ray.mouse_pressed(0))
     }
     emit @pub :next, :title
     await false

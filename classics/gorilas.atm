@@ -169,7 +169,7 @@ task Play () {
                 await :frame
             }
         }
-        until !(g.players@0).alive || !(g.players@1).alive
+        until (!(g.players@0).alive || !(g.players@1).alive)
         set turn = (turn + 1) % 2
     }
 }
