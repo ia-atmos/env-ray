@@ -500,7 +500,8 @@ func init (n) {
 }
 
 ;; A level: played until done, with its time in seconds; then, after a
-;; wait, a click goes on. A level done before is not played again.
+;; wait, a click goes on (`:finished`). A level done before is not played
+;; again.
 task Level (n) {
     val v = LEVELS@n
     val L = v.L
@@ -523,7 +524,7 @@ task Level (n) {
             await :frame -> drop(v.first - 1)
         }
         await :frame -> filter \{ pressed() }
-        set pub.done = true
+        emit @pub :finished
         await false
     } with {
         val name = to.stringf("LEVEL %02d", n)
@@ -567,8 +568,8 @@ spawn {
     }
 }
 
-;; the keys 0 to 9 jump to a level, before the screen updates (9 inits the
-;; level 08, as in the C)
+;; the keys 0 to 9 jump to a level (`:jump`), before the screen updates (9
+;; inits the level 08, as in the C)
 spawn {
     loop on :frame {
         if !trans {
@@ -579,6 +580,7 @@ spawn {
             if k != nil {
                 request(k + 1)
                 init(if k == 9 => 8 => k)
+                emit @:global :jump
             }
         }
     }
@@ -586,8 +588,8 @@ spawn {
 
 task LogoScreen () {
     pin l = spawn scr.Logo(true, nil, \{ ray.play_sound(win) })
-    await :frame -> filter \{ l.next }
-    set pub.done = true
+    await @l :next
+    emit @pub :finished
     await false
 }
 
@@ -650,8 +652,8 @@ loop {
         set alpha, trans, dst = 0, false, -1
         mute s(false)
     }
-    await :frame -> filter \{ s.done || trans }
-    if s.done {
+    val e = await <@s :finished || :jump>
+    if e ?? :finished {
         if current == 0 {
             request(1)
             init(0)

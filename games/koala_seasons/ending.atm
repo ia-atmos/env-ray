@@ -162,8 +162,8 @@ task Ending () {
             if E.replaying {
                 set E.replay += 1
                 if E.replay >= 30 {
-                    set pub.next = :gameplay
-                    set S.initSeason = ray.random(0, 3)
+                    set S.initSeason = ray.random(0, 3)   ;; before :next, which starts the gameplay
+                    emit @pub :next, :gameplay
                 }
                 set E.play_color = ray.GOLD
             }

@@ -7,12 +7,15 @@
 ;;      await scr.Screens([logo=Logo, title=Title, ...], :logo)
 ;;
 ;; A screen is a task that updates in :frame and draws in :draw; when
-;; it is done, it sets its field `next` to the name of the next screen, and goes on
-;; being drawn while the screen fades to white. Then it is aborted (its
-;; resources go with it), and the next screen starts, still under the white,
-;; which fades in one frame (as the C does: `(int)transAlpha <= 0` holds as
-;; soon as the alpha leaves 1). A new screen updates from the second frame
-;; after it starts, as in the C.
+;; it is done, it emits `:next` at its place with the name of the next
+;; screen (`emit @pub :next, :title`), and goes on being drawn while the
+;; screen fades to white. The event comes in :frame; from another event
+;; (:draw, where the C may finish a screen, or a key), it is `:next.later`,
+;; which takes effect in the next :frame, as the C does in its next update.
+;; Then it is aborted (its resources go with it), and the next screen
+;; starts, still under the white, which fades in one frame (as the C
+;; does: `(int)transAlpha <= 0` holds as soon as the alpha leaves 1). A new
+;; screen updates from the second frame after it starts, as in the C.
 import math
 
 ;; The logo of raylib: a blinking corner, two bars, two bars, the letters,
@@ -81,7 +84,7 @@ task Logo (after, bars, written) {
                 set alpha = alpha - 0.02
                 if alpha <= 0 {
                     set alpha = 0
-                    set pub.next = after
+                    emit @pub :next, after
                     await false
                 }
                 await :frame
@@ -148,11 +151,14 @@ task Screens (screens, first, fade) {
             set pub.trans, pub.alpha = false, 0
             mute s(false)
         }
-        await :frame -> filter \{ s.next }
-        if s.next ?? :table {
+        val e, nxt = await @s :next
+        if e ?? :next.later {
+            await :frame
+        }
+        if nxt ?? :table {
             ;; [to=, now=true]: the next screen at once, with no fade, as the
             ;; ChangeToScreen of the C; it updates from the next frame
-            set name, fresh = s.next.to, false
+            set name, fresh = nxt.to, false
         } else {
         ;; the fade, over the screen, which is drawn but no more updated
         mute <!:draw> s(true)
@@ -169,7 +175,7 @@ task Screens (screens, first, fade) {
             set pub.alpha = alpha
             until f.into(alpha)
         }
-        set name, fresh = s.next, true
+        set name, fresh = nxt, true
         }
     }
 }
