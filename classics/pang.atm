@@ -23,7 +23,6 @@ ray.window [title="classic game: pang", width=W, height=H, fps=60]
 pin var player = [x=0, y=0]
 pin var shot = nil                ;; [x=, y=, lx=, ly=]: the shot and where it was fired
 var score, destroyed = 0, 0
-var phase  = :play              ;; :play, :pause, :won, or :over (for the trace)
 
 ;; The popups of points: 5 slots, as in the C. They rise and fade in every
 ;; frame, after its logic, even in a pause or after the game.
@@ -54,11 +53,12 @@ func popup (x, y, value) {
 }
 
 ;; A ball: bounces with gravity, when the logic says (`:move`), until it is
-;; hit (`:hit`); then stays drawn, faded, where it was, in its place in the
-;; drawing order.
+;; hit (`:hit`, `::alive::`); then stays drawn, faded, where it was, in its
+;; place in the drawing order (`::ghost::`).
 task Ball (b, r, points, color, gravity, top) {
     set pub.ball = b
-    set b.on, b.r, b.points = true, r, points
+    set b.r, b.points = r, points
+    ::alive::
     par :any {
         loop on :move {
             set b.x = b.x + b.vx
@@ -82,7 +82,7 @@ task Ball (b, r, points, color, gravity, top) {
     } with {
         await :hit
     }
-    set b.on = false
+    ::ghost::
     val faded = ray.fade(ray.LIGHTGRAY, 0.3)
     loop on :draw {
         ray.circle_v(b.x, b.y, r, faded)
@@ -94,7 +94,7 @@ task Ball (b, r, points, color, gravity, top) {
 task Logic (game, bigs, mediums, smalls) {
     pin touches = func (pool, c) {
         loop t in pool {
-            until t.ball.on && ray.check_collision_circles(c.x, c.y, 12, t.ball.x, t.ball.y, t.ball.r)
+            until (t ?? ::alive::) && ray.check_collision_circles(c.x, c.y, 12, t.ball.x, t.ball.y, t.ball.r)
         }
     }
     ;; the shot against the first ball of a pool that it touches; it splits
@@ -102,7 +102,7 @@ task Logic (game, bigs, mediums, smalls) {
     pin hits = func (pool, smaller, r, points, color, gravity, vy) {
         loop t in pool {
             val b = t.ball
-            if b.on && ((b.x - b.r) <= shot.lx) && ((b.x + b.r) >= shot.lx) && ((b.y + b.r) >= shot.y) {
+            if (t ?? ::alive::) && ((b.x - b.r) <= shot.lx) && ((b.x + b.r) >= shot.lx) && ((b.y + b.r) >= shot.y) {
                 set shot = nil
                 emit @t :hit
                 set destroyed += 1
@@ -201,9 +201,10 @@ task Play () {
         await logic
     } with {
         loop {
+            ::running::
             await :key.dn [char='p']
             mute logic(true)
-            set phase = :pause
+            ::pause::
             watching :key.dn [char='p'] {
                 val s = "GAME PAUSED"
                 loop on :draw {
@@ -211,11 +212,10 @@ task Play () {
                 }
             }
             mute logic(false)
-            set phase = :play
         }
     }
     if r == :won {
-        set phase = :won
+        ::won::
         watching :key.dn [key=:Enter] {
             val s1 = "YOU WIN!"
             val s2 = "PRESS [ENTER] TO PLAY AGAIN"
@@ -234,15 +234,54 @@ spawn {
     }
 }
 
+var current = nil               ;; the running Play, for phase()
+
+;; The games, one after the other. The phase, for the trace, is the last
+;; label passed (doc/pang-labels.md).
+task Main () {
+    loop {
+        ::play::
+        val r = do {
+            pin play = spawn Play()
+            set :out current = play
+            await play
+        }
+        if r == :over {
+            ::over::
+            watching :key.dn [key=:Enter] {
+                val s = "PRESS [ENTER] TO PLAY AGAIN"
+                loop on :draw {
+                    ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.LIGHTGRAY)
+                }
+            }
+            await :frame         ;; the frame of ENTER only starts the next game
+        } else {
+            ::again::
+            await :frame
+        }
+    }
+}
+pin main = spawn Main()
+func phase () {
+    ifs {
+        main ?? ::over::  => :over
+        main ?? ::again:: => :won
+        current ?? ::won::   => :won
+        current ?? ::pause:: => :pause
+        else              => :play
+    }
+}
+
 ;; [trace] of the test mode: one line per frame, after its logic (in the
 ;; frame of a game over, the phase only)
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if phase == :over {
-                print(to.stringf("%d %s", ray.frame(), phase))
+            val ph = phase()
+            if ph == :over {
+                print(to.stringf("%d %s", ray.frame(), ph))
             } else {
-                print(to.stringf("%d %s %.1f %d %d %s", ray.frame(), phase, player.x, score, destroyed,
+                print(to.stringf("%d %s %.1f %d %d %s", ray.frame(), ph, player.x, score, destroyed,
                     if shot => to.stringf("%.1f", shot.y) => "-"))
             }
         }
@@ -250,17 +289,4 @@ spawn {
 }
 ;; [/trace]
 
-loop {
-    set phase = :play
-    val r = await Play()
-    if r == :over {
-        set phase = :over
-        watching :key.dn [key=:Enter] {
-            val s = "PRESS [ENTER] TO PLAY AGAIN"
-            loop on :draw {
-                ray.text(s, (ray.width()//2) - (ray.measure(s,20)//2), (ray.height()//2) - 50, 20, ray.LIGHTGRAY)
-            }
-        }
-    }
-    await :frame         ;; the frame of ENTER only starts the next game
-}
+await main
