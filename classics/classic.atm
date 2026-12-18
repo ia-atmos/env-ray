@@ -13,23 +13,26 @@
 ;;
 ;; From raylib-games (zlib license): the shared part of the classics.
 
-var state = :play               ;; :play, :pause, or :over
+var game = nil                  ;; the running Classic, for phase()
 
-task Classic (Play) {
+task Frame (Play) {
     spawn {
         loop on :draw {
             ray.clear(ray.RAYWHITE)
         }
     }
     loop {
+        ::play::
         do {
-            set state = :play
             pin play = spawn Play()
-            spawn {
+            par :any {
+                await play
+            } with {
                 loop {
+                    ::running::
                     await :key.dn [char='p']
                     mute <!:draw> play(true)
-                    set state = :pause
+                    ::pause::
                     watching :key.dn [char='p'] {
                         val s = "GAME PAUSED"
                         loop on :draw {
@@ -37,12 +40,10 @@ task Classic (Play) {
                         }
                     }
                     mute play(false)
-                    set state = :play
                 }
             }
-            await play
         }
-        set state = :over
+        ::over::
         watching :key.dn [key=:Enter] {
             val s = "PRESS [ENTER] TO PLAY AGAIN"
             loop on :draw {
@@ -53,8 +54,19 @@ task Classic (Play) {
     }
 }
 
+task Classic (Play) {
+    pin c = spawn Frame(Play)
+    set :out game = c
+    await c
+}
+
+;; :play, :pause, or :over: where the game is (for the traces)
 func phase () {
-    state
+    ifs {
+        game ?? ::pause:: => :pause
+        game ?? ::over::  => :over
+        else              => :play
+    }
 }
 
 [Classic=Classic, phase=phase]

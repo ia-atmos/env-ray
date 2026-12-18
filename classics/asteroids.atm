@@ -6,7 +6,8 @@
 ;; Ported to Atmos: an altered version of `classics/src/asteroids.c` of
 ;; raysan5/raylib-games. The game is the same; its control is written as
 ;; sequences: `gameOver`, `pause`, `victory`, the `active` flags, and
-;; `lifeSpawn` of the C became tasks, awaits, and a mute.
+;; `lifeSpawn` of the C became tasks, awaits, labels, and a mute (see
+;; doc/asteroids-labels.md).
 import math, string, to
 
 val classic = import "classic.atm"
@@ -22,7 +23,6 @@ ray.window [title="classic game: asteroids", width=W, height=H, fps=60]
 
 pin var ship = [x=0, y=0, rot=0, acc=0, cx=0, cy=0]
 var kills = 0                   ;; for the trace
-pin var fire = nil                  ;; the ship asks the first free shot, in this frame
 
 ;; The collider, a circle ahead of the center, as in the C (sin and cos on
 ;; doubles, stored in floats).
@@ -32,7 +32,7 @@ func collider () {
     set ship.cy = ship.y - (math.cos(a) * (SHIP_H/2.5))
 }
 
-task Ship () {
+task Ship (game) {
     par {
         loop on :frame {
             if ray.key_down(:Arrow.Left)  { set ship.rot -= 5 }
@@ -66,8 +66,8 @@ task Ship () {
             }
             collider()
             if ray.key_pressed(:Space) {
-                set fire = [x=ship.x + (math.sin(a)*SHIP_H), y=ship.y - (math.cos(a)*SHIP_H),
-                            sx=(1.5*math.sin(a))*SPEED, sy=(1.5*math.cos(a))*SPEED, rot=ship.rot]
+                emit @game :shoot, [x=ship.x + (math.sin(a)*SHIP_H), y=ship.y - (math.cos(a)*SHIP_H),
+                                   sx=(1.5*math.sin(a))*SPEED, sy=(1.5*math.cos(a))*SPEED, rot=ship.rot]
             }
         }
     } with {
@@ -85,7 +85,8 @@ task Ship () {
 ;; moved before it, and moves across the borders; once destroyed (`:hit`),
 ;; stays drawn, faded, where it was, in its place in the drawing order.
 task Meteor (game, m, r, color) {
-    set pub.rock, pub.on = m, true
+    set pub.rock = m
+    ::alive::
     par :any {
         loop on :frame {
             if ray.check_collision_circles(ship.cx, ship.cy, 12, m.x, m.y, r) {
@@ -109,23 +110,26 @@ task Meteor (game, m, r, color) {
     } with {
         await :hit
     }
-    set pub.on = false
+    ::ghost::
     val faded = ray.fade(ray.LIGHTGRAY, 0.3)
     loop on :draw {
         ray.circle_v(m.x, m.y, r, faded)
     }
 }
 
-;; A shot: a slot that waits to be fired, flies for 60 frames, until it
-;; leaves the screen, or until it hits (`:hit`), and is free again. The
-;; first free slot takes the request of the ship, in the same frame.
+;; A shot: a slot that waits to be fired (`::idle::`, until `:fire` from the
+;; dispatcher of the game), flies (`::flying::`) for 60 frames, until it
+;; leaves the screen, or until it hits (`:hit`), and is free again.
 task Shot () {
     loop {
-        set pub.shot = nil
-        await :frame -> filter \{ fire }
-        val f = fire
-        set pub.shot, fire = f, nil
+        ::idle::
+        do {
+            val _, f = await :fire
+            set pub.shot = f
+        }
+        ::flying::
         watching :hit {
+            val f = pub.shot
             loop n in (1, 61) {
                 set f.x = f.x + f.sx
                 set f.y = f.y - f.sy
@@ -144,7 +148,7 @@ task Shot () {
 task Play () {
     set ship = [x=W//2, y=(H//2) - (SHIP_H/2), rot=0, acc=0, cx=0, cy=0]
     collider()
-    set kills, fire = 0, nil
+    set kills = 0
 
     ;; The big meteors start out of the center. As in the C, `ok` is not
     ;; reset after the speeds, so only the first one checks its x.
@@ -184,10 +188,22 @@ task Play () {
         [x=x, y=y, vx=vx, vy=vy]
     }
 
-    spawn Ship()
+    spawn Ship(pub)
     pin shots = tasks(10)
     loop in 10 {
         spawn @shots Shot()
+    }
+    ;; a request of the ship goes to the first free slot, in the same frame
+    spawn {
+        loop {
+            val _, f = await :shoot
+            loop s in shots {
+                if s ?? ::idle:: {
+                    emit @s :fire, f
+                    break
+                }
+            }
+        }
     }
     pin bigs = tasks()
     loop in 4 {
@@ -211,11 +227,11 @@ task Play () {
     spawn {
         loop on :frame {
             loop s in shots {
-                val p = s.shot
-                if p {
+                if s ?? ::flying:: {
+                    val p = s.shot
                     var hit = false
                     loop m in bigs {
-                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 40) {
+                        if (m ?? ::alive::) && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 40) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
                             split(mediums, m.rock, p.rot, 20)
@@ -223,7 +239,7 @@ task Play () {
                         }
                     }
                     loop m in mediums {
-                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 20) {
+                        if (m ?? ::alive::) && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 20) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
                             split(smalls, m.rock, p.rot, 10)
@@ -231,7 +247,7 @@ task Play () {
                         }
                     }
                     loop m in smalls {
-                        if m.on && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 10) {
+                        if (m ?? ::alive::) && ray.check_collision_circles(p.x, p.y, 2, m.rock.x, m.rock.y, 10) {
                             emit @m :hit
                             set kills, hit = kills + 1, true
                             break
@@ -247,7 +263,7 @@ task Play () {
     spawn {
         loop on :draw {
             loop s in shots {
-                if s.shot {
+                if s ?? ::flying:: {
                     ray.circle_v(s.shot.x, s.shot.y, 2, ray.BLACK)
                 }
             }
