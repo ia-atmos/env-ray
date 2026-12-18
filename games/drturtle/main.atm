@@ -257,13 +257,31 @@ spawn {
     }
 }
 
-var screen = 0                          ;; for the trace
+;; The screens: the title once, then the gameplay and the ending, again and
+;; again. The screen of the trace (0, 1, 2) is the last label passed.
+task Main () {
+    await Title()
+    loop {
+        ::gameplay::
+        await Gameplay()
+        ::ending::
+        await Ending()
+    }
+}
+pin main = spawn Main()
+func screen () {
+    ifs {
+        main ?? ::ending::   => 2
+        main ?? ::gameplay:: => 1
+        else                 => 0
+    }
+}
 
 ;; [trace] of the test mode: one line per frame, after its logic
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            var s = to.stringf("%d %d %d %d %.1f %d %d %.4f %d %d %d", ray.frame(), screen, game.rail, game.score,
+            var s = to.stringf("%d %d %d %d %.1f %d %d %.4f %d %d %d", ray.frame(), screen(), game.rail, game.score,
                 game.distance, game.food, if gameraMode => 1 => 0, game.speed, front, back, blue)
             loop i in N {
                 val e = game.enemies@i
@@ -277,10 +295,4 @@ spawn {
 }
 ;; [/trace]
 
-await Title()
-loop {
-    set screen = 1
-    await Gameplay()
-    set screen = 2
-    await Ending()
-}
+await main
