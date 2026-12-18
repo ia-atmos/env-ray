@@ -28,7 +28,6 @@ pin var incoming = []
 var px, py   = 0, 0
 var lines    = 0
 var fading   = ray.GRAY
-var active   = false            ;; a piece falls (pieceActive)
 var fast     = 0                ;; frames of fall of this piece, for DOWN
 
 func g (i, j) { grid@((i*GH) + j) }
@@ -114,7 +113,7 @@ func cells (f) {
     }
 }
 
-;; One step down, or the piece lands.
+;; One step down, or the piece lands: true if it lands.
 func fall () {
     var hit = false
     cells \(i, j) {
@@ -124,7 +123,6 @@ func fall () {
         cells \(i, j) {
             if g(i, j) == MOVING {
                 setg(i, j, FULL)
-                set active = false
             }
         }
     } else {
@@ -136,6 +134,7 @@ func fall () {
         }
         set py += 1
     }
+    hit
 }
 
 ;; A move to the side, with the arrow held; true if blocked.
@@ -220,7 +219,7 @@ func turn () {
 ;; One game: piece after piece, until a landed piece reaches the two top
 ;; rows.
 task Play () {
-    set grid, lines, fading, active, fast = [], 0, ray.GRAY, false, 0
+    set grid, lines, fading, fast = [], 0, ray.GRAY, 0
     set px, py = 0, 0
     loop i in GW {
         loop j in GH {
@@ -240,7 +239,9 @@ task Play () {
                 await :fall
                 until (n == 30) || (ray.key_down(:Arrow.Down) && (fast >= 30))
             }
-            fall()
+            if fall() {
+                emit @pub :landed
+            }
         }
     }
     spawn {
@@ -331,7 +332,7 @@ task Play () {
         await :frame
         val full = completion()
         create()
-        set active, fast = true, 0
+        set fast = 0
         until over()
         ;; the full lines blink for 33 frames, and go
         if full {
@@ -341,13 +342,15 @@ task Play () {
             }
             set lines += delete()
         }
-        ;; the piece falls until it lands
-        loop {
-            await :frame
-            set fast += 1
-            emit :fall
-            until over()
-            while active
+        ;; the piece falls until it lands (`:landed`, from the gravity, in
+        ;; the frame of fall: the sides and the turn see that frame too)
+        watching :landed {
+            loop {
+                await :frame
+                set fast += 1
+                emit :fall
+                until over()
+            }
         }
         until over()
     }
