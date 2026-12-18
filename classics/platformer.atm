@@ -140,7 +140,7 @@ task Physics (game) {
 ;; cuts its speed).
 task Jumper () {
     loop {
-        await :gravity -> filter \{ it.grounded && jump }
+        await :gravity [grounded=true] -> filter \{ jump }
         set player.vy = IMPULSE
         val e = await :gravity -> filter \{ it.grounded || !jump }
         if e.grounded {
