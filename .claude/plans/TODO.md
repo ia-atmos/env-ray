@@ -10,9 +10,11 @@ Items are `#N` (a standing rule of the author, 2026-11-18): unique in this sessi
 
 Sessions (by the name of their repository): this one is `env-ray`; the compiler is `atmos-lang` (session_011eECogKVQ7ZzmWCoMST2wK); everything about `pin` goes to `atmos-pin` (session_011eECogSDhkVfyt7qme5DLh); the events across environments, `envs` (session_011eECofYWTNPACTtUjHN4p6); Lessmilk is `ray-lessmilk` (session_011eECohyasjWkvCHdxGxJ6D).
 
-Last update: 2026-12-02.
+Last update: 2026-12-18.
 
 Before writing Atmos, read `.claude/plans/IDIOMS.md` of `ia-atmos/lang` (the author, 2026-11-26, `atmos#29`); a rule that comes out of his review of an excerpt here goes to `atmos`, with a before and an after (sent: #48, #49).
+
+Before writing or reworking any state machine (a game, a screen, an example), write its transitions as a table (from, event, to), then its nested skeleton (labels, `watching`, `loop`, `...` for the bodies), and show both to the author; the code waits for his review (the author, 2026-12-18, "3A", `PORTS.md` §0 of `ia-atmos/lang`, relayed by `atmos`). What is already reviewed needs nothing.
 
 At each big step (a milestone, a change of what is on screen), the report to the author shows a few screenshots (the author, 2026-11-26, relayed by `atmos`). Also, for each group of changes, one pair of short Atmos excerpts from that work, with file and line: one idiomatic, one bad (awkward, verbose, a workaround). Each excerpt takes a `#N` and is listed below (section E); each bad one says why, and what would make it better (the language, the environment, or the port).
 
