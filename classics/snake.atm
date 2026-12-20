@@ -67,14 +67,14 @@ task Logic (g) {
         ;; fruit is placed
         loop {
             set g.fruit = place(snake)
-            val e = await :moved -> filter \{ same(snake@0, g.fruit) }
+            val e = await :moved until same(snake@0, g.fruit)
             vector.insert(snake, e.tail)
         }
     } with {
         ;; the turns: at most one per step, never back
         loop {
             await :moved
-            val e = await :key.dn -> filter \{
+            val e = await :key.dn until (
                 match it.key {
                     :Arrow.Right => g.speed.x == 0
                     :Arrow.Left  => g.speed.x == 0
@@ -82,7 +82,7 @@ task Logic (g) {
                     :Arrow.Down  => g.speed.y == 0
                     else   => false
                 }
-            }
+            )
             set g.speed = match e.key {
                 :Arrow.Right => [x= SQUARE, y=0]
                 :Arrow.Left  => [x=-SQUARE, y=0]

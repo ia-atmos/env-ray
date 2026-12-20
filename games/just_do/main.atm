@@ -523,7 +523,7 @@ task Level (n) {
             set L.secs = L.frames // 60
             await :frame -> drop(v.first - 1)
         }
-        await :frame -> filter \{ pressed() }
+        await :frame until pressed()
         emit @pub :finished
         await false
     } with {

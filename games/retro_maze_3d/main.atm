@@ -429,7 +429,7 @@ task Credits () {
 ;; The end, found or lost, until ENTER.
 task Ending () {
     par :any {
-        await :frame -> filter \{ ray.key_pressed(:Enter) }
+        await :frame until ray.key_pressed(:Enter)
     } with {
         loop on :draw {
             center(if result == 1 => "YOU ARE FOUND!" => "YOU ARE LOST...", 100, SIZE * 2, GREEN3)

@@ -94,7 +94,7 @@ task Title () {
             if front <= -W { set front = 0 }
         }
     } with {
-        await :frame -> filter \{ ray.key_pressed(:Enter) }
+        await :frame until ray.key_pressed(:Enter)
     } with {
         spawn Blink("PRESS ENTER", (W//2) - 150, 480, 0, ray.WHITE)
         loop on :draw {
@@ -221,7 +221,7 @@ task Gameplay () {
 ;; The end of a game, until ENTER.
 task Ending () {
     par :any {
-        await :frame -> filter \{ ray.key_pressed(:Enter) }
+        await :frame until ray.key_pressed(:Enter)
     } with {
         loop on :draw {
             ray.rectangle(0, 0, W, H, ray.fade(ray.BLACK, 0.4))

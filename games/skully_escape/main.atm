@@ -601,7 +601,7 @@ spawn {
 ;; four lives again
 spawn {
     loop {
-        await :frame -> filter \{ P.dead }
+        await :frame until P.dead
         await :frame -> drop(79)
         set P.dead, P.lifes = false, 4
         set death = true
@@ -638,7 +638,7 @@ spawn {
             if sc.name == :ending {
                 set s = s ++ to.stringf(" %.4f", ending_alpha)
             }
-            if game && !(game ?? ::dead::) {
+            if game && !(game ?? ::void::) {
                 val R = game.R
                 set s = s ++ to.stringf(" %d %d %d %d %d %d %d", R.phase, R.mc, R.letters, R.frames,
                     bit(game.spec.searching), R.check, bit(R.hover))

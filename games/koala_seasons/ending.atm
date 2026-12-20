@@ -152,7 +152,7 @@ task Ending () {
     ;; the phases: the counts, or the button, then the replay
     spawn {
         par :any {
-            await :frame -> filter \{ E.counter == REPLAY }
+            await :frame until E.counter == REPLAY
         } with {
             await Counts()
         }

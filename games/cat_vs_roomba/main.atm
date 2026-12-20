@@ -92,7 +92,7 @@ task Title () {
             await :frame -> drop(29)
         }
     }
-    await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
+    await :frame until ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP)
     ray.play_sound(coin)
     emit @pub :next, :gameplay
     await false
@@ -128,7 +128,7 @@ task Ending () {
             await :frame -> drop(29)
         }
     }
-    await :frame -> filter \{ ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP) }
+    await :frame until ray.key_pressed(:Enter) || ray.gesture_detected(ray.GESTURE_TAP)
     ray.play_sound(coin)
     emit @pub :next, :title
     await false
@@ -279,7 +279,7 @@ task Gameplay () {
     }
 
     ;; the objective, until ENTER
-    await :frame -> filter \{ ray.key_pressed(:Enter) }
+    await :frame until ray.key_pressed(:Enter)
     ray.play_sound(coin)
     set objective = false
 
@@ -414,7 +414,7 @@ pin screens = spawn scr.Screens([logo=LogoScreen, title=Title, gameplay=Gameplay
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            if game && !(game ?? ::dead::) {
+            if game && !(game ?? ::void::) {
                 print(to.stringf("%d %d %d %d %.4f %.4f %.4f %.4f", ray.frame(), score, result, game.state.time, game.state.rx, game.state.ry, game.state.cx, game.state.cy))
             } else {
                 print(to.stringf("%d %d %d", ray.frame(), score, result))

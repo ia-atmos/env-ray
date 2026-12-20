@@ -140,9 +140,9 @@ task Physics (game) {
 ;; cuts its speed).
 task Jumper () {
     loop {
-        await :gravity [grounded=true] -> filter \{ jump }
+        await :gravity [grounded=true] until jump
         set player.vy = IMPULSE
-        val e = await :gravity -> filter \{ it.grounded || !jump }
+        val e = await :gravity until it.grounded || !jump
         if e.grounded {
             set jump = false
         } else {
@@ -155,7 +155,7 @@ task Jumper () {
 
 ;; A coin: taken when the player touches it.
 task Coin (x, y) {
-    watching :frame -> filter \{ ray.check_collision_recs(player.x - 4, (player.y - 16) + 1, 8, 16, x, y, 4, 4) } {
+    watching :frame until ray.check_collision_recs(player.x - 4, (player.y - 16) + 1, 8, 16, x, y, 4, 4) {
         loop on :draw {
             ray.rectangle(x, y, 4, 4, ray.GOLD)
         }

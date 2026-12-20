@@ -28,7 +28,7 @@ func respawn (e) {
 ;; game when it touches the player (who moved, and is not yet back inside
 ;; the screen), moves left, and comes back from the right.
 task Enemy (g, game, i, e) {
-    await :frame -> filter \{ #g.enemies > i }
+    await :frame until #g.enemies > i
     par {
         loop {
             if overlap(g.player, 20, 20, e, 10, 10) {
@@ -140,7 +140,7 @@ task Play () {
                     set alpha = alpha - 0.02
                 }
             } with {
-                await :frame -> filter \{ kills >= n }
+                await :frame until kills >= n
                 if n == 50 {
                     emit :victory
                     await false
@@ -176,7 +176,7 @@ task Play () {
             watching :rearm {
                 loop {
                     loop in 4 {
-                        await :frame -> filter \{ ray.key_down(:Space) }
+                        await :frame until ray.key_down(:Space)
                     }
                     emit @pub :shoot, [x=g.player.x, y=g.player.y + 5]
                 }
