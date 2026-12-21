@@ -15,7 +15,7 @@ val W, H   = 800, 450
 val SQUARE = 31
 val OX, OY = W % SQUARE, H % SQUARE     ;; the grid is centered: offset/2 at each side
 
-ray.window [title="classic game: snake", width=W, height=H, fps=60]
+ray.window([title="classic game: snake", width=W, height=H, fps=60])
 
 ;; A random cell of the grid, as in the C: x, then y.
 func cell () {
@@ -50,13 +50,13 @@ task Logic (g) {
         ;; one before it
         await :frame
         loop {
-            val head = snake@0
+            val head = snake[0]
             vector.insert(snake, 0, [x=head.x+g.speed.x, y=head.y+g.speed.y])
             val tail = vector.remove(snake)
-            val h = snake@0
+            val h = snake[0]
             val wall = (h.x > (W-OX)) || (h.y > (H-OY)) || (h.x < 0) || (h.y < 0)
             val self = loop i in (1, #snake) {
-                until same(h, snake@i)
+                until same(h, snake[i])
             }
             until (wall || self)
             emit :moved [tail=tail]
@@ -67,7 +67,7 @@ task Logic (g) {
         ;; fruit is placed
         loop {
             set g.fruit = place(snake)
-            val e = await :moved until same(snake@0, g.fruit)
+            val e = await :moved until same(snake[0], g.fruit)
             vector.insert(snake, e.tail)
         }
     } with {
@@ -115,7 +115,7 @@ task Play () {
     spawn {
         if ray.frame() > 0 {
             loop on :draw {
-                val h = g.snake@0
+                val h = g.snake[0]
                 print(to.stringf("%d %s %d %.1f %.1f %.1f %.1f",
                     ray.frame(), classic.phase(), #g.snake, h.x, h.y, g.fruit.x, g.fruit.y))
             }

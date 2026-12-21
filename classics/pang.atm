@@ -18,7 +18,7 @@ val DEG2RAD = 3.14159265358979323846 / 180
 val SHIP_H  = 10 / ray.tanf(20*DEG2RAD)
 val GRAVITY = 0.25
 
-ray.window [title="classic game: pang", width=W, height=H, fps=60]
+ray.window([title="classic game: pang", width=W, height=H, fps=60])
 
 pin var player = [x=0, y=0]
 pin var shot = nil                ;; [x=, y=, lx=, ly=]: the shot and where it was fired
@@ -28,7 +28,7 @@ var score, destroyed = 0, 0
 ;; frame, after its logic, even in a pause or after the game.
 pin popups = []
 loop i in 5 {
-    set popups@i = [x=0, y=0, value=0, alpha=0]
+    set popups[i] = [x=0, y=0, value=0, alpha=0]
 }
 spawn {
     loop on :draw {

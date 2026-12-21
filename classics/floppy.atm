@@ -16,7 +16,7 @@ val RADIUS = 24
 val TUBE_W = 80
 val NTUBES = 100
 
-ray.window [title="classic game: floppy", width=W, height=H, fps=60]
+ray.window([title="classic game: floppy", width=W, height=H, fps=60])
 
 pin floppy = [x=0, y=0]         ;; where floppy is
 var score  = 0

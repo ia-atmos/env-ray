@@ -35,11 +35,11 @@ pin NEXT    = [gameplay=3, ending=4]
 pin INITS   = [[3, gameplay.gameplay_init], [4, ending.ending_init]]
 func screen_task (n) {
     var t = nil
-    loop _,s in SCREENS { if s@0 == n { set t = s@1 } }
+    loop _,s in SCREENS { if s[0] == n { set t = s[1] } }
     t
 }
 func screen_init (n) {
-    loop _,s in INITS { if s@0 == n { (s@1)() } }
+    loop _,s in INITS { if s[0] == n { (s[1])() } }
 }
 
 spawn {
@@ -87,7 +87,7 @@ pin screens = spawn {
         if current == 0 {
             set current = 1                 ;; ChangeToScreen(TITLE): at once
         } else {
-            set dst = NEXT@nxt
+            set dst = NEXT[nxt]
             screen_init(dst)
             set trans = true
             ;; the fade in, over the old screen, drawn but not updated

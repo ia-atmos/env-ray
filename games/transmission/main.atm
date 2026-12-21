@@ -196,7 +196,7 @@ static AVal tm_ending (int cur) {
 
 val W, H = 1280, 720
 
-ray.window [title="transmission mission [GGJ18]", width=W, height=H, fps=60]
+ray.window([title="transmission mission [GGJ18]", width=W, height=H, fps=60])
 ray.audio_init()
 pin music  = ray.music("resources/audio/music_title.ogg")
 pin fxbutton = ray.sound("resources/audio/fx_newspaper.ogg")
@@ -463,7 +463,7 @@ task Gameplay () {
                             val x, y = mw(j)
                             set wd.rec.x, wd.rec.y = x, y
                             if mw_id(j) != -1 {
-                                val o = words@(mw_id(j))
+                                val o = words[mw_id(j)]
                                 set o.rec = o.ini ++ []
                             }
                             mw_set_id(j, i)

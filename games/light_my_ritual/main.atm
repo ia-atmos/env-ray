@@ -45,7 +45,7 @@ static AVal lmr_lights (void) {
 
 val W, H = 1280, 720
 
-ray.window [title="LIGHT MY RITUAL! [GGJ16]", width=W, height=H, fps=60]
+ray.window([title="LIGHT MY RITUAL! [GGJ16]", width=W, height=H, fps=60])
 ray.audio_init()
 pin MAP = `:value lmr_lights()`
 pin font  = ray.font("resources/font_arcadian.png")
@@ -121,13 +121,13 @@ task Gameplay () {
     ;; the lights of each level: position, radius, energy, on, animation
     pin lights = []
     loop l,spec in [[12,3,9], [8,3,8], [8,4,10]] {
-        set lights@l = []
-        val ls = lights@l
-        loop _,m in MAP@l {
-            vector.insert(ls, [x=m.x, y=m.y, r=spec@0, on=false, counter=0, frame=0, rx=0])
+        set lights[l] = []
+        val ls = lights[l]
+        loop _,m in MAP[l] {
+            vector.insert(ls, [x=m.x, y=m.y, r=spec[0], on=false, counter=0, frame=0, rx=0])
         }
         loop _,lt in ls {
-            set lt.energy = ray.random(spec@1, spec@2)
+            set lt.energy = ray.random(spec[1], spec[2])
         }
     }
     var level = 0                       ;; 0, 1, 2; 3 when all are lit
@@ -144,17 +144,17 @@ task Gameplay () {
             set e.x, e.y = x, y
         }
         if level < 3 {
-            val spec = ENEMY@level
-            set e.target = ray.random(0, #(lights@level) - 1)
-            val t = lights@level@(e.target)
+            val spec = ENEMY[level]
+            set e.target = ray.random(0, #(lights[level]) - 1)
+            val t = lights[level][e.target]
             set e.tx, e.ty = t.x, t.y
-            set e.speed = ray.random(spec@0, spec@1) / 10
-            set e.delay = ray.random(spec@2, spec@3)
+            set e.speed = ray.random(spec[0], spec[1]) / 10
+            set e.delay = ray.random(spec[2], spec[3])
         }
     }
     loop i in 8 {
-        set enemies@i = []
-        reset(enemies@i)
+        set enemies[i] = []
+        reset(enemies[i])
     }
     var total = 0
     loop _,ls in lights {
@@ -194,7 +194,7 @@ task Gameplay () {
             }
             set energy = math.min(energy, 40)
             if level < 3 {
-                loop _,lt in lights@level {
+                loop _,lt in lights[level] {
                     if ray.check_collision_circles(p.x, p.y, 20, lt.x, lt.y, lt.r) && !lt.on && (energy >= lt.energy) {
                         set lt.on = true
                         if level == 0 {
@@ -231,7 +231,7 @@ task Gameplay () {
                         set e.x = e.x + (dx*e.speed)
                         set e.y = e.y + (dy*e.speed)
                         if level < 3 {
-                            val lt = lights@level@(e.target)
+                            val lt = lights[level][e.target]
                             if ray.check_collision_circles(e.x, e.y, e.r, e.tx, e.ty, lt.r) {
                                 set lt.on, lt.counter, lt.frame, lt.rx = false, 0, 0, 0
                                 reset(e)
@@ -251,7 +251,7 @@ task Gameplay () {
             set level = 0
             var all = true
             loop l in 3 {
-                loop _,lt in lights@l {
+                loop _,lt in lights[l] {
                     if !lt.on { set all = false }
                 }
                 if all { set level = l + 1 }
@@ -300,7 +300,7 @@ task Gameplay () {
                 0 => { center(c1off, cy(c1off)) }
             }
             loop k in (0, math.min(level, 2) + 1) {
-                val ls = lights@(math.min(level, 2) - k)
+                val ls = lights[math.min(level, 2) - k]
                 loop _,lt in ls {
                     ray.draw_texture_rec(tlight, lt.rx, 0, 64, 64, lt.x - 32, lt.y - 32, ray.WHITE)
                 }

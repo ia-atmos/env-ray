@@ -25,7 +25,7 @@ After: the order is an event at the place of the screen:
 ```
 task Screens (screens, first, fade) {
     loop {
-        pin s = spawn (screens@name)()
+        pin s = spawn (screens[name])()
         if fresh { ...fade back over s, muted... }
         val e, nxt = await @s :next
         if e ?? :next.later { await :frame }

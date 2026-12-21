@@ -3,7 +3,7 @@
 
 val mod = import "mod.atm"
 
-ray.window [title="import", width=80, height=40, fps=60]
+ray.window([title="import", width=80, height=40, fps=60])
 
 loop on :draw {
     ray.clear(ray.RAYWHITE)

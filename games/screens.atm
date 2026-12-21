@@ -129,7 +129,7 @@ task Screens (screens, first, fade) {
     set pub.name, pub.trans, pub.alpha = first, false, 0
     loop {
         set pub.name = name
-        pin s = spawn (screens@name)()
+        pin s = spawn (screens[name])()
         if fresh {
             ;; under the fade, which goes back; the screen is drawn, and
             ;; updates from the frame after the fade is gone

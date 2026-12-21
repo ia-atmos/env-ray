@@ -14,8 +14,8 @@ pin E = [counter=0, frames=0, seasons=0, leaves=0, score=0, clock=0, kills_frame
          replaying=false, replay=0, play_color=ray.WHITE, shop_color=ray.WHITE,
          trophy_color=ray.WHITE, share_color=ray.WHITE, active=[], leafs=[]]
 val DELAY, SEASONS_, LEAVES, KILLS, REPLAY = 0, 1, 2, 3, 4
-loop i in 128 { set E.active@i = false }
-loop i in 20 { set E.leafs@i = [] }
+loop i in 128 { set E.active[i] = false }
+loop i in 20 { set E.leafs[i] = [] }
 
 pin SEASON_TEXT = ["SUMMER", "AUTUMN", "WINTER", "SPRING"]
 pin SEASON_ROT  = [225, 135, 45, 315]
@@ -40,12 +40,12 @@ func ending_init () {
         set p.rot = ray.random(0, 360)
         set p.alpha = 1
     }
-    set E.init_text = SEASON_TEXT@(S.initSeason)
-    set E.clock = SEASON_ROT@(S.initSeason)
-    set E.init_rot = SEASON_ROT@(S.initSeason)
-    set E.final_text = SEASON_TEXT@(S.currentSeason)
-    set E.final_rot = (SEASON_ROT@(S.currentSeason)) + (360 * E.elapsed)
-    loop i in 128 { set E.active@i = false }
+    set E.init_text = SEASON_TEXT[S.initSeason]
+    set E.clock = SEASON_ROT[S.initSeason]
+    set E.init_rot = SEASON_ROT[S.initSeason]
+    set E.final_text = SEASON_TEXT[S.currentSeason]
+    set E.final_rot = (SEASON_ROT[S.currentSeason]) + (360 * E.elapsed)
+    loop i in 128 { set E.active[i] = false }
 }
 
 pin PLAY = [x=co.W * 0.871, y=co.H * 0.096, w=123, h=123]
@@ -124,8 +124,8 @@ task Counts () {
             }
             set E.kills_frames += 1
             loop i in 128 {
-                if (E.kills_frames >= 15) && !(E.active@i) {
-                    set E.active@i = true
+                if (E.kills_frames >= 15) && !(E.active[i]) {
+                    set E.active[i] = true
                     set E.kills_frames = 0
                 }
             }
@@ -137,7 +137,7 @@ task Counts () {
         }
         if ray.key_pressed(:Enter) {
             set E.score, E.frames, over = S.score, 0, true
-            loop i in 128 { set E.active@i = true }
+            loop i in 128 { set E.active[i] = true }
         }
         until over
     }
@@ -231,8 +231,8 @@ func ending_draw () {
     }
     pro(co.ATLAS01.ending_plate_frame, co.W * 0.042, co.H * 0.606, ray.WHITE)
     pro(co.ATLAS01.ending_paint_back, co.W * 0.133, co.H * 0.097, ray.WHITE)
-    val paint = PAINTS@(S.killer)
-    if paint { pro(paint@0, co.W * (paint@1), co.H * (paint@2), ray.WHITE) }
+    val paint = PAINTS[S.killer]
+    if paint { pro(paint[0], co.W * (paint[1]), co.H * (paint[2]), ray.WHITE) }
     pro(co.ATLAS01.ending_paint_frame, co.W * 0.102, co.H * 0.035, ray.WHITE)
     pro(co.ATLAS01.ending_score_planksmall, co.W * 0.521, co.H * 0.163, ray.WHITE)
     pro(co.ATLAS01.ending_score_planklarge, co.W * 0.415, co.H * 0.303, ray.WHITE)
@@ -264,14 +264,14 @@ func ending_draw () {
     ray.text_ex(co.font, to.stringf("%s %d - %s %d", E.init_text, S.initYears, E.final_text, E.final_years),
         co.W * 0.1, co.H * 0.7, co.SIZE / 2, 1, ray.WHITE)
     loop i in 128 {
-        if E.active@i {
-            val h = HEADS@(S.killHistory@i)
+        if E.active[i] {
+            val h = HEADS[S.killHistory[i]]
             if h {
                 ray.draw_texture_rec(co.atlas1, h.x, h.y, h.w, h.h, (co.W * 0.448) + (h.w * (i % 10)), (co.H * 0.682) + ((co.H * 0.055) * (i // 10)), ray.WHITE)
             }
         }
     }
-    val lines = DEATHS@(S.killer)
+    val lines = DEATHS[S.killer]
     if lines {
         loop k,t in lines {
             ray.text_ex(co.font, t, co.W * 0.13, co.H * (if k == 0 => 0.78 => 0.83), co.SIZE / 2, 1, ray.WHITE)
@@ -289,7 +289,7 @@ func ending_trace () {
         }
     }
     var k = 0
-    loop i in 128 { if E.active@i { set k += 1 } }
+    loop i in 128 { if E.active[i] { set k += 1 } }
     val pc = E.play_color                 ;; as the bytes of the Color in memory
     val le = bit.or(bit.or(bit.or(bit.and(bit.shr(pc, 24), 0xFF), bit.shl(bit.and(bit.shr(pc, 16), 0xFF), 8)), bit.shl(bit.and(bit.shr(pc, 8), 0xFF), 16)), bit.shl(bit.and(pc, 0xFF), 24))
     to.stringf(" %d %d %d %d %d %.4f %d %d %d %d %08x %d:%.3f:%.3f:%.3f:%.3f:%.3f", E.counter, E.frames, E.seasons, E.leaves, E.score, E.clock,

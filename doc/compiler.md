@@ -24,7 +24,7 @@ Seen and expected, as the manual says, listed for whoever writes a port:
   is one branch needs `par :any`.
 - A `func` inside a task must be `val func`; the parameters of a task are
   constants (copy them to a `var` to move).
-- A table literal cannot be indexed (`[1, 2]@i` does not parse): it goes in
+- A table literal cannot be indexed (`[1, 2][i]` does not parse): it goes in
   a constant first.
 - `await` takes a call that spawns; to await a task computed by an
   expression, spawn it first (`pin s = spawn (f(x))()`), then `await s`.

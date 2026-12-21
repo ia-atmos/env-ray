@@ -19,7 +19,7 @@ val scr = import "../screens.atm"
 
 val W, H = 1280, 720
 
-ray.window [title="SKULLY ESCAPE [KING GAMEJAM 2015]", width=W, height=H, fps=60]
+ray.window([title="SKULLY ESCAPE [KING GAMEJAM 2015]", width=W, height=H, fps=60])
 ray.audio_init()
 
 pin music  = ray.music("resources/audio/come_play_with_me.ogg")
@@ -287,7 +287,7 @@ task Spooky (m) {
 }
 
 task Room (name) {
-    val spec = ROOMS@name
+    val spec = ROOMS[name]
     player_reset()
     ;; relaxed: the C never resets the search of a room, and keeps the bounds
     ;; of the player of the last room until it moves
@@ -298,16 +298,16 @@ task Room (name) {
     pin back = ray.texture("resources/textures/" ++ spec.back ++ ".png")
     pin ds = []
     loop i,d in spec.doors {
-        set ds@i = [x=d.x, y=d.y, fx=DW * d.facing, fy=DH, locked=true, selected=false, to=d.to,
+        set ds[i] = [x=d.x, y=d.y, fx=DW * d.facing, fy=DH, locked=true, selected=false, to=d.to,
                     bound=[x=d.x, y=d.y, w=DW, h=DH]]
     }
     pin ms = []
     loop i,m in spec.monsters {
-        set ms@i = [tex=ray.texture("resources/textures/" ++ m.tex ++ ".png"), x=m.x, y=m.y, spooky=m.spooky,
-                    active=false, selected=false, cf=0, ox=m.b@0,
-                    bounds=[x=m.x + (m.b@0), y=m.y + (m.b@1), w=m.b@2, h=m.b@3]]
-        val tex = (ms@i).tex
-        set (ms@i).fw, (ms@i).fh = ray.texture_width(tex) // 4, ray.texture_height(tex)
+        set ms[i] = [tex=ray.texture("resources/textures/" ++ m.tex ++ ".png"), x=m.x, y=m.y, spooky=m.spooky,
+                    active=false, selected=false, cf=0, ox=m.b[0],
+                    bounds=[x=m.x + (m.b[0]), y=m.y + (m.b[1]), w=m.b[2], h=m.b[3]]]
+        val tex = (ms[i]).tex
+        set (ms[i]).fw, (ms[i]).fh = ray.texture_width(tex) // 4, ray.texture_height(tex)
     }
     pin shown = spawn { await false }   ;; [trace]: the room, while it is shown
     set shown.spec, shown.R, shown.ds, shown.ms = spec, R, ds, ms
@@ -350,7 +350,7 @@ task Room (name) {
             }
             set R.hover = false
             loop _,i in spec.hover {
-                val m = ms@i
+                val m = ms[i]
                 if recs(P.bounds, m.bounds) && !m.active { set R.hover = true }
             }
             loop i,m in ms {
@@ -367,7 +367,7 @@ task Room (name) {
             if spec.searching {
                 set R.frames += 1
                 if R.frames > 180 {
-                    val m = (R.check > 0) && (ms@(R.check - 1))
+                    val m = (R.check > 0) && (ms[R.check - 1])
                     if m {
                         if m.spooky {
                             player_scare()
@@ -391,11 +391,11 @@ task Room (name) {
         loop on :draw {
             ray.draw_texture(back, -R.scroll, 0, ray.WHITE)
             loop _,i in spec.draw {
-                val m = ms@i
+                val m = ms[i]
                 ray.draw_texture_rec(m.tex, m.fx, 0, m.fw, m.fh, m.x - R.scroll, m.y, if m.selected => ray.RED => ray.WHITE)
             }
             loop _,i in spec.draw_doors {
-                val d = ds@i
+                val d = ds[i]
                 ray.draw_texture_rec(doors, d.fx, d.fy, DW, DH, d.x - R.scroll, d.y, if d.selected => ray.GREEN => ray.WHITE)
             }
         }
@@ -447,7 +447,7 @@ task Room (name) {
                 if ((R.mc // 30) % 2) == 1 {
                     ray.text_ex(font, "CHOOSE WISELY!", 300, 95, SIZE * 2, 2, ray.WHITE)
                     loop _,i in spec.choose {
-                        val b = (ms@i).bounds
+                        val b = (ms[i]).bounds
                         ray.rectangle_v(b.x, b.y, b.w, b.h, ray.fade(ray.RED, 0.6))
                     }
                 }
@@ -630,7 +630,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             val sc = screens
-            var s = to.stringf("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER@(sc.name), bit(sc.trans), sc.alpha,
+            var s = to.stringf("%d %d %d %.4f | %.0f %d %d %d %d %d %d |", ray.frame(), NUMBER[sc.name], bit(sc.trans), sc.alpha,
                 P.x, P.seq, P.cf, P.fx, bit(P.key), P.lifes, bit(P.dead))
             if sc.name == :title {
                 set s = s ++ to.stringf(" %.4f", title_alpha)

@@ -47,7 +47,7 @@ static AVal wc_samples (float px, int height) {
 
 val W, H = 1280, 720
 
-ray.window [title="WAVE COLLECTOR [GGJ17]", width=W, height=H, fps=60]
+ray.window([title="WAVE COLLECTOR [GGJ17]", width=W, height=H, fps=60])
 ray.audio_init()
 pin font  = ray.font("resources/font.fnt")
 pin music = ray.music("resources/audio/wave.ogg")
@@ -179,7 +179,7 @@ task Gameplay () {
             ray.draw_texture(back, 0, 0, ray.WHITE)
             ray.rectangle(0, (H//2) - 1, W, 2, ray.fade(ray.BLUE, 0.3))
             loop i in total - 1 {
-                val s = samples@i
+                val s = samples[i]
                 if ((s.x + 6) > -100) && ((s.x - 6) < W) {
                     val past = i < (g.current + 1)
                     if !s.got {
@@ -191,7 +191,7 @@ task Gameplay () {
                         ray.draw_texture(t, s.x - (ray.texture_width(t)//2), s.y - (ray.texture_height(t)//2),
                             if past => ray.fade(ray.DARKGRAY, 0.5) => ray.WHITE)
                     }
-                    val n = samples@(i + 1)
+                    val n = samples[i + 1]
                     ray.line_ex(s.x, s.y, n.x, n.y, 3, if past => ray.fade(ray.GRAY, 0.3) => ray.fade(ray.RED, 0.5))
                 }
             }
@@ -299,7 +299,7 @@ task Gameplay () {
             ray.clear(ray.BLANK)
             val inc = (1280 - 64) / total
             loop i in total - 1 {
-                val a, b = samples@i, samples@(i + 1)
+                val a, b = samples[i], samples[i + 1]
                 ray.line_v(i*inc, 52.5 + (a.v*105), (i + 1)*inc, 52.5 + (b.v*105),
                     if i < g.current => ray.GRAY => ray.MAROON)
             }

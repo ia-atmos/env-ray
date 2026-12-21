@@ -13,7 +13,7 @@ val classic = import "classic.atm"
 
 val W, H   = 800, 450
 
-ray.window [title="classic game: space invaders", width=W, height=H, fps=60]
+ray.window([title="classic game: space invaders", width=W, height=H, fps=60])
 
 func overlap (a, aw, ah, b, bw, bh) {
     ray.check_collision_recs(a.x, a.y, aw, ah, b.x, b.y, bw, bh)
@@ -104,7 +104,7 @@ task Play () {
     loop i in 50 {
         val x = ray.random(W, W + 1000)
         val y = ray.random(0, H - 10)
-        set g.all@i = [x=x, y=y]
+        set g.all[i] = [x=x, y=y]
     }
     var title, alpha = "", 0
 
@@ -125,10 +125,10 @@ task Play () {
             }
         }
         loop _,w in [[10,"FIRST WAVE"], [20,"SECOND WAVE"], [50,"THIRD WAVE"]] {
-            val n = w@0
-            set title, alpha, kills = w@1, 0, 0
+            val n = w[0]
+            set title, alpha, kills = w[1], 0, 0
             loop i in (#g.enemies, n) {
-                vector.insert(g.enemies, g.all@i)
+                vector.insert(g.enemies, g.all[i])
             }
             par :any {
                 loop on :frame {
@@ -158,7 +158,7 @@ task Play () {
     }
     pin ens = tasks()
     loop i in 50 {
-        spawn @ens Enemy(g, pub, i, g.all@i)
+        spawn @ens Enemy(g, pub, i, g.all[i])
     }
     spawn {
         ;; the player back inside the screen, after the g.enemies

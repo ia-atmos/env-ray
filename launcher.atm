@@ -25,12 +25,12 @@ pin GAMES = [
 val N = #GAMES
 val W, H = 640, 40 + (N * 24) + 40
 
-ray.window [title="raylib games in Atmos", width=W, height=H, fps=60]
+ray.window([title="raylib games in Atmos", width=W, height=H, fps=60])
 
 ;; runs a port: the classics from build/port, the others from their assets
 func run (g) {
-    val name = g@0
-    val cmd = if g@1 == :classic =>
+    val name = g[0]
+    val cmd = if g[1] == :classic =>
         "cd build/port && ./" ++ name =>
         "cd games/" ++ name ++ " && ../../build/port/" ++ name
     `system(rl_s($cmd));`
@@ -44,7 +44,7 @@ spawn {
         val i = (ray.mouse_y() - 40) // 24
         if (i >= 0) && (i < N) && ((ray.mouse_dx() != 0) || (ray.mouse_dy() != 0)) { set sel = i }
         if ray.key_pressed(:Enter) || (ray.mouse_pressed(0) && (i == sel)) {
-            run(GAMES@sel)
+            run(GAMES[sel])
         }
     }
 }
@@ -57,8 +57,8 @@ spawn {
             if i == sel {
                 ray.rectangle(10, y - 2, W - 20, 24, ray.SKYBLUE)
             }
-            ray.text(to.stringf("%2d  %s", i + 1, g@0), 20, y, 20, if i == sel => ray.DARKBLUE => ray.BLACK)
-            ray.text(g@1, W - 110, y, 20, ray.GRAY)
+            ray.text(to.stringf("%2d  %s", i + 1, g[0]), 20, y, 20, if i == sel => ray.DARKBLUE => ray.BLACK)
+            ray.text(g[1], W - 110, y, 20, ray.GRAY)
         }
         ray.text("UP/DOWN or mouse: choose    ENTER or click: play    ESC: quit", 20, H - 30, 10, ray.GRAY)
     }

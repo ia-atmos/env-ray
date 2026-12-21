@@ -15,7 +15,7 @@ func bit (x) { if x => 1 => 0 }         ;; a flag, as 0 or 1 (for the traces)
 func rnd10 (a, b) { ray.random(a, b) / 10 }
 func ease (t, b, c, d) { ((c * t) / d) + b }   ;; LinearEaseIn
 
-ray.window [title="KOALA SEASONS", width=W, height=H, fps=60]
+ray.window([title="KOALA SEASONS", width=W, height=H, fps=60])
 val font   = ray.font("resources/graphics/mainfont.png")
 val SIZE   = ray.font_size(font)
 val atlas1 = ray.texture("resources/graphics/atlas01.png")
@@ -38,7 +38,7 @@ ray.music_volume(music, 2)
 val S = [score=0, hiscore=0, killer=0, seasons=0, years=0,
          currentLeaves=0, currentSeason=0, initSeason=0, initYears=0, rainChance=0,
          killHistory=[]]
-loop i in 128 { set S.killHistory@i = 0 }
+loop i in 128 { set S.killHistory[i] = 0 }
 
 [W=W, H=H, int=int, bit=bit, rnd10=rnd10, ease=ease, font=font, SIZE=SIZE,
  atlas1=atlas1, atlas2=atlas2, blend=blend, fx_jump=fx_jump, fx_dash=fx_dash,

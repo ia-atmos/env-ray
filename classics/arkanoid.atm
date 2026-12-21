@@ -17,7 +17,7 @@ val ROWS, COLS = 5, 20
 val BW, BH = 40, 40             ;; a brick
 val R      = 7                  ;; the ball
 
-ray.window [title="classic game: arkanoid", width=W, height=H, fps=60]
+ray.window([title="classic game: arkanoid", width=W, height=H, fps=60])
 
 pin var player = [x=0, y=0]
 pin var ball   = [x=0, y=0, sx=0, sy=0]

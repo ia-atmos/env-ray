@@ -42,7 +42,7 @@ The port moves, then waits:
 
 ```
 loop {
-    val head = snake@0
+    val head = snake[0]
     vector.insert(snake, 0, [x=head.x+speed.x, y=head.y+speed.y])
     val tail = vector.remove(snake)
     ...

@@ -13,7 +13,7 @@ val classic = import "classic.atm"
 
 val W, H = 800, 450
 
-ray.window [title="classic game: gold fever", width=W, height=H, fps=60]
+ray.window([title="classic game: gold fever", width=W, height=H, fps=60])
 
 pin var player = [x=0, y=0]
 pin var enemy  = [x=0, y=0, speed=0]

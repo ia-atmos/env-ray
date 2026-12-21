@@ -17,7 +17,7 @@ val scr = import "../screens.atm"
 
 val W, H = 1280, 720
 
-ray.window [title="JUST DO [GGJ15]", width=W, height=H, fps=60]
+ray.window([title="JUST DO [GGJ15]", width=W, height=H, fps=60])
 ray.audio_init()
 pin win   = ray.sound("resources/win.wav")
 pin music = ray.music("resources/ambient.ogg")
@@ -242,13 +242,13 @@ pin L05_TURNS = [8, 1, 5, 6, 4, 5, 6, 7, 8, 9]  ;; the ring that a click on ring
 func init05 () {
     set L05.cx, L05.cy = W//2, H//2
     loop i in 10 {
-        set L05.radius@i = (760//10) * (10 - i)
+        set L05.radius[i] = (760//10) * (10 - i)
     }
     val G, Wh = ray.GRAY, ray.RAYWHITE
     set L05.color = [G, Wh, G, G, G, Wh, G, Wh, Wh, G]
 }
 func turn (cs, i) {
-    set cs@i = if cs@i == ray.GRAY => ray.RAYWHITE => ray.GRAY
+    set cs[i] = if cs[i] == ray.GRAY => ray.RAYWHITE => ray.GRAY
 }
 func update05 () {
     val L = L05
@@ -256,13 +256,13 @@ func update05 () {
     if pressed() {
         loop j in 10 {
             val i = 9 - j
-            if (hit == nil) && in_circle(mx(), my(), L.cx, L.cy, L.radius@i) {
+            if (hit == nil) && in_circle(mx(), my(), L.cx, L.cy, L.radius[i]) {
                 set hit = i
             }
         }
     }
     if hit != nil {
-        turn(L.color, L05_TURNS@hit)            ;; and the C returns
+        turn(L.color, L05_TURNS[hit])            ;; and the C returns
     } else {
         var all = true
         loop _,c in L.color {
@@ -274,7 +274,7 @@ func update05 () {
 func draw05 () {
     val L = L05
     loop i in 10 {
-        ray.poly(L.cx, L.cy, 64, L.radius@i, 0, L.color@i)
+        ray.poly(L.cx, L.cy, 64, L.radius[i], 0, L.color[i])
     }
 }
 
@@ -284,22 +284,22 @@ pin L06_STOPS = [3, 2, 0, 1]            ;; the block that a click on block i sto
 func init06 () {
     set L06.center = [x=(W//2) - 100, y=0, w=200, h=H]
     loop i in 4 {
-        set L06.recs@i = [x=ray.random(0, 5) * 150, y=(i * 150) + 90, w=100, h=100]
-        set L06.stopped@i = false
-        set L06.speed@i = ray.random(4, 8)
+        set L06.recs[i] = [x=ray.random(0, 5) * 150, y=(i * 150) + 90, w=100, h=100]
+        set L06.stopped[i] = false
+        set L06.speed[i] = ray.random(4, 8)
     }
 }
 func update06 () {
     val L = L06
     loop i in 4 {
-        val r = L.recs@i
-        if !(L.stopped@i) { set r.x += L.speed@i }
+        val r = L.recs[i]
+        if !(L.stopped[i]) { set r.x += L.speed[i] }
         if r.x >= W { set r.x = -r.w }
         if in_rec(mx(), my(), r) {
             set L.over = i
             if pressed() {
-                val j = L06_STOPS@i
-                set L.stopped@j = !(L.stopped@j)
+                val j = L06_STOPS[i]
+                set L.stopped[j] = !(L.stopped[j])
             }
         }
     }
@@ -318,7 +318,7 @@ func draw06 () {
         rect(r, ray.GRAY)
     }
     if !L.done && (L.over >= 0) {
-        val r = L.recs@(L.over)
+        val r = L.recs[L.over]
         ray.rectangle_lines(r.x - 5, r.y - 5, r.w + 10, r.h + 10, ray.fade(ray.LIGHTGRAY, 0.8))
     }
 }
@@ -332,38 +332,38 @@ func init07 () {
     set L07.color = [ray.GRAY, ray.GRAY, ray.GRAY]
 }
 func flip (cs, i) {
-    set cs@i = if cs@i == ray.GRAY => ray.LIGHTGRAY => ray.GRAY
+    set cs[i] = if cs[i] == ray.GRAY => ray.LIGHTGRAY => ray.GRAY
 }
 func update07 () {
     val L = L07
     val a = L.active
     if pressed() {
         val x, y = mx(), my()
-        if in_circle(x, y, L.cx@0, L.by, 80) {
-            set a@0 = !(a@0)
+        if in_circle(x, y, L.cx[0], L.by, 80) {
+            set a[0] = !(a[0])
         } else {
-            if in_circle(x, y, L.cx@1, L.by, 80) {
-                set a@1 = !(a@1)
+            if in_circle(x, y, L.cx[1], L.by, 80) {
+                set a[1] = !(a[1])
             } else {
-                if in_circle(x, y, L.cx@2, L.by, 80) { set a@2 = !(a@2) }
+                if in_circle(x, y, L.cx[2], L.by, 80) { set a[2] = !(a[2]) }
             }
         }
-        if (a@2) && in_circle(x, y, L.cx@0, L.cy, 100) { flip(L.color, 0) }
-        if (a@1) && in_circle(x, y, L.cx@1, L.cy, 100) { flip(L.color, 1) }
-        if (a@2) && (a@0) && in_circle(x, y, L.cx@2, L.cy, 100) { flip(L.color, 2) }
+        if (a[2]) && in_circle(x, y, L.cx[0], L.cy, 100) { flip(L.color, 0) }
+        if (a[1]) && in_circle(x, y, L.cx[1], L.cy, 100) { flip(L.color, 1) }
+        if (a[2]) && (a[0]) && in_circle(x, y, L.cx[2], L.cy, 100) { flip(L.color, 2) }
     }
     val c = L.color
-    if (c@0 == ray.LIGHTGRAY) && (c@1 == ray.LIGHTGRAY) && (c@2 == ray.LIGHTGRAY) && !(a@0) && !(a@1) && !(a@2) {
+    if (c[0] == ray.LIGHTGRAY) && (c[1] == ray.LIGHTGRAY) && (c[2] == ray.LIGHTGRAY) && !(a[0]) && !(a[1]) && !(a[2]) {
         set L.done = true
     }
 }
 func draw07 () {
     val L = L07
     loop i in 3 {
-        ray.circle_v(L.cx@i, L.cy, 100, L.color@i)
+        ray.circle_v(L.cx[i], L.cy, 100, L.color[i])
     }
     loop i in 3 {
-        ray.circle_v(L.cx@i, L.by, 80, if L.active@i => ray.GRAY => ray.LIGHTGRAY)
+        ray.circle_v(L.cx[i], L.by, 80, if L.active[i] => ray.GRAY => ray.LIGHTGRAY)
     }
 }
 
@@ -384,18 +384,18 @@ func update08 () {
     if b.x <= 0 { set L.speed = -L.speed }
     var hit = false
     loop i in 3 {
-        val c = L.cols@i
-        if (a@i) && ray.check_collision_recs(c.x, c.y, c.w, c.h, b.x, b.y, b.w, b.h) { set hit = true }
+        val c = L.cols[i]
+        if (a[i]) && ray.check_collision_recs(c.x, c.y, c.w, c.h, b.x, b.y, b.w, b.h) { set hit = true }
     }
     if hit { set L.speed = -L.speed }
     if pressed() {
-        if in_rec(mx(), my(), L.cols@0) {
-            set a@1, a@2 = false, true
+        if in_rec(mx(), my(), L.cols[0]) {
+            set a[1], a[2] = false, true
         } else {
-            if in_rec(mx(), my(), L.cols@1) {
-                set a@2, a@0 = false, true
+            if in_rec(mx(), my(), L.cols[1]) {
+                set a[2], a[0] = false, true
             } else {
-                if in_rec(mx(), my(), L.cols@2) { set a@0, a@1 = false, true }
+                if in_rec(mx(), my(), L.cols[2]) { set a[0], a[1] = false, true }
             }
         }
     }
@@ -406,27 +406,27 @@ func draw08 () {
     ray.rectangle(1100, (H//2) - 20, 40, 40, ray.GRAY)
     rect(L.box, ray.LIGHTGRAY)
     loop i in 3 {
-        if L08.active@i { rect(L.cols@i, ray.GRAY) }
+        if L08.active[i] { rect(L.cols[i], ray.GRAY) }
     }
 }
 
 ;; 09: 21 boxes; the white one starts a chain of clicks, against a clock
 pin L09 = [reset=0, enable=false, recs=[], color=[], activated=[]]  ;; reset, enable: never reset
 loop i in 21 {                          ;; zero, as the statics of the C: the
-    set L09.recs@i = [x=0, y=0, w=0, h=0]   ;; key 9 starts it with no init
-    set L09.color@i = 0
-    set L09.activated@i = false
+    set L09.recs[i] = [x=0, y=0, w=0, h=0]   ;; key 9 starts it with no init
+    set L09.color[i] = 0
+    set L09.activated[i] = false
 }
 func colors09 () {
     loop i in 21 {
-        set L09.color@i = if (i % 2) == 0 => ray.LIGHTGRAY => ray.GRAY
-        set L09.activated@i = false
+        set L09.color[i] = if (i % 2) == 0 => ray.LIGHTGRAY => ray.GRAY
+        set L09.activated[i] = false
     }
-    set L09.color@10 = ray.RAYWHITE
+    set L09.color[10] = ray.RAYWHITE
 }
 func init09 () {
     loop i in 21 {
-        set L09.recs@i = [x=(W//7) * (i % 7), y=(H//3) * (i // 7), w=W//7, h=H//3]
+        set L09.recs[i] = [x=(W//7) * (i % 7), y=(H//3) * (i // 7), w=W//7, h=H//3]
     }
     colors09()
 }
@@ -434,21 +434,21 @@ func update09 () {
     val L, c, a = L09, L09.color, L09.activated
     if pressed() {
         loop i in 21 {
-            if in_rec(mx(), my(), L.recs@i) {
+            if in_rec(mx(), my(), L.recs[i]) {
                 if i == 10 {
-                    if c@10 == ray.RAYWHITE {
-                        set c@10 = ray.LIGHTGRAY
+                    if c[10] == ray.RAYWHITE {
+                        set c[10] = ray.LIGHTGRAY
                         set L.enable, L.reset = true, 0
-                        set a@1 = true
+                        set a[1] = true
                     } else {
-                        set c@10 = ray.RAYWHITE
+                        set c[10] = ray.RAYWHITE
                         set L.enable, L.reset = false, 5 * 60
-                        loop j in 21 { set a@j = false }
+                        loop j in 21 { set a[j] = false }
                     }
                 } else {
-                    if ((i % 2) == 1) && L.enable && (a@i) {
-                        set c@i = ray.LIGHTGRAY
-                        if i != 19 { set a@(i + 2) = true }
+                    if ((i % 2) == 1) && L.enable && (a[i]) {
+                        set c[i] = ray.LIGHTGRAY
+                        if i != 19 { set a[i + 2] = true }
                     }
                 }
             }
@@ -469,7 +469,7 @@ func always09 () {                      ;; done or not, in every frame
 }
 func draw09 () {
     loop i in 21 {
-        rect(L09.recs@i, L09.color@i)
+        rect(L09.recs[i], L09.color[i])
     }
 }
 
@@ -494,7 +494,7 @@ loop _,v in LEVELS {
 }
 
 func init (n) {
-    val v = LEVELS@n
+    val v = LEVELS[n]
     set v.L.frames = 0
     v.init()
 }
@@ -503,7 +503,7 @@ func init (n) {
 ;; wait, a click goes on (`:finished`). A level done before is not played
 ;; again.
 task Level (n) {
-    val v = LEVELS@n
+    val v = LEVELS[n]
     val L = v.L
     par :any {
         if v.always {
@@ -597,7 +597,7 @@ task LogoScreen () {
 func bit (x) { if x => 1 => 0 }
 func bs (t, n) {
     var s = ""
-    loop i in n { set s = s ++ to.stringf("%d", bit(t@i)) }
+    loop i in n { set s = s ++ to.stringf("%d", bit(t[i])) }
     s
 }
 pin TRACES = [
@@ -612,8 +612,8 @@ pin TRACES = [
        loop _,c in L05.color { set s = s ++ to.stringf("%d", bit(c == ray.GRAY)) }
        s ++ to.stringf(" %d %d", bit(L05.done), L05.secs) },
     \{ val r = L06.recs
-       to.stringf(" %.0f %.0f %.0f %.0f %s %d %d %d %d %d %d %d", (r@0).x, (r@1).x, (r@2).x, (r@3).x, bs(L06.stopped, 4),
-                     L06.speed@0, L06.speed@1, L06.speed@2, L06.speed@3, L06.over, bit(L06.done), L06.secs) },
+       to.stringf(" %.0f %.0f %.0f %.0f %s %d %d %d %d %d %d %d", (r[0]).x, (r[1]).x, (r[2]).x, (r[3]).x, bs(L06.stopped, 4),
+                     L06.speed[0], L06.speed[1], L06.speed[2], L06.speed[3], L06.over, bit(L06.done), L06.secs) },
     \{ var c = ""
        loop _,x in L07.color { set c = c ++ to.stringf("%d", bit(x == ray.LIGHTGRAY)) }
        to.stringf(" %s %s %d %d", bs(L07.active, 3), c, bit(L07.done), L07.secs) },
@@ -625,7 +625,7 @@ pin TRACES = [
 spawn {
     if ray.frame() > 0 {
         loop on :draw {
-            val l = if current > 0 => (TRACES@(current - 1))() => ""
+            val l = if current > 0 => (TRACES[current - 1])() => ""
             print(to.stringf("%d %d %d %.4f %d", ray.frame(), current, bit(trans), alpha, dst) ++ l)
         }
     }

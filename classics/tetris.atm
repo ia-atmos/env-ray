@@ -17,7 +17,7 @@ val SQ     = 20
 val GW, GH = 12, 20             ;; the grid
 val EMPTY, MOVING, FULL, BLOCK, FADING = 0, 1, 2, 3, 4
 
-ray.window [title="classic game: tetris", width=W, height=H, fps=60]
+ray.window([title="classic game: tetris", width=W, height=H, fps=60])
 
 ;; The grid and the pieces, as in the C: grid[i][j] is at i*GH + j, so that
 ;; a read past the bottom of a column reads the top of the next one, as the
@@ -30,13 +30,13 @@ var lines    = 0
 var fading   = ray.GRAY
 var fast     = 0                ;; frames of fall of this piece, for DOWN
 
-func g (i, j) { grid@((i*GH) + j) }
-func setg (i, j, v) { set grid@((i*GH) + j) = v }
+func g (i, j) { grid[(i*GH) + j] }
+func setg (i, j, v) { set grid[(i*GH) + j] = v }
 
 func random_piece () {
     val r = ray.random(0, 6)
     set incoming = []
-    loop k in 16 { set incoming@k = EMPTY }
+    loop k in 16 { set incoming[k] = EMPTY }
     pin shape = match r {
         0 => [[1,1],[2,1],[1,2],[2,2]]
         1 => [[1,0],[1,1],[1,2],[2,2]]
@@ -47,7 +47,7 @@ func random_piece () {
         6 => [[1,2],[2,2],[2,1],[3,1]]
     }
     loop _,c in shape {
-        set incoming@(((c@0)*4) + (c@1)) = MOVING
+        set incoming[((c[0])*4) + (c[1])] = MOVING
     }
 }
 
@@ -57,7 +57,7 @@ func create () {
     random_piece()
     loop i in (px, px + 4) {
         loop j in 4 {
-            if (piece@(((i - px)*4) + j)) == MOVING { setg(i, j, MOVING) }
+            if (piece[((i - px)*4) + j]) == MOVING { setg(i, j, MOVING) }
         }
     }
 }
@@ -184,8 +184,8 @@ func turn () {
     ;; a turn is blocked if a cell of the piece would move onto something
     val x, y = px, py
     pin blocked = func (a, b) {
-        val v = g(x + (b@0), y + (b@1))
-        (g(x + (a@0), y + (a@1)) == MOVING) && (v != EMPTY) && (v != MOVING)
+        val v = g(x + (b[0]), y + (b[1]))
+        (g(x + (a[0]), y + (a[1])) == MOVING) && (v != EMPTY) && (v != MOVING)
     }
     pin checks = [
         [[3,0],[0,0]], [[3,3],[3,0]], [[0,3],[3,3]], [[0,0],[0,3]],
@@ -194,15 +194,15 @@ func turn () {
         [[1,1],[1,2]], [[2,1],[1,1]], [[2,2],[2,1]], [[1,2],[2,2]],
     ]
     val checker = loop _,c in checks {
-        until blocked(c@0, c@1)
+        until blocked(c[0], c[1])
     }
     if !checker {
         pin p = func (i, j) { (i*4) + j }
         loop _,r in [ [[0,0],[3,0],[3,3],[0,3]], [[1,0],[3,1],[2,3],[0,2]],
                       [[2,0],[3,2],[1,3],[0,1]], [[1,1],[2,1],[2,2],[1,2]] ] {
-            val a, b, c, d = p(r@0@0, r@0@1), p(r@1@0, r@1@1), p(r@2@0, r@2@1), p(r@3@0, r@3@1)
-            val aux = piece@a
-            set piece@a, piece@b, piece@c, piece@d = piece@b, piece@c, piece@d, aux
+            val a, b, c, d = p(r[0][0], r[0][1]), p(r[1][0], r[1][1]), p(r[2][0], r[2][1]), p(r[3][0], r[3][1])
+            val aux = piece[a]
+            set piece[a], piece[b], piece[c], piece[d] = piece[b], piece[c], piece[d], aux
         }
     }
     cells \(i, j) {
@@ -210,7 +210,7 @@ func turn () {
     }
     loop i in (px, px + 4) {
         loop j in (py, py + 4) {
-            if (piece@(((i - px)*4) + (j - py))) == MOVING { setg(i, j, MOVING) }
+            if (piece[((i - px)*4) + (j - py)]) == MOVING { setg(i, j, MOVING) }
         }
     }
     true
@@ -226,7 +226,7 @@ task Play () {
             setg(i, j, if (j == (GH - 1)) || (i == 0) || (i == (GW - 1)) => BLOCK => EMPTY)
         }
     }
-    loop k in 16 { set incoming@k = EMPTY }
+    loop k in 16 { set incoming[k] = EMPTY }
 
     ;; The repeats of the keys, counted in the frames of fall (`:fall`), and
     ;; kept from a piece to the next, as the counters of the C. In each frame
@@ -299,7 +299,7 @@ task Play () {
             set x, y = 500, 45
             loop j in 4 {
                 loop i in 4 {
-                    val v = incoming@((i*4) + j)
+                    val v = incoming[(i*4) + j]
                     if v == EMPTY {
                         ray.line(x, y, x + SQ, y, ray.LIGHTGRAY)
                         ray.line(x, y, x, y + SQ, ray.LIGHTGRAY)

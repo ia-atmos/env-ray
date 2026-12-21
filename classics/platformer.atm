@@ -14,17 +14,17 @@ val TILE    = 16
 val MW, MH  = 20, 12            ;; the map, in tiles
 val SCALE   = 2
 
-ray.window [title="classic game: platformer", width=TILE*MW*SCALE, height=TILE*MH*SCALE, fps=60]
+ray.window([title="classic game: platformer", width=TILE*MW*SCALE, height=TILE*MH*SCALE, fps=60])
 
 ;; The map: a border and four platforms.
 pin tiles = []
 loop y in MH {
     loop x in MW {
-        set tiles@(x + (y*MW)) = (y == 0) || (x == 0) || (y == (MH-1)) || (x == (MW-1))
+        set tiles[x + (y*MW)] = (y == 0) || (x == 0) || (y == (MH-1)) || (x == (MW-1))
     }
 }
 loop _,t in [[3,8],[4,8],[5,8], [8,6],[9,6],[10,6], [13,7],[14,7],[15,7], [1,10]] {
-    set tiles@((t@0) + ((t@1)*MW)) = true
+    set tiles[(t[0]) + ((t[1])*MW)] = true
 }
 
 ;; As in the C, a tile out of the map is empty, except one past its right
@@ -38,7 +38,7 @@ func solid (x, y) {
     if (tx > MW) || (ty > MH) {
         return false
     }
-    tiles@(tx + (ty*MW)) == true
+    tiles[tx + (ty*MW)] == true
 }
 
 func sign (x) {
@@ -183,7 +183,7 @@ task Play () {
     }
     pin coins = context <:draw> world, tasks()
     loop _,c in [[1,7],[3,5],[4,5],[5,5],[8,3],[9,3],[10,3],[13,4],[14,4],[15,4]] {
-        spawn @coins Coin(((c@0)*16) + 6, ((c@1)*16) + 6)
+        spawn @coins Coin(((c[0])*16) + 6, ((c[1])*16) + 6)
     }
     context <:draw> world, spawn {
         loop on :draw {

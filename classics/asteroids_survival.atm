@@ -17,7 +17,7 @@ val SPEED   = 6                 ;; PLAYER_SPEED
 val SHIP_H  = (BASE/2) / ray.tanf(20*DEG2RAD)
 val WX, HY  = W + SHIP_H, H + SHIP_H     ;; beyond the borders
 
-ray.window [title="classic game: asteroids survival", width=W, height=H, fps=60]
+ray.window([title="classic game: asteroids survival", width=W, height=H, fps=60])
 
 pin var ship = [x=0, y=0, rot=0, acc=0, cx=0, cy=0]
 var time = 0                    ;; frames survived: the score

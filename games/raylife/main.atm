@@ -74,11 +74,11 @@ val W, H    = 1000, 900
 val SPACING = 50
 val MAX     = do {
     pin args = [...]
-    val n = to.number(args@0)
+    val n = to.number(args[0])
     if n && (n >= 1) => n => 500
 }
 
-ray.window [title="RayLife", width=W, height=H, fps=60]
+ray.window([title="RayLife", width=W, height=H, fps=60])
 
 pin camera = [ox=W/2, oy=H/2, tx=(500*SPACING)/2, ty=(500*SPACING)/2, zoom=1]
 var alive, gens = 0, 0

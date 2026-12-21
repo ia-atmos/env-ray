@@ -2,7 +2,7 @@
 ;; emits the frames, sets the keys that the program polls, and saves the
 ;; screen (ray.test).
 
-ray.window [title="test", width=40, height=20, fps=60]
+ray.window([title="test", width=40, height=20, fps=60])
 
 task Game () {
     set pub.x = 0

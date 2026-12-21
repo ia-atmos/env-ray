@@ -136,7 +136,7 @@ val W, H = 320, 240
 val GREEN1, GREEN2, GREEN3 = 0x9BBC0FFF, 0x6E961BFF, 0x306230FF
 
 `SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_TRANSPARENT);`
-ray.window [title="RETRO MAZE 3D [GGJ 2021]", width=W, height=H, fps=60]
+ray.window([title="RETRO MAZE 3D [GGJ 2021]", width=W, height=H, fps=60])
 
 pin tlogo       = ray.texture("resources/logo.png")
 pin ttitle      = ray.texture("resources/title.png")
@@ -286,7 +286,7 @@ task Title () {
                 await :draw
             }
         }
-        CHOICES@choice
+        CHOICES[choice]
     } with {
         loop on :draw {
             if title == 2 {
@@ -321,7 +321,7 @@ task Gameplay () {
             }
             if ray.key_pressed('m') { set minimap = !minimap }
             if !paused {
-                if ray.key_pressed('v') { ray.play_sound(VOICES@(ray.random(0, 3))) }
+                if ray.key_pressed('v') { ray.play_sound(VOICES[ray.random(0, 3)]) }
                 val out = `:boolean rm_move()`
                 set moving = `:boolean rm_moving`
                 if out {
@@ -465,7 +465,7 @@ spawn {
     if ray.frame() > 0 {
         loop on :draw {
             print(to.stringf("%d %d %d %d %d | %.4f %.4f %.4f %.4f %.4f %.4f | %d %d %d %.4f %d %d | %d %d %.4f %d %d %d",
-                ray.frame(), NUMBER@screen, title, y, option,
+                ray.frame(), NUMBER[screen], title, y, option,
                 `:number rm_camera.position.x`, `:number rm_camera.position.y`, `:number rm_camera.position.z`,
                 `:number rm_camera.target.x`, `:number rm_camera.target.y`, `:number rm_camera.target.z`,
                 `:number rm_cell_x`, `:number rm_cell_y`, seconds, stamina, bit(moving), steps,
@@ -480,7 +480,7 @@ pin main = spawn {
         :enter { ray.begin_texture_mode(target) ; ray.clear(GREEN1) }
         :leave { ray.end_texture_mode() }
         loop {
-            pin s = spawn (SCREENS@screen)()
+            pin s = spawn (SCREENS[screen])()
             set screen = await s
             until screen == :exit
         }

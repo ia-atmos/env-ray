@@ -14,7 +14,7 @@ import math, string, to
 val W, H = 1280, 720
 val N    = 10                           ;; MAX_ENEMIES
 
-ray.window [title="Dr. Turtle & Mr. GAMERA", width=W, height=H, fps=60]
+ray.window([title="Dr. Turtle & Mr. GAMERA", width=W, height=H, fps=60])
 ray.audio_init()
 
 pin sky       = ray.texture("resources/sky.png")
@@ -70,13 +70,13 @@ task Blink (s, x, y, spacing, c) {
 ;; An enemy that leaves its slot: back to the right, inactive, of a new
 ;; type and on a new rail, never that of the slot before it.
 func reset (i, kind) {
-    val e = game.enemies@i
+    val e = game.enemies[i]
     set e.active = false
     set e.type = kind
     set e.rail = ray.random(0, 4)
     if i > 0 {
         loop {
-            until e.rail != game.enemies@(i - 1).rail
+            until e.rail != game.enemies[i - 1].rail
             set e.rail = ray.random(0, 4)
         }
     }
@@ -110,7 +110,7 @@ task Gameplay () {
     set game.enemies = es
     loop i in N {
         val p = ray.random(0, 100)
-        set es@i = []
+        set es[i] = []
         reset(i, if p < 30 => 0 => if p < 60 => 1 => if p < 90 => 2 => 3)
     }
     set game.rail, game.speed, game.score, game.distance, game.food = 1, 10, 0, 0, 0
@@ -141,18 +141,18 @@ task Gameplay () {
             val py = rail_y(game.rail)
 
             loop i in N {
-                val e = es@i
+                val e = es[i]
                 if e.active { set e.x = e.x - game.speed }
                 if e.x <= -128 { reset(i, ray.random(0, 3)) }
             }
             if !gameraMode { set game.speed = game.speed + 0.005 }
 
             loop i in N {
-                val e = es@i
+                val e = es[i]
                 if e.active && ray.check_collision_recs(30 + 14, py, 100, 100, e.x, rail_y(e.rail), 100, 100) {
                     if e.type < 3 {             ;; the bad ones
                         if gameraMode {
-                            set game.score += POINTS@(e.type)
+                            set game.score += POINTS[e.type]
                             set game.food += 15
                             reset(i, ray.random(0, 3))
                             ray.play_sound(eat)
@@ -202,7 +202,7 @@ task Gameplay () {
             }
             loop _,e in es {
                 if e.active {
-                    ray.draw_texture(ENEMIES@(e.type), e.x - 14, rail_y(e.rail) - 14, ray.WHITE)
+                    ray.draw_texture(ENEMIES[e.type], e.x - 14, rail_y(e.rail) - 14, ray.WHITE)
                 }
             }
             ray.rectangle(20, 20, 400, 40, ray.fade(ray.GRAY, 0.4))
@@ -284,7 +284,7 @@ spawn {
             var s = to.stringf("%d %d %d %d %.1f %d %d %.4f %d %d %d", ray.frame(), screen(), game.rail, game.score,
                 game.distance, game.food, if gameraMode => 1 => 0, game.speed, front, back, blue)
             loop i in N {
-                val e = game.enemies@i
+                val e = game.enemies[i]
                 if e && e.active {
                     set s = s ++ to.stringf(" %d:%d:%d:%.4f", i, e.type, e.rail, e.x)
                 }

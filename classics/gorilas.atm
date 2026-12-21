@@ -18,7 +18,7 @@ val DEG2RAD = PI/180
 val RAD2DEG = 180/PI
 val GRAVITY = 9.81/60
 
-ray.window [title="classic game: gorilas", width=W, height=H, fps=60]
+ray.window([title="classic game: gorilas", width=W, height=H, fps=60])
 
 ;; As in the C, the turn outlives a game: the next game starts with the
 ;; team after the one that won.
@@ -93,7 +93,7 @@ task Play () {
     ;; the players, on top of the building under each, near each side
     loop _,p in g.players {
         val x = if p.left => ray.random(40, 160) => (W - ray.random(40, 160))
-        var b = g.buildings@(#g.buildings - 1)        ;; or the last, if beyond it
+        var b = g.buildings[#g.buildings - 1]        ;; or the last, if beyond it
         loop _,c in g.buildings {
             if (c.x + c.w) > x {
                 set b = c
@@ -125,7 +125,7 @@ task Play () {
     spawn {
         if ray.frame() > 0 {
             loop on :draw {
-                val p0, p1 = g.players@0, g.players@1
+                val p0, p1 = g.players[0], g.players[1]
                 print(to.stringf("%d %s %d %.4f %.4f %d %d %d %d", ray.frame(), classic.phase(), turn,
                     g.ball.x, g.ball.y, p0.power, p0.angle, p1.power, p1.angle))
             }
@@ -134,7 +134,7 @@ task Play () {
     ;; [/trace]
 
     loop {
-        val p = g.players@turn
+        val p = g.players[turn]
         ;; aiming, until a click
         watching :fire {
             spawn {
@@ -169,7 +169,7 @@ task Play () {
                 await :frame
             }
         }
-        until (!(g.players@0).alive || !(g.players@1).alive)
+        until (!(g.players[0]).alive || !(g.players[1]).alive)
         set turn = (turn + 1) % 2
     }
 }

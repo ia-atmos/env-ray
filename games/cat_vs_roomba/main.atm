@@ -14,7 +14,7 @@ val W, H = 1280, 720
 val TILE, TX, TY = 36, 32, 17
 val OX, OY = 70, 70                     ;; the room
 
-ray.window [title="CAT VS ROOMBA [GGJ19]", width=W, height=H, fps=60]
+ray.window([title="CAT VS ROOMBA [GGJ19]", width=W, height=H, fps=60])
 ray.audio_init()
 pin font  = ray.font("resources/star.fnt")
 pin font2 = ray.font("resources/star2.fnt")
@@ -160,9 +160,9 @@ pin COLMAP = [
 func furniture_file (path) {
     val out = []
     loop l in io.lines(path) {
-        if (#l > 0) && (l@0 == 'f') {
+        if (#l > 0) && (l[0] == 'f') {
             pin p = (l, " ") -> iter.slices -> filter \{ #it > 0 } -> iter.vector -> run
-            vector.insert(out, [to.number(p@1), to.number(p@2), to.number(p@3), to.number(p@4), to.number(p@5)])
+            vector.insert(out, [to.number(p[1]), to.number(p[2]), to.number(p[3]), to.number(p[4]), to.number(p[5])])
         }
     }
     out
@@ -189,7 +189,7 @@ task Gameplay () {
     pin tfur    = ray.texture("resources/furniture.png")
     pin furset = furniture_file("resources/furset.txt")
     loop _,f in furset {
-        set f@1, f@2, f@3, f@4 = (f@1)*TILE, (f@2)*TILE, (f@3)*TILE, (f@4)*TILE
+        set f[1], f[2], f[3], f[4] = (f[1])*TILE, (f[2])*TILE, (f[3])*TILE, (f[4])*TILE
     }
     print(to.stringf("Furniture SET elements read: %d", #furset))
     pin furmap = furniture_file("resources/furmap.txt")
@@ -197,14 +197,14 @@ task Gameplay () {
     pin tiles = []
     loop y in TY {
         loop x in TX {
-            val c = COLMAP@((y*TX) + x)
+            val c = COLMAP[(y*TX) + x]
             val level = if (c != 0) && (c != 3) => dirt() => 0
             vector.insert(tiles, [x=OX + (TILE*x), y=OY + (TILE*y), level=level, state=level, counter=if level == 0 => 0 => 2])
         }
     }
     pin popups = []
     loop i in 60 {
-        set popups@i = [x=0, y=0, value=100, alpha=1, on=false]
+        set popups[i] = [x=0, y=0, value=100, alpha=1, on=false]
     }
     pin fxcat1   = ray.sound("resources/fxcat01.wav")
     pin fxcat2   = ray.sound("resources/fxcat02.wav")
@@ -243,17 +243,17 @@ task Gameplay () {
             loop _,t in tiles {
                 ray.draw_texture_rec(tdirt, t.state*TILE, 0, TILE, TILE, t.x, t.y, ray.WHITE)
             }
-            val f30, f29 = furset@30, furset@29
-            ray.draw_texture_rec(tfur, f30@1, f30@2, f30@3, f30@4, OX, OY, ray.WHITE)
-            ray.draw_texture_rec(tfur, f29@1, f29@2, f29@3, f29@4, OX + (29*36), OY, ray.WHITE)
+            val f30, f29 = furset[30], furset[29]
+            ray.draw_texture_rec(tfur, f30[1], f30[2], f30[3], f30[4], OX, OY, ray.WHITE)
+            ray.draw_texture_rec(tfur, f29[1], f29[2], f29[3], f29[4], OX + (29*36), OY, ray.WHITE)
             val rw, rh = ray.texture_width(troomba), ray.texture_height(troomba)
             ray.draw_texture(troomba, g.rx - (rw//2), g.ry - (rh//2), ray.WHITE)
             ray.draw_texture(tcat, g.cx - (ray.texture_width(tcat)//2), (g.cy - (ray.texture_height(tcat)//2)) - 10, ray.WHITE)
             loop _,m in furmap {
-                val f = furset@(m@0)
-                val x, y = OX + ((m@1)*TILE), OY + ((m@2)*TILE)
-                val near = ray.check_collision_circle_rec(g.rx - (rw//2), g.ry - (rh//2), rw, x, y, f@3, f@4) && ((m@3) == 1)
-                ray.draw_texture_rec(tfur, f@1, f@2, f@3, f@4, x, y, ray.fade(ray.WHITE, if near => 0.5 => 1))
+                val f = furset[m[0]]
+                val x, y = OX + ((m[1])*TILE), OY + ((m[2])*TILE)
+                val near = ray.check_collision_circle_rec(g.rx - (rw//2), g.ry - (rh//2), rw, x, y, f[3], f[4]) && ((m[3]) == 1)
+                ray.draw_texture_rec(tfur, f[1], f[2], f[3], f[4], x, y, ray.fade(ray.WHITE, if near => 0.5 => 1))
             }
             ray.text_ex(font2, "SCORE:", 80, 10, FS2, 2, ray.WHITE)
             ray.text_ex(font, to.stringf("%d", score), 260, 10, FS, 2, ray.WHITE)
@@ -262,7 +262,7 @@ task Gameplay () {
             ray.text_ex(font2, "TIME:", 950, 10, FS2, 2, ray.WHITE)
             ray.text_ex(font, to.stringf("%d:%02ds", g.time//60, g.time%60), 1100, 10, FS, 2, ray.WHITE)
             if (g.my >= 0) && (g.my < TY) && (g.mx >= 0) && (g.mx < TX) {
-                val t = tiles@((g.my*TX) + g.mx)
+                val t = tiles[(g.my*TX) + g.mx]
                 ray.rectangle_lines_ex(t.x, t.y, TILE, TILE, 2, ray.RED)
             }
             loop _,p in popups {
@@ -313,7 +313,7 @@ task Gameplay () {
         }
         val rw, rh = ray.texture_width(troomba), ray.texture_height(troomba)
         val rtx, rty = math.floor(math.floor(g.rx - OX) / TILE), math.floor(math.floor(g.ry - OY) / TILE)
-        val c = COLMAP@((rty*TX) + rtx)
+        val c = COLMAP[(rty*TX) + rtx]
         if ((g.rx - (rw//2)) < OX) || ((g.rx + (rw//2)) >= (OX + (TX*TILE))) ||
            ((g.ry - (rh//2)) < OY) || ((g.ry + (rh//2)) >= (OY + (TY*TILE))) || (c == 0) || (c == 3) {
             set g.rx, g.ry = px, py
@@ -351,7 +351,7 @@ task Gameplay () {
             }
         }
         if ray.mouse_pressed(0) {
-            if (mx > OX) && (mx < (OX + (TX*TILE))) && (my > OY) && (my < (OY + (TY*TILE))) && (COLMAP@((g.my*TX) + g.mx) != 0) {
+            if (mx > OX) && (mx < (OX + (TX*TILE))) && (my > OY) && (my < (OY + (TY*TILE))) && (COLMAP[(g.my*TX) + g.mx] != 0) {
                 set tx, ty, walking = mx, my, true
             }
         }
@@ -372,12 +372,12 @@ task Gameplay () {
                 set walking = false
                 val ctx = math.floor(((g.cx - (ray.texture_width(tcat)//2)) - OX) / TILE) + 1
                 val cty = math.floor((((g.cy - (ray.texture_height(tcat)//2)) - 10) - OY) / TILE) + 1
-                if COLMAP@((g.my*TX) + g.mx) == 3 {
+                if COLMAP[(g.my*TX) + g.mx] == 3 {
                     loop y in (cty - 2, cty + 3) {
                         loop x in (ctx - 2, ctx + 3) {
                             if (y >= 0) && (y < TY) && (x >= 0) && (x < TX) {
-                                val t = tiles@((y*TX) + x)
-                                val cc = COLMAP@((y*TX) + x)
+                                val t = tiles[(y*TX) + x]
+                                val cc = COLMAP[(y*TX) + x]
                                 if (t.state == 0) && (cc != 0) && (cc != 3) {
                                     set t.level = dirt()
                                     set t.state = t.level

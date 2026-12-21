@@ -15,7 +15,7 @@ val W, H   = 800, 450
 val GAP    = W // 10            ;; between launchers and buildings
 val EXPLOSION_COLOR = ray.color(125, 125, 125, 125)
 
-ray.window [title="classic game: missile commander", width=W, height=H, fps=60]
+ray.window([title="classic game: missile commander", width=W, height=H, fps=60])
 
 ;; The speed toward a target, as the C: a module on doubles, kept in a float.
 func toward (ox, oy, tx, ty, speed) {
@@ -127,8 +127,8 @@ task Play () {
             if ray.mouse_pressed(0) { set n = 1 }
             if ray.mouse_pressed(2) { set n = 2 }
             if ray.mouse_pressed(1) { set n = 3 }
-            if (n > 0) && (g.launchers@(n-1)).on {
-                spawn @interceptors Interceptor(g, booms, g.launchers@(n-1), ray.mouse_x(), ray.mouse_y())
+            if (n > 0) && (g.launchers[n-1]).on {
+                spawn @interceptors Interceptor(g, booms, g.launchers[n-1], ray.mouse_x(), ray.mouse_y())
             }
             ;; incoming fire: a missile every 80 frames played
             if (g.frames % 80) == 0 {
